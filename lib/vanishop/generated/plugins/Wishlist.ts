@@ -87,7 +87,13 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        product_id: number;
+                    };
+                };
+            };
             responses: {
                 /** @description Danh sách mới. */
                 201: {
@@ -137,7 +143,14 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Danh sách vãng lai (localStorage) gộp vào tài khoản. */
+                        product_ids: number[];
+                    };
+                };
+            };
             responses: {
                 /** @description Số đã thêm và danh sách mới. */
                 200: {
@@ -185,7 +198,10 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    /** @description Id sản phẩm. */
+                    product: number;
+                };
                 cookie?: never;
             };
             requestBody?: never;

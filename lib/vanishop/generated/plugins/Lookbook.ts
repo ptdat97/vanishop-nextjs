@@ -10,7 +10,11 @@ export interface paths {
         /** Lookbook đang hiện */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    page?: number;
+                    /** @description Mặc định theo cấu hình, tối đa 48. */
+                    per_page?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -48,7 +52,9 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    slug: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;

@@ -11,7 +11,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -48,8 +53,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Mã vị trí menu (`store.menu_locations[].code`). */
+                    location: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -86,7 +99,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -124,7 +142,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -161,8 +184,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Slug theo ngôn ngữ của request. */
+                    slug: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -199,7 +230,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -236,8 +272,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Slug theo ngôn ngữ của request. */
+                    slug: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -277,8 +321,14 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path: {
+                    /** @description Slug theo ngôn ngữ của request. */
                     slug: string;
                 };
                 cookie?: never;
@@ -316,8 +366,39 @@ export interface paths {
         /** Danh sách/tìm kiếm sản phẩm + bộ lọc */
         get: {
             parameters: {
-                query?: never;
-                header?: never;
+                query?: {
+                    /** @description Từ khoá tìm kiếm (không phân biệt dấu). Có `q` thì không dùng cache trang. */
+                    q?: string;
+                    /** @description Slug danh mục. */
+                    category?: string;
+                    /** @description Slug bộ sưu tập (`/collections/{slug}` → `data.slug`). */
+                    collection?: string;
+                    /** @description Slug thương hiệu, nhiều giá trị nối bằng dấu phẩy (OR). */
+                    brand?: string;
+                    /** @description Lọc theo tuỳ chọn (ADR-045): `opt[<mã loại>]=<giá trị>,<giá trị>`; loại ô màu lọc theo nhóm màu, loại khác theo mã giá trị. */
+                    opt?: {
+                        [key: string]: string;
+                    };
+                    /** @description Lọc theo thuộc tính spec: `attr[<mã>]=<giá trị>,<giá trị>`. */
+                    attr?: {
+                        [key: string]: string;
+                    };
+                    /** @description Giá niêm yết tối thiểu, đơn vị nhỏ nhất của tiền tệ. */
+                    price_min?: number;
+                    /** @description Giá niêm yết tối đa, đơn vị nhỏ nhất của tiền tệ. */
+                    price_max?: number;
+                    sort?: "newest" | "code" | "price_asc" | "price_desc";
+                    page?: number;
+                    per_page?: number;
+                    /** @description Thẻ sản phẩm theo id (tối đa 30, giữ thứ tự); bỏ qua bộ lọc khác, `meta.facets = null`. */
+                    ids?: string;
+                };
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -355,8 +436,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Slug theo ngôn ngữ của request. */
+                    slug: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -398,7 +487,12 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -437,8 +531,18 @@ export interface paths {
         /** Gợi ý khi gõ tìm kiếm */
         get: {
             parameters: {
-                query?: never;
-                header?: never;
+                query: {
+                    /** @description Từ khoá; dưới 2 ký tự → danh sách rỗng. */
+                    q: string;
+                    /** @description Số sản phẩm tối đa (mặc định 5). */
+                    limit?: number;
+                };
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -476,7 +580,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -513,8 +622,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Mã tỉnh/thành (`/address/provinces`). */
+                    province: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -553,7 +670,12 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -588,8 +710,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -629,11 +759,33 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        variant_id: number;
+                        /** @description Mặc định 1; cộng dồn nếu biến thể đã có trong giỏ. */
+                        quantity?: number | null;
+                        /** @description Mua ngay: chỉ chọn dòng vừa thêm để thanh toán. */
+                        buy_now?: boolean | null;
+                        /** @description Giá trị trục đầu đang chọn ở trang sản phẩm `{"<mã loại>": "<mã giá trị>"}`; biến thể phải mang đúng giá trị đó. */
+                        axis?: {
+                            [key: string]: string;
+                        } | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Giỏ sau khi thêm. */
                 200: {
@@ -671,8 +823,18 @@ export interface paths {
         delete: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                    /** @description Id dòng giỏ (`lines[].id`). */
+                    line: number;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -697,11 +859,28 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                    /** @description Id dòng giỏ (`lines[].id`). */
+                    line: number;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description 0 = xoá dòng. */
+                        quantity: number;
+                    };
+                };
+            };
             responses: {
                 /** @description Giỏ. */
                 200: {
@@ -733,11 +912,31 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Mặc định `only`.
+                         * @enum {string}
+                         */
+                        mode?: "only" | "select" | "deselect";
+                        line_ids: number[];
+                        checkout?: boolean | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Giỏ. */
                 200: {
@@ -773,11 +972,26 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Thay toàn bộ danh sách; rỗng = bỏ mã. */
+                        voucher_codes: string[];
+                    };
+                };
+            };
             responses: {
                 /** @description Giỏ + mã bị từ chối. */
                 200: {
@@ -814,11 +1028,19 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: components["requestBodies"]["CheckoutQuote"];
             responses: {
                 /** @description Báo giá. */
                 200: {
@@ -857,11 +1079,21 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Khoá idempotency (ADR-014), 8–128 ký tự `[A-Za-z0-9_-]`. Gửi lại cùng khoá + cùng thân → response đã lưu + `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: components["requestBodies"]["CheckoutOrder"];
             responses: {
                 /** @description Đơn vừa đặt (+ header Idempotent-Replayed khi gửi lại). */
                 201: {
@@ -896,8 +1128,18 @@ export interface paths {
         /** Tra cứu đơn theo số đơn + SĐT */
         get: {
             parameters: {
-                query?: never;
-                header?: never;
+                query: {
+                    /** @description Mã đơn. */
+                    number: string;
+                    /** @description Số điện thoại đặt hàng. */
+                    phone: string;
+                };
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -936,8 +1178,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -976,8 +1226,16 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
                 cookie?: never;
             };
             requestBody: components["requestBodies"]["CustomerOrderCancellation"];
@@ -1016,11 +1274,26 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @description Không đổi trả đơn này. */
+                        waive_returns?: boolean;
+                    };
+                };
+            };
             responses: {
                 /** @description Đơn. */
                 200: {
@@ -1056,11 +1329,26 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @description Đổi sang cổng online khác. */
+                        gateway?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Khoản thanh toán mới. */
                 200: {
@@ -1096,11 +1384,55 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Khoá idempotency (ADR-014), 8–128 ký tự `[A-Za-z0-9_-]`. Gửi lại cùng khoá + cùng thân → response đã lưu + `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. */
+                    "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Bỏ trống → suy ra từ `exchange_variant_id` (có ở mọi dòng = đổi hàng).
+                         * @enum {string|null}
+                         */
+                        resolution?: "refund" | "exchange" | null;
+                        lines: {
+                            order_line_id: number;
+                            quantity: number;
+                            exchange_variant_id?: number | null;
+                        }[];
+                        /** @description Mã lý do đang bật (Admin → Đổi trả → Lý do đổi trả). */
+                        reason_code: string;
+                        note?: string | null;
+                    };
+                    "multipart/form-data": {
+                        /**
+                         * @description Bỏ trống → suy ra từ `exchange_variant_id` (có ở mọi dòng = đổi hàng).
+                         * @enum {string|null}
+                         */
+                        resolution?: "refund" | "exchange" | null;
+                        lines: {
+                            order_line_id: number;
+                            quantity: number;
+                            exchange_variant_id?: number | null;
+                        }[];
+                        /** @description Mã lý do đang bật (Admin → Đổi trả → Lý do đổi trả). */
+                        reason_code: string;
+                        note?: string | null;
+                        photos?: string[];
+                    };
+                };
+            };
             responses: {
                 /** @description Đơn kèm yêu cầu. */
                 201: {
@@ -1136,8 +1468,18 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                    /** @description Id công khai của yêu cầu đổi trả (ULID). */
+                    return: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -1175,11 +1517,27 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                    /** @description Id công khai của yêu cầu đổi trả (ULID). */
+                    return: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        tracking_number?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Đơn. */
                 200: {
@@ -1218,11 +1576,27 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                    /** @description Id công khai của yêu cầu đổi trả (ULID). */
+                    return: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        photos: string[];
+                    };
+                };
+            };
             responses: {
                 /** @description Đơn. */
                 200: {
@@ -1256,8 +1630,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của khoản thanh toán (ULID). */
+                    payment: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -1296,11 +1678,31 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        full_name: string;
+                        /** Format: email */
+                        email: string;
+                        phone: string;
+                        password: string;
+                        password_confirmation: string;
+                        marketing_email?: boolean;
+                        device?: string | null;
+                        /** @description Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`). */
+                        cart_id?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Cửa hàng tự chấp nhận đăng ký: khách + token Bearer (meta.status = registered). */
                 201: {
@@ -1344,11 +1746,25 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        device?: string | null;
+                        /** @description Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`). */
+                        cart_id?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Khách + token Bearer. */
                 200: {
@@ -1383,11 +1799,26 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        phone?: string | null;
+                        code: string;
+                        device?: string | null;
+                        /** @description Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`). */
+                        cart_id?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Khách + token Bearer. */
                 200: {
@@ -1425,11 +1856,22 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                    };
+                };
+            };
             responses: {
                 /** @description Email đã xác minh. */
                 200: {
@@ -1463,11 +1905,27 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        password: string;
+                        device?: string | null;
+                        /** @description Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`). */
+                        cart_id?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Khách + token Bearer. */
                 200: {
@@ -1502,11 +1960,23 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                    };
+                };
+            };
             responses: {
                 /** @description Đã nhận yêu cầu (không báo email có tồn tại hay không). */
                 202: {
@@ -1540,11 +2010,24 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        password: string;
+                        password_confirmation: string;
+                    };
+                };
+            };
             responses: {
                 /** @description Không có nội dung. */
                 204: {
@@ -1576,7 +2059,12 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1612,7 +2100,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1651,11 +2144,26 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Mã nhà cung cấp đăng nhập (`/auth/social`). */
+                    provider: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        redirect_uri: string;
+                    };
+                };
+            };
             responses: {
                 /** @description URL chuyển hướng. */
                 200: {
@@ -1690,11 +2198,32 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Mã nhà cung cấp đăng nhập (`/auth/social`). */
+                    provider: string;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        state: string;
+                        /** @description Tham số nhà cung cấp trả về (vd. `code`). */
+                        params: {
+                            [key: string]: string | null;
+                        };
+                        device?: string | null;
+                        /** @description Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`). */
+                        cart_id?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Khách + token Bearer. */
                 200: {
@@ -1728,7 +2257,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1756,11 +2290,28 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        full_name?: string;
+                        /** Format: email */
+                        email?: string | null;
+                        /** Format: date */
+                        birth_date?: string | null;
+                        /** @enum {string|null} */
+                        gender?: "female" | "male" | "other" | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Khách. */
                 200: {
@@ -1791,11 +2342,25 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Bắt buộc khi tài khoản đã có mật khẩu. */
+                        current_password?: string | null;
+                        password: string;
+                        password_confirmation: string;
+                    };
+                };
+            };
             responses: {
                 /** @description Không có nội dung. */
                 204: {
@@ -1832,7 +2397,12 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1869,7 +2439,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1893,11 +2468,16 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: components["requestBodies"]["Address"];
             responses: {
                 /** @description Địa chỉ. */
                 201: {
@@ -1933,8 +2513,16 @@ export interface paths {
         delete: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id địa chỉ trong sổ địa chỉ (`data[].id`). */
+                    address: number;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -1957,11 +2545,19 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id địa chỉ trong sổ địa chỉ (`data[].id`). */
+                    address: number;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: components["requestBodies"]["Address"];
             responses: {
                 /** @description Địa chỉ. */
                 200: {
@@ -1991,7 +2587,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -2014,11 +2615,26 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Kênh nhận tin (vd. `email`, `sms`, `zalo`). */
+                        channel: string;
+                        /** @enum {string} */
+                        purpose: "marketing";
+                        granted: boolean;
+                    };
+                };
+            };
             responses: {
                 /** @description Theo kênh × mục đích. */
                 200: {
@@ -2051,8 +2667,16 @@ export interface paths {
         /** Đơn của khách */
         get: {
             parameters: {
-                query?: never;
-                header?: never;
+                query?: {
+                    page?: number;
+                    per_page?: number;
+                };
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -2091,8 +2715,16 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -2132,8 +2764,16 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
-                path?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
                 cookie?: never;
             };
             requestBody: components["requestBodies"]["CustomerOrderCancellation"];
@@ -2171,7 +2811,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -2208,8 +2853,18 @@ export interface paths {
         /** Giá riêng của khách (thành viên, ẩn giá) */
         get: {
             parameters: {
-                query?: never;
-                header?: never;
+                query?: {
+                    /** @description Id biến thể cần giá thành viên. */
+                    "variant_ids[]"?: number[];
+                    /** @description Id sản phẩm cần khoảng giá thành viên. */
+                    "product_ids[]"?: number[];
+                };
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -2248,7 +2903,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -2286,7 +2946,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -2310,11 +2975,24 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password?: string | null;
+                        /** @description Mã một lần từ `POST /me/delete/code`. */
+                        code?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Không có nội dung. */
                 204: {
@@ -2348,7 +3026,12 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -2379,6 +3062,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Đầu vào checkout dùng chung cho `quote` và đặt hàng (CheckoutRequestForm). Mã giảm giá lấy từ giỏ (`PUT /carts/{cart}/vouchers`). */
+        CheckoutInput: {
+            contact?: {
+                full_name?: string | null;
+                phone?: string | null;
+                /** Format: email */
+                email?: string | null;
+            };
+            shipping_address?: {
+                province_code?: string | null;
+                province_name?: string | null;
+                ward_code?: string | null;
+                ward_name?: string | null;
+                street_line?: string | null;
+            };
+            shipping_method?: string | null;
+            payment_method?: string | null;
+            note?: string | null;
+            /** @description Đồng ý nhận email tiếp thị (ghi đồng ý cho khách). */
+            marketing_email?: boolean;
+            /** @description Trường bổ sung của plugin: `{"<plugin id>": {"<trường>": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin. */
+            extra?: {
+                [key: string]: Record<string, never>;
+            } | null;
+            /** @description Tổng tiền khách đã thấy (đơn vị nhỏ nhất); lệch tổng thật → 409 `checkout.totals_changed`. */
+            expected_total?: number | null;
+        };
         /** Thông tin cửa hàng ("vỏ" trang) */
         "store.v1": {
             name: string;
@@ -2393,10 +3103,10 @@ export interface components {
             currency: {
                 currency: string;
                 exponent: number;
-                thousandsSeparator: string;
-                decimalSeparator: string;
+                thousands_separator: string;
+                decimal_separator: string;
                 symbol: string;
-                compactUnits: string[];
+                compact_units: string[];
             };
             prices: {
                 /** @enum {string} */
@@ -3466,7 +4176,15 @@ export interface components {
             };
         };
     };
-    parameters: never;
+    parameters: {
+        /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+        Locale: string;
+        /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+        Source: string;
+        /** @description Khoá idempotency (ADR-014), 8–128 ký tự `[A-Za-z0-9_-]`. Gửi lại cùng khoá + cùng thân → response đã lưu + `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. */
+        IdempotencyKey: string;
+        Page: number;
+    };
     requestBodies: {
         CustomerOrderCancellation: {
             content: {
@@ -3478,6 +4196,31 @@ export interface components {
                     reason_code: string;
                 } | {
                     reason: string;
+                };
+            };
+        };
+        CheckoutQuote: {
+            content: {
+                "application/json": components["schemas"]["CheckoutInput"];
+            };
+        };
+        CheckoutOrder: {
+            content: {
+                "application/json": components["schemas"]["CheckoutInput"] & Record<string, never>;
+            };
+        };
+        Address: {
+            content: {
+                "application/json": {
+                    label?: string | null;
+                    full_name?: string;
+                    phone?: string;
+                    province_code?: string | null;
+                    province_name?: string | null;
+                    ward_code?: string | null;
+                    ward_name?: string | null;
+                    street_line?: string;
+                    is_default?: boolean;
                 };
             };
         };

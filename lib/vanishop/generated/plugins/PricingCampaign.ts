@@ -10,7 +10,12 @@ export interface paths {
         /** Chiến dịch đang chạy và sắp chạy, kèm thẻ sản phẩm */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Lọc theo trạng thái; giá trị khác → tất cả. */
+                    status?: "running" | "upcoming";
+                    /** @description Mặc định `default`. */
+                    sort?: "default" | "ending_soon" | "low_stock";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;

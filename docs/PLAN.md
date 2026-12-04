@@ -28,7 +28,7 @@ Trình duyệt ──► Next.js (RSC + Route Handlers / Server Actions = BFF)
 ```
 
 - **Mô hình BFF**: trình duyệt không gọi thẳng Laravel, vì vậy không cần CORS, và Bearer hay cart token không lộ ra script trên trang. Đây cũng là lý do ADR-044 loại phương án "theme tự giữ token". Next.js chuyển tiếp `X-Vani-Locale`, `X-Vani-Source: web`, `Idempotency-Key` và `X-Correlation-Id`.
-- **Kiểu dữ liệu sinh từ OpenAPI**: dùng `openapi-typescript`. Client gọi API tự viết (`lib/vanishop/client.ts`), vì spec chưa mô tả phía request (G9). Script `npm run api:sync` chép `storefront-v1.json`, `docs/api/schemas/**` và `custom/plugin/*/openapi.json` từ `../vanishop`. Khi spec đổi, `tsc` báo đỏ.
+- **Kiểu dữ liệu sinh từ OpenAPI**: dùng `openapi-typescript` và `openapi-fetch` (`lib/vanishop/client.ts`). Phía request có trong spec từ Core 0.5.151 (G9). Script `npm run api:sync` chép `storefront-v1.json`, `docs/api/schemas/**` và `custom/plugin/*/openapi.json` từ `../vanishop`. Khi spec đổi, `tsc` báo đỏ.
 - **Kiểm schema lúc chạy** (dev/test): BFF kiểm mọi response bằng Ajv theo `docs/api/schemas/storefront/*`. Response lệch schema sẽ log lỗi, và chạy test thì fail.
 - **Cache**: các trang catalog dùng `fetch` với `revalidate` cùng tag (`product:{slug}`, `category:{slug}`…) và giữ `ETag`/`If-None-Match`. Giỏ hàng, checkout và `me/*` dùng `no-store`.
 - **Lỗi**: một lớp ánh xạ `error.code` (`cart.insufficient_stock`, `checkout.totals_changed`…) sang UI. Không dựa vào `message` để rẽ nhánh logic.

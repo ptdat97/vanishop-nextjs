@@ -17,7 +17,13 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        phone: string;
+                    };
+                };
+            };
             responses: {
                 /** @description Kênh đã gửi và thời hạn mã. */
                 202: {
@@ -67,7 +73,15 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        phone: string;
+                        code: string;
+                        device?: string | null;
+                    };
+                };
+            };
             responses: {
                 /** @description Khách + token Bearer. */
                 200: {

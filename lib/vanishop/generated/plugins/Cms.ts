@@ -12,7 +12,9 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    slug: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
@@ -89,7 +91,13 @@ export interface paths {
         /** Bài viết đã xuất bản (lọc ?category=) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Slug danh mục bài viết; không tồn tại → 404. */
+                    category?: string;
+                    page?: number;
+                    /** @description Mặc định theo cấu hình, tối đa 50. */
+                    per_page?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -134,7 +142,9 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    slug: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;

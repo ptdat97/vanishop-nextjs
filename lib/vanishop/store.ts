@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { cached, storefrontApi } from "./client";
+import { cached, storefrontApi, unwrap } from "./client";
 import type { paths } from "./generated/storefront";
 import { toStorefrontHref } from "./links";
 
@@ -28,17 +28,16 @@ export function themeSettings(store: Store): ThemeSettings {
 }
 
 export const getStore = cache(async (locale?: string): Promise<Store> => {
-  const { data } = await storefrontApi({ locale }).get("/store", { init: cached(["store"]) });
-  return data.data;
+  return unwrap(await storefrontApi({ locale }).GET("/store", { fetch: cached(["store"]) })).data;
 });
 
 /** Menu đã xuất bản của một vị trí; chưa xuất bản → []. Link đã đổi về đường dẫn của storefront này. */
 export const getMenu = cache(async (location: string, locale?: string): Promise<MenuItem[]> => {
-  const { data } = await storefrontApi({ locale }).get("/menus/{location}", {
-    path: { location },
-    init: cached(["menus", `menu:${location}`]),
+  const result = await storefrontApi({ locale }).GET("/menus/{location}", {
+    params: { path: { location } },
+    fetch: cached(["menus", `menu:${location}`]),
   });
-  return data.data.map(toMenuItem);
+  return unwrap(result).data.map(toMenuItem);
 });
 
 function toMenuItem(item: ApiMenuItem): MenuItem {
