@@ -20,8 +20,7 @@ describe("GET /products với bộ lọc", () => {
 
   it("nhiều thương hiệu nối dấu phẩy (OR) và phân trang", async () => {
     const all = unwrap(await api.GET("/products", { params: { query: { per_page: 1 } } }));
-    // GAP-G14: schema chỉ ghi `facets.brands: array` (không có items) — ép kiểu theo response thật.
-    const brands = ((all.meta.facets?.brands ?? []) as { slug: string }[]).map((brand) => brand.slug);
+    const brands = (all.meta.facets?.brands ?? []).map((brand) => brand.slug);
     const page = unwrap(await api.GET("/products", { params: { query: { brand: brands.join(","), per_page: 2, page: 1 } } }));
     expect(page.meta).toMatchObject({ page: 1, per_page: 2 });
     expect(page.data.length).toBeLessThanOrEqual(2);

@@ -107,7 +107,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G14 — Schema response còn 20 chỗ không mô tả phần tử
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N1
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.154, vanishop `71c54921`)** / N1
+- Đã sửa: 19 node được mô tả. `StorefrontApiContractTest` bắt node mảng/object không mô tả phần tử; ngoại lệ duy nhất là `theme.settings` (G10).
 - Thực tế (Core 0.5.153): mảng không có `items`, hoặc object không có `properties`/`additionalProperties`. Kiểu sinh ra là `unknown[]` hoặc `Record<string, never>`:
   - `products-meta.v1.json`: `facets.brands`, `facets.attributes`, `filters[].options`
   - `product.v1.json`: `videos`, `slugs`, `variants[].extensions`

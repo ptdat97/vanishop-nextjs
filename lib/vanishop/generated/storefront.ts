@@ -3172,7 +3172,10 @@ export interface components {
         "category.v1": {
             id: number;
             slug: string;
-            slugs?: Record<string, never>;
+            /** @description Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang). */
+            slugs?: {
+                [key: string]: string;
+            };
             locales?: string[];
             name: string | null;
             description?: string | null;
@@ -3182,7 +3185,7 @@ export interface components {
             meta_description?: string | null;
             image_url?: string | null;
             /** @description Danh mục con, cùng hình dạng. */
-            children: unknown[];
+            children: components["schemas"]["category.v1"][];
         };
         /** GET /categories */
         categories: {
@@ -3283,8 +3286,20 @@ export interface components {
             per_page: number;
             /** @description null khi gọi `?ids=`. */
             facets: {
-                attributes?: unknown[];
-                brands?: unknown[];
+                attributes?: {
+                    code: string;
+                    name: string | null;
+                    values: {
+                        code: string;
+                        label: string | null;
+                        count: number;
+                    }[];
+                }[];
+                brands?: {
+                    slug: string;
+                    name: string;
+                    count: number;
+                }[];
                 /** @description Facet theo loại tuỳ chọn lọc được (ADR-045). Loại kiểu ô màu: `value` là nhóm màu, kèm `swatch`; loại khác: `value` là mã giá trị. Lọc bằng `opt[<code>]=<value>,…`. */
                 options?: {
                     code: string;
@@ -3308,7 +3323,17 @@ export interface components {
                 param: string;
                 label: string;
                 display: string;
-                options: unknown[];
+                options: {
+                    value: string;
+                    label: string;
+                    count: number;
+                    swatch?: string | null;
+                }[];
+                /** @description Chỉ có ở bộ lọc giá (`display: range`): giá niêm yết nhỏ nhất/lớn nhất, đơn vị nhỏ nhất của tiền tệ. */
+                range?: {
+                    min: number;
+                    max: number;
+                };
             }[];
         };
         /** GET /products */
@@ -3407,7 +3432,9 @@ export interface components {
                     image_ids: number[];
                 };
                 /** @description Dữ liệu theo SKU do module/plugin công bố: `<khoá nhà cung cấp>` → dữ liệu (VariantFieldProvider::storefront). Rỗng là `{}`. */
-                extensions: Record<string, never>;
+                extensions: {
+                    [key: string]: unknown;
+                };
             }[];
             /** @description Hợp ảnh/video của mọi SKU, mỗi mục một lần (`id` = id media); `variants[].media` trỏ mục của chính SKU. */
             media: {
@@ -3441,7 +3468,10 @@ export interface components {
             care_instructions?: string | null;
             meta_title?: string | null;
             meta_description?: string | null;
-            slugs: Record<string, never>;
+            /** @description Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang). */
+            slugs: {
+                [key: string]: string;
+            };
             breadcrumb: {
                 id?: number;
                 slug: string;
@@ -3451,7 +3481,16 @@ export interface components {
                 code: string;
                 name?: string | null;
             }[];
-            videos?: unknown[];
+            /** @description Video của driver đang bật, theo thứ tự biên tập. */
+            videos?: {
+                id: number;
+                driver: string;
+                reference: string;
+                title: string | null;
+                watch_url: string;
+                embed_url: string;
+                thumbnail_url: string | null;
+            }[];
             links?: {
                 code: string;
                 name?: string | null;
@@ -3560,7 +3599,12 @@ export interface components {
                     formatted: string;
                 } | null;
                 issues: ("unavailable" | "insufficient_stock" | "price_changed")[];
-                options?: Record<string, never> | unknown[];
+                /** @description Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`. */
+                options?: {
+                    [key: string]: {
+                        [key: string]: string | number | boolean | null;
+                    };
+                } | unknown[];
             }[];
         };
         /** POST /carts */
@@ -3715,9 +3759,13 @@ export interface components {
                     type: string;
                     url?: string | null;
                     qr?: string | null;
-                    instructions?: string | Record<string, never> | unknown[] | null;
+                    /** @description Thông tin khách cần làm theo (chuyển khoản thủ công): khoá → giá trị hiển thị; null khi không có. */
+                    instructions?: {
+                        [key: string]: string;
+                    } | null;
                 };
-                error?: string | Record<string, never> | null;
+                /** @description Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi. */
+                error?: string | null;
                 retryable: boolean;
                 order: {
                     id: string;
@@ -3878,7 +3926,13 @@ export interface components {
                 service?: string | null;
                 tracking_number?: string | null;
                 status: string;
-                events?: unknown[];
+                /** @description Mốc vận chuyển, cũ trước. */
+                events?: {
+                    status: string;
+                    description: string | null;
+                    /** Format: date-time */
+                    at: string;
+                }[];
             }[];
             returns: {
                 id: string;
@@ -3887,7 +3941,11 @@ export interface components {
                 reason_code?: string | null;
                 resolution: string;
                 return_tracking_number?: string | null;
-                attachments?: unknown[];
+                /** @description Ảnh đính kèm, link có chữ ký hết hạn sau 30 phút. */
+                attachments?: {
+                    id: number;
+                    url: string;
+                }[];
                 /** @description Còn gửi thêm ảnh được (chờ duyệt/đã duyệt, chưa đủ 5 ảnh) — POST /orders/{order}/returns/{return}/photos. */
                 can_add_photos?: boolean;
                 refund?: {
@@ -3908,7 +3966,9 @@ export interface components {
             }[];
             returnable: {
                 /** @description order_line_id → số lượng còn đổi/trả được; rỗng là `{}`. */
-                lines: Record<string, never>;
+                lines: {
+                    [key: string]: number;
+                };
                 /**
                  * Format: date-time
                  * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
@@ -3947,9 +4007,13 @@ export interface components {
                 type: string;
                 url?: string | null;
                 qr?: string | null;
-                instructions?: string | Record<string, never> | unknown[] | null;
+                /** @description Thông tin khách cần làm theo (chuyển khoản thủ công): khoá → giá trị hiển thị; null khi không có. */
+                instructions?: {
+                    [key: string]: string;
+                } | null;
             };
-            error?: string | Record<string, never> | null;
+            /** @description Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi. */
+            error?: string | null;
             retryable: boolean;
             order: {
                 id: string;
