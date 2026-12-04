@@ -27,6 +27,11 @@ export function themeSettings(store: Store): ThemeSettings {
   return store.theme.settings as ThemeSettings;
 }
 
+/** Plugin đang bật có mặt trên storefront (Core 0.5.156, G19): id → cài đặt công khai; null khi plugin tắt. */
+export function pluginSettings(store: Store, pluginId: string): Record<string, unknown> | null {
+  return (store.plugins[pluginId] as Record<string, unknown> | undefined) ?? null;
+}
+
 export const getStore = cache(async (locale?: string): Promise<Store> => {
   return unwrap(await storefrontApi({ locale }).GET("/store", { fetch: cached(["store"]) })).data;
 });

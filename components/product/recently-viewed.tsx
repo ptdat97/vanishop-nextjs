@@ -5,10 +5,7 @@ import type { ProductCard } from "lib/vanishop/catalog";
 import { useEffect, useState } from "react";
 import { ProductGrid } from "./product-card";
 
-/**
- * "Đã xem gần đây" ở trang sản phẩm. GAP-G19: storefront ngoài không biết plugin `vani.recently-viewed` có đang bật
- * (và cài đặt của nó) nên luôn hiện.
- */
+/** "Đã xem gần đây" ở trang sản phẩm; chỉ dựng khi plugin `vani.recently-viewed` đang bật (trang kiểm `store.plugins`). */
 export function RecentlyViewed({ productId }: { productId: number }) {
   const [products, setProducts] = useState<ProductCard[]>([]);
 

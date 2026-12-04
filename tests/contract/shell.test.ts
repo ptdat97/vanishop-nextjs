@@ -21,6 +21,18 @@ describe("GET /store", () => {
   });
 });
 
+describe("GET /store → plugins (G19, đóng ở Core 0.5.156)", () => {
+  it("plugin storefront đang bật có mặt kèm cài đặt công khai; plugin chỉ có Admin thì không", async () => {
+    const { plugins } = unwrap(await api.GET("/store")).data;
+    expect(plugins["vani.recently-viewed"]).toMatchObject({
+      recent_on_cart: expect.any(Boolean),
+      recent_on_cart_limit: expect.any(Number),
+    });
+    expect(plugins).toHaveProperty("vani.wishlist");
+    expect(plugins).not.toHaveProperty("vani.cost-price");
+  });
+});
+
 describe("GET /menus/{location}", () => {
   it("mọi vị trí theme khai báo đều trả menu khớp schema", async () => {
     const store = unwrap(await api.GET("/store")).data;

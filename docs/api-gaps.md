@@ -180,7 +180,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G19 — Storefront ngoài không biết tính năng plugin nào đang bật
 
-- Mức / Trạng thái / Giai đoạn: major / Open / N1
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.156, vanishop `217ffa5b`; `vani.recently-viewed` 1.0.3 `89db2ae4`)** / N1
+- Đã sửa: `GET /store` → `plugins`: plugin đang bật có Storefront API, trang, slot `vani.storefront.*` hoặc enricher → cài đặt công khai (`PluginServiceProvider::storefrontSettings()`; không bao giờ trả `secret`/`media`). Next: `lib/vanishop/store.ts#pluginSettings`; "Đã xem gần đây" chỉ hiện khi plugin bật. Test `tests/contract/shell.test.ts`.
 - Thực tế: `GET /store` không có danh sách plugin storefront đang bật hay cài đặt hiển thị của chúng. Blade biết qua slot (plugin tắt thì slot rỗng). Headless phải đoán: "Đã xem gần đây" (`vani.recently-viewed`, cài đặt `recent_on_cart`), wishlist, mã giảm giá trên PDP…
 - Đề xuất: `store.features` (hoặc `store.plugins`): plugin id → cài đặt công khai, do plugin khai báo (tương tự `StorefrontEnricher` nhưng cho cấp cửa hàng).
 - Workaround tạm: `components/product/recently-viewed.tsx` luôn hiện (`// GAP-G19`).
@@ -193,4 +194,4 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
   - `vani.bundles`: `GET /x/vani-bundles/bundles` không lọc theo sản phẩm; PDP phải tải mọi combo.
   - `vani.shipping-flat-rate`: ngưỡng miễn phí giao trên PDP chỉ có trong slot Blade (enricher chỉ cho `cart`).
   - `vani.tracking-pixels`: mã pixel và sự kiện chỉ chèn qua slot Blade.
-- Đề xuất: Cms thêm enricher hoặc endpoint banner theo danh mục; Bundles thêm `?product=`; ShippingFlatRate thêm enricher `product` (hoặc đưa ngưỡng vào G19); TrackingPixels công bố cấu hình công khai qua G19.
+- Đề xuất: Cms thêm enricher hoặc endpoint banner theo danh mục; Bundles thêm `?product=`; ShippingFlatRate công bố ngưỡng qua `storefrontSettings()`; TrackingPixels công bố cấu hình công khai qua `storefrontSettings()` (G19 đã có).

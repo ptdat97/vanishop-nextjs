@@ -3156,6 +3156,12 @@ export interface components {
             theme: {
                 settings: Record<string, never>;
             };
+            /** @description Plugin đang bật có mặt trên storefront (Storefront API `/x/*`, trang, slot, dữ liệu `extensions`) → cài đặt công khai do plugin khai báo (`storefrontSettings()`); plugin không công khai cài đặt nào có `{}`. Không có khoá = plugin tắt hoặc không có tính năng storefront (0.5.156, G19). */
+            plugins: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
         };
         /** GET /store */
         store: {

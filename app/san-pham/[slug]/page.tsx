@@ -8,6 +8,7 @@ import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
 import Link from "next/link";
 import { storefrontOrigin } from "lib/vanishop/config";
+import { getStore, pluginSettings } from "lib/vanishop/store";
 import type { Metadata } from "next";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
@@ -45,7 +46,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     ...product.breadcrumb.map((c) => ({ name: c.name ?? c.slug, href: `/danh-muc/${c.slug}` })),
     { name: product.name ?? product.slug },
   ];
-  const related = await relatedProducts(product);
+  const [related, store] = await Promise.all([relatedProducts(product), getStore()]);
 
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-6">
@@ -105,7 +106,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         </section>
       ))}
 
-      <RecentlyViewed productId={product.id} />
+      {pluginSettings(store, "vani.recently-viewed") ? <RecentlyViewed productId={product.id} /> : null}
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(product, origin) }} />
     </div>
