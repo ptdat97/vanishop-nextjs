@@ -31,7 +31,10 @@ async function orderAccess(): Promise<OrderAccess> {
 async function rememberOrder(id: string, token: string, paymentId: string | null): Promise<void> {
   const access = await orderAccess();
   const next = Object.fromEntries(
-    [[id, { t: token, ...(paymentId ? { p: paymentId } : {}) }] as const, ...Object.entries(access).filter(([key]) => key !== id)].slice(0, ORDERS_KEPT),
+    [[id, { t: token, ...(paymentId ? { p: paymentId } : {}) }] as const, ...Object.entries(access).filter(([key]) => key !== id)].slice(
+      0,
+      ORDERS_KEPT,
+    ),
   );
   (await cookies()).set(ORDERS_COOKIE, JSON.stringify(next), {
     httpOnly: true,
