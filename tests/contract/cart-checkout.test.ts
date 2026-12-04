@@ -1,0 +1,141 @@
+/**
+ * Giỏ + checkout qua client có kiểu (strict). Đặt hàng tạo đơn thật và trừ tồn trong VaniShop → chỉ chạy khi
+ * `VANISHOP_CONTRACT_WRITE=1`.
+ */
+import { storefrontApi, unwrap } from "lib/vanishop/client";
+import { VaniApiError } from "lib/vanishop/errors";
+import { describe, expect, it } from "vitest";
+
+const guest = storefrontApi();
+
+async function buyableVariant(): Promise<number> {
+  const list = unwrap(await guest.GET("/products", { params: { query: { per_page: 30 } } })).data;
+  for (const card of list.filter((p) => p.in_stock && !p.price_hidden)) {
+    const product = unwrap(await guest.GET("/products/{slug}", { params: { path: { slug: card.slug } } })).data;
+    const variant = product.variants.find((v) => v.is_active && v.availability === "in_stock" && v.price);
+    if (variant && product.purchase.is_purchasable) return variant.id;
+  }
+  throw new Error("dữ liệu demo cần ít nhất một SKU còn hàng");
+}
+
+async function newCart() {
+  const created = unwrap(await guest.POST("/carts", {}));
+  const api = storefrontApi({ cartToken: created.meta.token });
+  return { id: created.data.id, api };
+}
+
+async function expectError(promise: Promise<unknown>, status: number, code: string) {
+  const error = await promise.then(() => null).catch((e: unknown) => e);
+  expect(error).toBeInstanceOf(VaniApiError);
+  expect({ status: (error as VaniApiError).status, code: (error as VaniApiError).code }).toEqual({ status, code });
+}
+
+describe("giỏ vãng lai", () => {
+  it("tạo, thêm (cộng dồn), đổi số lượng, chọn dòng, xoá; thiếu token → 404", async () => {
+    const variantId = await buyableVariant();
+    const { id, api } = await newCart();
+    const path = { cart: id };
+
+    let cart = unwrap(await api.POST("/carts/{cart}/lines", { params: { path }, body: { variant_id: variantId, quantity: 1 } })).data;
+    cart = unwrap(await api.POST("/carts/{cart}/lines", { params: { path }, body: { variant_id: variantId, quantity: 1 } })).data;
+    expect(cart.lines).toHaveLength(1);
+    expect(cart.lines[0]!.quantity).toBe(2);
+    const line = cart.lines[0]!.id;
+
+    cart = unwrap(await api.PATCH("/carts/{cart}/lines/{line}", { params: { path: { ...path, line } }, body: { quantity: 1 } })).data;
+    expect(cart.item_count).toBe(1);
+
+    cart = unwrap(await api.PUT("/carts/{cart}/selection", { params: { path }, body: { mode: "only", line_ids: [] } })).data;
+    expect(cart.selected_count).toBe(0);
+    expect(cart.checkout_ready).toBe(false);
+    cart = unwrap(await api.PUT("/carts/{cart}/selection", { params: { path }, body: { mode: "select", line_ids: [line] } })).data;
+    expect(cart.checkout_ready).toBe(true);
+
+    // Thiếu token: không lộ giỏ có tồn tại hay không.
+    await expectError(guest.GET("/carts/{cart}", { params: { path } }).then(unwrap), 404, "cart.not_found");
+
+    cart = unwrap(await api.DELETE("/carts/{cart}/lines/{line}", { params: { path: { ...path, line } } })).data;
+    expect(cart.lines).toHaveLength(0);
+  });
+
+  it("mã giảm giá không dùng được → meta.rejected_vouchers, không phải lỗi; quote theo địa chỉ", async () => {
+    // Một giỏ cho cả hai kiểm tra: tạo giỏ bị giới hạn 30/phút/IP.
+    const { id, api } = await newCart();
+    await api.POST("/carts/{cart}/lines", { params: { path: { cart: id } }, body: { variant_id: await buyableVariant() } });
+    const result = unwrap(
+      await api.PUT("/carts/{cart}/vouchers", { params: { path: { cart: id } }, body: { voucher_codes: ["KHONG-CO-MA-NAY"] } }),
+    );
+    expect(result.data.voucher_codes).toEqual([]);
+    expect(result.meta.rejected_vouchers.map((v) => v.code)).toEqual(["KHONG-CO-MA-NAY"]);
+
+    const province = unwrap(await guest.GET("/address/provinces")).data[0]!;
+    const ward = unwrap(await guest.GET("/address/provinces/{province}/wards", { params: { path: { province: province.code } } })).data[0]!;
+    const quote = unwrap(
+      await api.POST("/checkout/{cart}/quote", {
+        params: { path: { cart: id } },
+        body: {
+          shipping_address: { province_code: province.code, province_name: province.name, ward_code: ward.code, ward_name: ward.name },
+        },
+      }),
+    ).data;
+    expect(quote.cart_ready).toBe(true);
+    expect(quote.shipping_options.length).toBeGreaterThan(0);
+    expect(quote.payment_methods.length).toBeGreaterThan(0);
+  });
+});
+
+describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("đặt hàng (ghi dữ liệu thật)", () => {
+  it("expected_total lệch → 409; đặt được; gửi lại cùng key → cùng đơn + Idempotent-Replayed; xem đơn bằng token", async () => {
+    const { id, api } = await newCart();
+    await api.POST("/carts/{cart}/lines", { params: { path: { cart: id } }, body: { variant_id: await buyableVariant() } });
+    const province = unwrap(await guest.GET("/address/provinces")).data[0]!;
+    const ward = unwrap(await guest.GET("/address/provinces/{province}/wards", { params: { path: { province: province.code } } })).data[0]!;
+    const address = {
+      province_code: province.code,
+      province_name: province.name,
+      ward_code: ward.code,
+      ward_name: ward.name,
+      street_line: "1 Đường Thử",
+    };
+    const quote = unwrap(
+      await api.POST("/checkout/{cart}/quote", { params: { path: { cart: id } }, body: { shipping_address: address } }),
+    ).data;
+    const body = {
+      contact: { full_name: "Khách Kiểm Thử", phone: "0912345678" },
+      shipping_address: address,
+      shipping_method: quote.shipping_options[0]!.code,
+      payment_method: quote.payment_methods.find((m) => m.code === "cod")?.code ?? quote.payment_methods[0]!.code,
+      note: "vanishop-nextjs contract test",
+    };
+    const priced = unwrap(await api.POST("/checkout/{cart}/quote", { params: { path: { cart: id } }, body })).data;
+
+    await expectError(
+      api
+        .POST("/checkout/{cart}/orders", {
+          params: { path: { cart: id }, header: { "Idempotency-Key": crypto.randomUUID() } },
+          body: { ...body, expected_total: priced.total.amount + 1 },
+        })
+        .then(unwrap),
+      409,
+      "checkout.totals_changed",
+    );
+
+    const key = crypto.randomUUID();
+    const send = () =>
+      api.POST("/checkout/{cart}/orders", {
+        params: { path: { cart: id }, header: { "Idempotency-Key": key } },
+        body: { ...body, expected_total: priced.total.amount },
+      });
+    const first = await send();
+    const placed = unwrap(first).data;
+    const again = await send();
+    expect(again.response.headers.get("Idempotent-Replayed")).toBe("true");
+    expect(unwrap(again).data.id).toBe(placed.id);
+
+    const order = unwrap(
+      await storefrontApi({ orderToken: placed.access_token }).GET("/orders/{order}", { params: { path: { order: placed.id } } }),
+    ).data;
+    expect(order.number).toBe(placed.number);
+    await expectError(guest.GET("/orders/{order}", { params: { path: { order: placed.id } } }).then(unwrap), 404, "http.404");
+  });
+});

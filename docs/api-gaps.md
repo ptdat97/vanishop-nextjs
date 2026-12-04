@@ -195,3 +195,24 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
   - `vani.shipping-flat-rate`: ngưỡng miễn phí giao trên PDP chỉ có trong slot Blade (enricher chỉ cho `cart`).
   - `vani.tracking-pixels`: mã pixel và sự kiện chỉ chèn qua slot Blade.
 - Đề xuất: Cms thêm enricher hoặc endpoint banner theo danh mục; Bundles thêm `?product=`; ShippingFlatRate công bố ngưỡng qua `storefrontSettings()`; TrackingPixels công bố cấu hình công khai qua `storefrontSettings()` (G19 đã có).
+
+### G21 — `GET /orders/{order}` không có khoản thanh toán hiện hành
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N2
+- Thực tế: trang đơn Blade (`Web/OrderController::show`) đọc `Payments::latestForOrder()` để hiện trạng thái, mã QR, hướng dẫn chuyển khoản và nút thanh toán lại. `order.v1` không có `payment`; `payment.id` chỉ có trong phản hồi đặt hàng. Storefront ngoài tải lại trang đơn (hoặc mở từ thiết bị khác, từ link email) thì mất QR/hướng dẫn.
+- Đề xuất: `GET /orders/{order}` (và `/me/orders/{id}`) thêm `payment` = khoản thanh toán mới nhất theo `payment.v1` (cùng `PaymentPresenter` với Blade).
+- Workaround tạm: BFF nhớ `payment.id` cùng token xem đơn trong cookie httpOnly `vs_orders` (`lib/vanishop/checkout.ts`, `// GAP-G21`); chỉ đúng trên trình duyệt đã đặt.
+
+### G22 — `payment.amount` thiếu `formatted`
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N2
+- Thực tế: `payment.v1.json` `amount` = `{amount, currency}` (`PaymentPresenter.php:20`), trong khi `api.md` §2 quy định tiền là `{amount, currency, formatted}` như mọi chỗ khác.
+- Đề xuất: dùng `MoneyFormatter::toArray()` như các presenter khác; thêm `formatted` vào schema.
+- Workaround tạm: `components/checkout/payment-action.tsx#formatAmount` (`// GAP-G22`).
+
+### G23 — Rate limit chung 240/phút/IP tính cả request SSR của máy chủ Next
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N6 (vận hành)
+- Thực tế: mọi route Storefront API có `throttle:storefront-api` (`RateLimits::perMinuteByIp`, `VANI_RATE_STOREFRONT_API` mặc định 240). BFF chuyển IP khách cho thao tác ghi, nhưng trang dựng phía server và dùng cache chung (catalog, trang chủ) gọi API không gắn với khách nào → tính vào IP máy chủ Next. Khi chạy test hợp đồng liên tiếp đã gặp 429 trên cả GET `/store`.
+- Đề xuất: khoá máy chủ tin cậy cho storefront ngoài (vd. header `X-Vani-Storefront-Key` khớp cấu hình) → hạn mức riêng hoặc theo `X-Forwarded-For` của khách; hoặc tài liệu hoá việc nâng `VANI_RATE_STOREFRONT_API` cho IP máy chủ Next.
+- Workaround tạm: không. Cache của Next (`revalidate` 60s) giảm số lần gọi; `tests/contract` gộp thao tác để ít tạo giỏ.

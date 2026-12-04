@@ -11,6 +11,7 @@ import {
   type Selection,
   type VariantProduct,
 } from "lib/catalog/variants";
+import { AddToCart } from "components/cart/add-to-cart";
 import { PriceRange, VariantPrice } from "./price";
 
 type Money = { amount: number; currency: string; formatted: string };
@@ -142,16 +143,10 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
           {variant ? <span className="ml-2 text-neutral-400">SKU {variant.sku}</span> : null}
         </p>
 
-        {/* Thêm vào giỏ: N2 (Cart API). */}
-        <button
-          type="button"
-          disabled
-          title="Giỏ hàng sẽ có ở giai đoạn N2"
-          className="rounded-full bg-black px-6 py-3 text-white disabled:cursor-not-allowed disabled:opacity-50"
-          data-can-buy={canBuy}
-        >
-          {canBuy ? "Thêm vào giỏ" : "Hết hàng"}
-        </button>
+        <AddToCart
+          variantId={variant?.id ?? null}
+          disabledReason={product.price_hidden ? "Đăng nhập để mua" : variant === null ? "Chọn đủ tuỳ chọn" : !canBuy ? "Hết hàng" : null}
+        />
       </div>
     </div>
   );

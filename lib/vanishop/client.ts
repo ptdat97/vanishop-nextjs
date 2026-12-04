@@ -18,6 +18,10 @@ export type RequestContext = {
    * dùng `X-Forwarded-For` khi máy chủ Next nằm trong `VANI_TRUSTED_PROXIES` (docs/15-security §5.2).
    */
   client?: { ip?: string | null; userAgent?: string | null };
+  /** Token giỏ vãng lai (`X-Vani-Cart-Token`) — chỉ ở BFF (cookie httpOnly `vs_cart`). */
+  cartToken?: string | null;
+  /** Token xem đơn không cần tài khoản (`X-Vani-Order-Token`). */
+  orderToken?: string | null;
 };
 
 /**
@@ -34,6 +38,8 @@ function contextMiddleware(context: RequestContext): Middleware {
       request.headers.set("X-Vani-Source", "web");
       if (context.locale) request.headers.set("X-Vani-Locale", context.locale);
       if (context.customerToken) request.headers.set("Authorization", `Bearer ${context.customerToken}`);
+      if (context.cartToken) request.headers.set("X-Vani-Cart-Token", context.cartToken);
+      if (context.orderToken) request.headers.set("X-Vani-Order-Token", context.orderToken);
       if (context.client?.ip) request.headers.set("X-Forwarded-For", context.client.ip);
       if (context.client?.userAgent) request.headers.set("User-Agent", context.client.userAgent);
       return request;

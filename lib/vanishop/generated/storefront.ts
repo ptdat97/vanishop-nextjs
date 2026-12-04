@@ -3117,7 +3117,7 @@ export interface components {
             marketing_email?: boolean;
             /** @description Trường bổ sung của plugin: `{"<plugin id>": {"<trường>": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin. */
             extra?: {
-                [key: string]: Record<string, never>;
+                [key: string]: Record<string, unknown>;
             } | null;
             /** @description Tổng tiền khách đã thấy (đơn vị nhỏ nhất); lệch tổng thật → 409 `checkout.totals_changed`. */
             expected_total?: number | null;
@@ -3154,7 +3154,7 @@ export interface components {
                 depth: number;
             }[];
             theme: {
-                settings: Record<string, never>;
+                settings: Record<string, unknown>;
             };
             /** @description Plugin đang bật có mặt trên storefront (Storefront API `/x/*`, trang, slot, dữ liệu `extensions`) → cài đặt công khai do plugin khai báo (`storefrontSettings()`); plugin không công khai cài đặt nào có `{}`. Không có khoá = plugin tắt hoặc không có tính năng storefront (0.5.156, G19). */
             plugins: {
@@ -3176,7 +3176,7 @@ export interface components {
                 code: string;
                 message: string;
                 /** @description Dữ liệu kèm theo: validation.failed → danh sách {field, messages}; lỗi nghiệp vụ → khoá/giá trị liên quan. */
-                details?: Record<string, never> | unknown[];
+                details?: Record<string, unknown> | unknown[];
                 /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
                 correlation_id?: string | null;
             };
@@ -3201,7 +3201,7 @@ export interface components {
             /** @description null khi chưa cấu hình trang chủ. */
             data: {
                 type: string;
-                data: Record<string, never>;
+                data: Record<string, unknown>;
             }[] | null;
             meta: {
                 configured: boolean;
@@ -4176,7 +4176,7 @@ export interface components {
         };
         /** Phản hồi `{data}` chưa có schema chi tiết */
         data: {
-            data: Record<string, never> | unknown[];
+            data: Record<string, unknown> | unknown[];
         };
         /** Khách hàng */
         customer: {
@@ -4236,9 +4236,9 @@ export interface components {
             data: {
                 group: string | null;
                 /** @description Map theo khoá (id hoặc mã); rỗng là `{}`. */
-                prices: Record<string, never>;
+                prices: Record<string, unknown>;
                 /** @description Map theo khoá (id hoặc mã); rỗng là `{}`. */
-                products: Record<string, never>;
+                products: Record<string, unknown>;
             };
         };
         /** GET /me/export */
@@ -4249,7 +4249,7 @@ export interface components {
                  * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
                  */
                 exported_at: string | null;
-                profile: Record<string, never>;
+                profile: Record<string, unknown>;
                 addresses: unknown[];
                 orders: unknown[];
                 /** @description Đồng ý nhận tin hiện tại theo kênh và mục đích. */
@@ -4390,7 +4390,7 @@ export interface components {
         };
         CheckoutOrder: {
             content: {
-                "application/json": components["schemas"]["CheckoutInput"] & Record<string, never>;
+                "application/json": components["schemas"]["CheckoutInput"] & Record<string, unknown>;
             };
         };
         Address: {

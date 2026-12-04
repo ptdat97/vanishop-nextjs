@@ -10,7 +10,8 @@ mkdirSync(join(out, "plugins"), { recursive: true });
 
 const banner = "// Sinh bởi `npm run api:types` từ ./api — không sửa tay.\n";
 const generate = async (spec, file) => {
-  const ast = await openapiTS(pathToFileURL(spec));
+  // emptyObjectsUnknown: nhánh `allOf` chỉ có `required` (vd. CheckoutOrder) không thành `Record<string, never>`.
+  const ast = await openapiTS(pathToFileURL(spec), { emptyObjectsUnknown: true });
   writeFileSync(file, banner + astToString(ast));
 };
 
