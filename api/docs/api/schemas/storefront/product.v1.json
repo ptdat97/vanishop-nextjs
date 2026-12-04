@@ -1,0 +1,602 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/product.v1.json",
+    "type": "object",
+    "required": [
+        "id",
+        "slug",
+        "name",
+        "brand",
+        "options",
+        "variants",
+        "media",
+        "inventory",
+        "purchase",
+        "price",
+        "price_hidden",
+        "in_stock",
+        "breadcrumb",
+        "slugs"
+    ],
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "slug": {
+            "type": "string"
+        },
+        "locales": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "product_code": {
+            "type": "string"
+        },
+        "name": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "brand": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "required": [
+                "id",
+                "slug",
+                "name"
+            ],
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "image_url": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "image_srcset": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "price": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "description": "Khoảng giá của sản phẩm; null khi chưa có giá hoặc giá bị ẩn với người xem (`price_hidden`).",
+            "required": [
+                "min",
+                "max",
+                "compare_at",
+                "discount_percent"
+            ],
+            "properties": {
+                "min": {
+                    "type": "object",
+                    "required": [
+                        "amount",
+                        "currency",
+                        "formatted"
+                    ],
+                    "properties": {
+                        "amount": {
+                            "type": "integer"
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                        },
+                        "formatted": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "max": {
+                    "type": "object",
+                    "required": [
+                        "amount",
+                        "currency",
+                        "formatted"
+                    ],
+                    "properties": {
+                        "amount": {
+                            "type": "integer"
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                        },
+                        "formatted": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "compare_at": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "required": [
+                        "amount",
+                        "currency",
+                        "formatted"
+                    ],
+                    "properties": {
+                        "amount": {
+                            "type": "integer"
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                        },
+                        "formatted": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "discount_percent": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                }
+            }
+        },
+        "price_hidden": {
+            "type": "boolean"
+        },
+        "in_stock": {
+            "type": "boolean"
+        },
+        "options": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "name",
+                    "display_type",
+                    "values"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "display_type": {
+                        "type": "string",
+                        "enum": [
+                            "swatch",
+                            "button",
+                            "dropdown"
+                        ]
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "code",
+                                "name"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "hex": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "family": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "group": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "image_url": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "available": {
+                                    "type": "boolean"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "description": "Trục biến thể của sản phẩm (1–3, ADR-045) theo thứ tự: mã loại tuỳ chọn (vd. color, size, material), tên, kiểu hiển thị; giá trị có id ổn định, theo thứ tự của sản phẩm."
+        },
+        "variants": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "sku",
+                    "is_active",
+                    "is_default",
+                    "option_values",
+                    "price",
+                    "availability",
+                    "media",
+                    "extensions"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "is_default": {
+                        "type": "boolean",
+                        "description": "Đúng một SKU đang bán là mặc định (SKU mua được đầu tiên)."
+                    },
+                    "option_values": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "option",
+                                "value_id"
+                            ],
+                            "properties": {
+                                "option": {
+                                    "type": "string"
+                                },
+                                "value_id": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "description": "Giá trị của từng trục (`option` = `options[].code`), trỏ bằng `options[].values[].id` (không theo vị trí mảng)."
+                    },
+                    "price": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "amount",
+                            "compare_at",
+                            "discount_percent"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": "object",
+                                "required": [
+                                    "amount",
+                                    "currency",
+                                    "formatted"
+                                ],
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$"
+                                    },
+                                    "formatted": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "compare_at": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "required": [
+                                    "amount",
+                                    "currency",
+                                    "formatted"
+                                ],
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$"
+                                    },
+                                    "formatted": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "discount_percent": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "description": "Giá chính xác của SKU; null khi ngừng bán, chưa có giá hoặc giá bị ẩn."
+                    },
+                    "availability": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "in_stock",
+                            "low_stock",
+                            "out_of_stock",
+                            null
+                        ],
+                        "description": "Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán)."
+                    },
+                    "media": {
+                        "type": "object",
+                        "required": [
+                            "primary_image_id",
+                            "image_ids"
+                        ],
+                        "properties": {
+                            "primary_image_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "image_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
+                    "extensions": {
+                        "type": "object",
+                        "description": "Dữ liệu theo SKU do module/plugin công bố: `<khoá nhà cung cấp>` → dữ liệu (VariantFieldProvider::storefront). Rỗng là `{}`."
+                    }
+                }
+            },
+            "description": "Mọi SKU của sản phẩm (cả ngừng bán), theo thứ tự màu → size."
+        },
+        "media": {
+            "type": "object",
+            "required": [
+                "gallery"
+            ],
+            "properties": {
+                "gallery": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "url"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "kind": {
+                                "enum": [
+                                    "image",
+                                    "video"
+                                ],
+                                "description": "video (0.5.98): `url` là file video gốc, xem bằng <video> với `poster_url`."
+                            },
+                            "url": {
+                                "type": "string"
+                            },
+                            "srcset": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "poster_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "thumb_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "alt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "description": "Hợp ảnh/video của mọi SKU, mỗi mục một lần (`id` = id media); `variants[].media` trỏ mục của chính SKU."
+        },
+        "inventory": {
+            "type": "object",
+            "required": [
+                "availability_status"
+            ],
+            "properties": {
+                "availability_status": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "enum": [
+                        "in_stock",
+                        "low_stock",
+                        "out_of_stock",
+                        null
+                    ],
+                    "description": "Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán)."
+                }
+            }
+        },
+        "purchase": {
+            "type": "object",
+            "required": [
+                "min_quantity",
+                "max_quantity",
+                "is_purchasable"
+            ],
+            "properties": {
+                "min_quantity": {
+                    "type": "integer"
+                },
+                "max_quantity": {
+                    "type": "integer"
+                },
+                "is_purchasable": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "description": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "care_instructions": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "meta_title": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "meta_description": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "slugs": {
+            "type": "object"
+        },
+        "breadcrumb": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "slug"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            }
+        },
+        "attributes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            }
+        },
+        "videos": {
+            "type": "array"
+        },
+        "links": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "product_ids"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "product_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "title": "Chi tiết sản phẩm",
+    "description": "Mô hình options/variants: `price` cấp sản phẩm là khoảng giá đại diện, giá chính xác ở `variants[].price`; `inventory` là trạng thái tổng hợp; số lượng khách đang chọn thuộc frontend/Cart API."
+}

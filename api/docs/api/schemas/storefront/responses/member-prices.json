@@ -1,0 +1,35 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /me/prices",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "group",
+                "prices",
+                "products"
+            ],
+            "properties": {
+                "group": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "prices": {
+                    "type": "object",
+                    "description": "Map theo khoá (id hoặc mã); rỗng là `{}`."
+                },
+                "products": {
+                    "type": "object",
+                    "description": "Map theo khoá (id hoặc mã); rỗng là `{}`."
+                }
+            }
+        }
+    },
+    "$id": "https://vanishop.dev/schemas/storefront/responses/member-prices.json"
+}

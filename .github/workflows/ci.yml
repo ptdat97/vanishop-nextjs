@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      VANISHOP_URL: http://vanishop.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run prettier:check
+      - run: npm run typecheck
+      - run: npm test
+      # Test hợp đồng (npm run test:contract) và build cần một VaniShop đang chạy có dữ liệu demo:
+      # chạy ở máy dev (Herd: http://vanishop.test) cho tới khi có môi trường VaniShop dùng chung cho CI.

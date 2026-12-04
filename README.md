@@ -1,0 +1,31 @@
+# vanishop-nextjs
+
+Storefront Next.js cho VaniShop. Repo này chỉ gọi **Storefront API v1** (`/api/storefront/v1`) và API của plugin (`/x/<plugin>/…`). Đồng thời nó là **client kiểm chứng hợp đồng** của API đó ([ADR-054](../vanishop/docs/19-adr/ADR-054-headless-contract-client.md)).
+
+- Kế hoạch: [docs/PLAN.md](docs/PLAN.md) · Sổ gap gửi VaniShop: [docs/api-gaps.md](docs/api-gaps.md)
+- Mã nguồn bên thứ ba: [NOTICE.md](NOTICE.md)
+
+## Chạy
+
+```bash
+cp .env.example .env.local      # VANISHOP_URL=http://vanishop.test (Herd)
+npm install
+npm run dev                     # http://localhost:3000
+```
+
+## Lệnh
+
+| Lệnh                    | Việc                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run api:sync`      | Chép OpenAPI + JSON Schema từ `../vanishop` (đặt `VANISHOP_REPO` nếu repo ở chỗ khác) vào `api/`, ghi `api/SOURCE.json`, sinh kiểu ở `lib/vanishop/generated/` |
+| `npm run typecheck`     | L1: kiểu sinh từ spec                                                                                                                                          |
+| `npm test`              | Test đơn vị                                                                                                                                                    |
+| `npm run test:contract` | L2/L3: gọi VaniShop thật, kiểm response theo schema ở chế độ `strict`                                                                                          |
+| `npm run build`         | Build production (cần VaniShop đang chạy)                                                                                                                      |
+
+## Quy tắc
+
+- BFF: trình duyệt không gọi thẳng VaniShop. Token khách và token giỏ nằm trong cookie httpOnly của Next.
+- Không có logic nghiệp vụ: giá, tồn kho, khuyến mãi và phí giao đều lấy từ API.
+- **Không vòng qua gap.** Khi API thiếu, ghi vào `docs/api-gaps.md`, đánh dấu `GAP-G#` trong code và test (`it.fails`), rồi đề xuất sửa Core.
+- Không sửa tay `api/` hay `lib/vanishop/generated/`; chạy `npm run api:sync`.

@@ -1,0 +1,188 @@
+// Sinh bởi `npm run api:types` từ ./api — không sửa tay.
+export interface paths {
+    "/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chiến dịch đang chạy và sắp chạy, kèm thẻ sản phẩm */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Nhãn, badge, đếm ngược, suất, sản phẩm. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["campaigns"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{product}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chiến dịch của một sản phẩm (số suất còn lại đọc trực tiếp, không cache) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Đọc suất của đúng chiến dịch đang hiển thị trên trang sản phẩm. */
+                    campaign_id?: number;
+                };
+                header?: never;
+                path: {
+                    product: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Chiến dịch đang chạy (hoặc sắp chạy) có sản phẩm; null nếu không có. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["offer"];
+                    };
+                };
+                /** @description campaign_id không hợp lệ (lỗi error.v1 của Core). */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /**
+         * Thẻ sản phẩm
+         * @description Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`.
+         */
+        "product-card.v1": {
+            id: number;
+            slug: string;
+            locales?: string[];
+            product_code: string;
+            name: string | null;
+            brand: {
+                id: number;
+                slug: string;
+                name: string;
+            } | null;
+            image_url: string | null;
+            image_srcset?: string | null;
+            colors: {
+                code: string;
+                name?: string | null;
+                hex?: string | null;
+                family: string;
+                image_url?: string | null;
+            }[];
+            /** @description Khoảng giá của sản phẩm; null khi chưa có giá hoặc giá bị ẩn với người xem (`price_hidden`). */
+            price: {
+                min: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                max: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                compare_at: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                discount_percent: number | null;
+            } | null;
+            price_hidden: boolean;
+            in_stock: boolean;
+        };
+        campaigns: {
+            data: {
+                id: number;
+                label: string;
+                badge: string;
+                badge_style: string;
+                accent_color: string | null;
+                content: string;
+                banner_url: string | null;
+                running: boolean;
+                starts_at: string | null;
+                ends_at: string;
+                show_countdown: boolean;
+                show_stock: boolean;
+                limit: number | null;
+                sold: number;
+                remaining: number | null;
+                products: components["schemas"]["product-card.v1"][];
+            }[];
+        };
+        offer: {
+            data: {
+                campaign_id: number;
+                label: string;
+                badge: string;
+                badge_style: string;
+                accent_color: string | null;
+                running: boolean;
+                starts_at: string | null;
+                ends_at: string;
+                ends_at_ts: number;
+                starts_at_ts: number | null;
+                show_countdown: boolean;
+                show_stock: boolean;
+                limit: number | null;
+                sold: number;
+                remaining: number | null;
+                sold_percent: number | null;
+                per_customer: number | null;
+                badge_class: string;
+                expected_price: string | null;
+            } | null;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;

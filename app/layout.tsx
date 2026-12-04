@@ -1,0 +1,31 @@
+import { Footer } from "components/layout/footer";
+import { Navbar } from "components/layout/navbar";
+import { GeistSans } from "geist/font/sans";
+import { storefrontOrigin } from "lib/vanishop/config";
+import { getStore } from "lib/vanishop/store";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getStore();
+  return {
+    metadataBase: new URL(storefrontOrigin()),
+    title: { default: store.name, template: `%s | ${store.name}` },
+    robots: { follow: true, index: true },
+  };
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const store = await getStore();
+
+  return (
+    <html lang={store.locale.current} className={GeistSans.variable}>
+      <body className="bg-neutral-50 text-black selection:bg-teal-300">
+        <Navbar store={store} />
+        <main>{children}</main>
+        <Footer store={store} />
+      </body>
+    </html>
+  );
+}

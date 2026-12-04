@@ -1,0 +1,39 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /me/export",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "exported_at",
+                "profile",
+                "addresses",
+                "orders"
+            ],
+            "properties": {
+                "exported_at": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "format": "date-time",
+                    "description": "ISO-8601 theo múi giờ cửa hàng; null khi chưa có."
+                },
+                "profile": {
+                    "type": "object"
+                },
+                "addresses": {
+                    "type": "array"
+                },
+                "orders": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "$id": "https://vanishop.dev/schemas/storefront/responses/export.json"
+}

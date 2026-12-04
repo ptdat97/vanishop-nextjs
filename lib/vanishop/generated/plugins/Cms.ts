@@ -1,0 +1,312 @@
+// Sinh bởi `npm run api:types` từ ./api — không sửa tay.
+export interface paths {
+    "/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trang nội dung đã xuất bản */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Trang (HTML đã làm sạch). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["page"];
+                    };
+                };
+                /** @description Không có hoặc chưa xuất bản (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh mục bài viết */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Danh mục. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["categories"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bài viết đã xuất bản (lọc ?category=) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Trang bài viết. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["posts"];
+                    };
+                };
+                /** @description Tham số sai (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết bài viết */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Bài viết kèm sản phẩm liên quan. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["post"];
+                    };
+                };
+                /** @description Không có hoặc chưa xuất bản (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /** GET /pages/{slug} */
+        page: {
+            data: {
+                slug: string;
+                title: string;
+                html: string;
+                meta_title: string | null;
+                meta_description: string | null;
+                url: string;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng.
+                 */
+                updated_at: string | null;
+            };
+        };
+        /** GET /categories */
+        categories: {
+            data: {
+                slug: string;
+                name: string;
+                description?: string | null;
+                url: string;
+                meta_title?: string | null;
+                meta_description?: string | null;
+            }[];
+        };
+        /** GET /posts */
+        posts: {
+            data: {
+                slug: string;
+                title: string;
+                excerpt?: string | null;
+                cover_url?: string | null;
+                url: string;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng.
+                 */
+                published_at: string | null;
+                /** @description Ngày hiển thị theo định dạng cửa hàng (tiện cho client đơn giản). */
+                published_date?: string | null;
+                category: {
+                    slug: string;
+                    name: string;
+                    description?: string | null;
+                    url: string;
+                    meta_title?: string | null;
+                    meta_description?: string | null;
+                } | null;
+            }[];
+            meta: {
+                page: number;
+                per_page: number;
+                total: number;
+            };
+        };
+        /**
+         * Thẻ sản phẩm
+         * @description Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`.
+         */
+        "product-card.v1": {
+            id: number;
+            slug: string;
+            locales?: string[];
+            product_code: string;
+            name: string | null;
+            brand: {
+                id: number;
+                slug: string;
+                name: string;
+            } | null;
+            image_url: string | null;
+            image_srcset?: string | null;
+            colors: {
+                code: string;
+                name?: string | null;
+                hex?: string | null;
+                family: string;
+                image_url?: string | null;
+            }[];
+            /** @description Khoảng giá của sản phẩm; null khi chưa có giá hoặc giá bị ẩn với người xem (`price_hidden`). */
+            price: {
+                min: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                max: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                compare_at: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                discount_percent: number | null;
+            } | null;
+            price_hidden: boolean;
+            in_stock: boolean;
+        };
+        /** GET /posts/{slug} */
+        post: {
+            data: {
+                slug: string;
+                title: string;
+                excerpt?: string | null;
+                cover_url?: string | null;
+                url: string;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng.
+                 */
+                published_at: string | null;
+                /** @description Ngày hiển thị theo định dạng cửa hàng (tiện cho client đơn giản). */
+                published_date?: string | null;
+                category?: {
+                    slug: string;
+                    name: string;
+                    description?: string | null;
+                    url: string;
+                    meta_title?: string | null;
+                    meta_description?: string | null;
+                } | null;
+                html: string;
+                meta_title?: string | null;
+                meta_description?: string | null;
+                products: components["schemas"]["product-card.v1"][];
+            };
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;

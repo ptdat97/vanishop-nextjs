@@ -1,0 +1,4 @@
+api/
+lib/vanishop/generated/
+template/
+package-lock.json

@@ -1,0 +1,103 @@
+# Storefront API — sổ gap (vanishop-nextjs → vanishop)
+
+Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). Mức độ: **blocker** / **major** / **minor** / **doc-drift**. Trạng thái: **Open** → **Proposed** (đã gửi đề xuất Core) → **Approved** → **Closed (Core x.y.z)** / **Won't fix**.
+
+## Mẫu
+
+```md
+### G# — <tiêu đề ngắn>
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N2
+- Endpoint / tính năng:
+- Kịch bản:
+- Mong đợi:
+- Thực tế:
+- Bằng chứng: (test, response, file:dòng trong vanishop)
+- Đề xuất sửa Core:
+- Workaround tạm ở Next (nếu có, đánh dấu `// GAP-G#`):
+```
+
+## Danh sách
+
+### G1 — Return URL cổng thanh toán cố định về Laravel
+
+- Mức / Trạng thái / Giai đoạn: blocker / Open / N2
+- Endpoint / tính năng: `POST /checkout/{cart}/orders` → `payment.action.type = redirect`
+- Thực tế: `PaymentData::$returnUrl` = `route('…payments return', gateway)` (`modules/Payment/Application/PaymentRecords.php:105`), khách trở về trang Blade.
+- Đề xuất: nhận `return_url` trong body đặt hàng hoặc thanh toán lại, kiểm theo allowlist origin trong cấu hình; hoặc thêm cấu hình URL storefront ngoài.
+
+### G2 — Hook-slot Blade chưa chắc có dữ liệu tương đương trên API
+
+- Mức / Trạng thái / Giai đoạn: major / Open (cần xác minh) / N1
+- Kiểm: với từng slot trong `modules/Storefront/hooks.php` mà có plugin đang dùng, xem đã có `extensions.<plugin>` trên resource tương ứng chưa.
+
+### G3 — Trang tài khoản do plugin thêm và huỷ đăng ký nhận tin chỉ có trên Blade
+
+- Mức / Trạng thái / Giai đoạn: major / Open (cần xác minh) / N3
+- Bằng chứng: `modules/Extension/Application/Storefront/AccountPageRegistry.php`; route web `account.unsubscribe`.
+
+### G4 — Chưa có tín hiệu làm mới cache cho storefront ngoài
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N6
+
+### G5 — Thiếu dữ liệu sitemap và chuyển hướng slug cho headless
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N6
+
+### G6 — `docs/06-api/api.md` lệch so với route thật
+
+- Mức / Trạng thái / Giai đoạn: doc-drift / Open / N0
+- Các mục không có route hay OpenAPI: `/catalog/products/{slug}/store-availability`, `/search?filter[...]`, `/me/returns`, `/me/loyalty`.
+
+### G7 — Link trong email đơn hàng và thông báo
+
+- Mức / Trạng thái / Giai đoạn: cần xác minh / Open / N3
+
+### G8 — Link trong response là URL tuyệt đối theo host của VaniShop
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N0
+- Endpoint: `GET /menus/{location}` (`url`), có thể cả `search/suggestions`, `pages/home`, `store.theme.settings.*_url`
+- Thực tế: `"url": "http://vanishop.test/danh-muc/nu"`. Client headless chạy ở origin khác phải tự bỏ host.
+- Bằng chứng: `tests/contract/shell.test.ts` (`it.fails GAP-G8`)
+- Đề xuất: link nội bộ trả dạng đường dẫn (`/danh-muc/nu`), hoặc thêm `path` bên cạnh `url`.
+- Workaround tạm: `lib/vanishop/links.ts#toStorefrontHref` bỏ origin của VaniShop. Đây là trình bày, không phải logic nghiệp vụ.
+
+### G9 — OpenAPI chỉ mô tả response, thiếu phía request
+
+- Mức / Trạng thái / Giai đoạn: **major** / Open / N0
+- Thực tế (`api/docs/api/openapi/storefront-v1.json`, Core 0.5.150):
+  - 28/29 thao tác có `{param}` trong path nhưng không khai báo `parameters`. Plugin cũng vậy: Cms 2/2, Lookbook 1/1, Wishlist 1/1.
+  - Không thao tác nào khai báo query (`/products` có hơn 15 tham số lọc chỉ nằm trong `api.md`) hay header (`Idempotency-Key`, `X-Vani-Cart-Token`, `X-Vani-Order-Token`, `X-Vani-Locale`).
+  - Chỉ 3/34 thao tác ghi có `requestBody`.
+- Hệ quả: kiểu sinh từ spec ghi `path?: never`, nên client có kiểu (openapi-fetch) không gọi được. Thân request (đặt hàng, đăng ký, đổi trả…) không kiểm được bằng hợp đồng.
+- Bằng chứng: `npm run typecheck` báo lỗi khi gọi `/menus/{location}` qua openapi-fetch (đã thay bằng `lib/vanishop/client.ts`).
+- Đề xuất: bổ sung `parameters` (path/query/header) và `requestBody` cho mọi thao tác, lấy từ FormRequest dùng chung (ADR-044 §2). `StorefrontApiContractTest` kiểm thêm: mọi `{param}` đều được khai báo, mọi thao tác ghi đều có `requestBody`.
+- Workaround tạm: `StorefrontApi.call` lấy kiểu response từ spec, còn tham số request đọc theo `api.md` (`// GAP-G9`).
+
+### G10 — `store.theme.settings` không có schema
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N0
+- Thực tế: schema chỉ ghi `settings: { type: object }`. Khoá đầu/chân trang (`header.announcement`, `footer.contact_phone`, `footer.payment_methods`…) phải đoán theo `theme.json` của vani-base.
+- Đề xuất: mô tả `settings` trong `store.v1.json` theo khai báo `settings` của theme (hoặc thêm endpoint trả schema settings của theme đang hoạt động).
+- Workaround tạm: `lib/vanishop/store.ts#themeSettings` (`// GAP-G10`).
+
+### G11 — Lỗi 404 route lộ câu tiếng Anh của framework
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N0
+- Kịch bản: `GET /menus/khong-ton-tai`
+- Mong đợi (`api.md` §2): lỗi HTTP do framework sinh dùng câu chung `shared::errors` theo locale.
+- Thực tế: `"message": "The route api/storefront/v1/menus/khong-ton-tai could not be found."`, môi trường `APP_DEBUG=true`. Cần xác minh thêm khi `APP_DEBUG=false`.
+- Bằng chứng: `tests/contract/shell.test.ts` (`it.fails GAP-G11`)
+
+### G12 — `id` của sản phẩm là số tự tăng, trái quy ước `public_id`
+
+- Mức / Trạng thái / Giai đoạn: doc-drift / Open / N1
+- Thực tế: `GET /products` trả `"id": 26` và `/products?ids=12,7` nhận id số. Trong khi đó `api.md` §2 ghi "ID công khai dùng `public_id` (ULID), không lộ ID tự tăng".
+- Đề xuất: Owner chọn một trong hai: sửa `api.md` (catalog được phép dùng id số), hoặc đổi sang ULID ở `/v1` trước khi chốt.
+
+### G13 — `store.currency` dùng khoá camelCase
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N0
+- Thực tế: `thousandsSeparator`, `decimalSeparator`, `compactUnits` (schema `store.v1.json` cũng ghi như vậy). `api.md` §2 quy định `snake_case`.
+- Bằng chứng: `tests/contract/shell.test.ts` (`it.fails GAP-G13`)
+- Đề xuất: đổi sang snake_case. Đây là thay đổi phá vỡ, nên làm trước khi có client thật, theo ADR-010.

@@ -1,0 +1,3489 @@
+// Sinh bởi `npm run api:types` từ ./api — không sửa tay.
+export interface paths {
+    "/store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Thông tin cửa hàng ("vỏ" trang) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tên, ngôn ngữ, tiền tệ, ẩn giá, vị trí menu, đầu/chân trang. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["store"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menus/{location}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Menu đã xuất bản của một vị trí */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Mục menu; chưa xuất bản → data rỗng. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["menu"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pages/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trang chủ dựng bằng khối */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description [{type, data}] hoặc null. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["home"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cây danh mục */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Danh mục gốc kèm con. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["categories"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/categories/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một danh mục kèm breadcrumb */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Danh mục. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["category"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Thương hiệu đang hiện */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Danh sách thương hiệu. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["brands"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brands/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một thương hiệu */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Thương hiệu. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["brand"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collections/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nội dung trang bộ sưu tập
+         * @description Trả tên, mô tả, SEO, ảnh bìa, slug theo locale.  sản phẩm bằng GET /products?collection={slug}.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Nội dung đã xuất bản */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["collection"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách/tìm kiếm sản phẩm + bộ lọc */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Thẻ sản phẩm, facet, bộ lọc. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["products"];
+                    };
+                };
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết sản phẩm */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sản phẩm với biến thể, giá, tồn (mức độ). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["product"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ghi lượt xem sản phẩm (beacon)
+         * @description Miễn CSRF. Trình duyệt cùng nguồn có thể gửi viewer_id ngẫu nhiên gồm 32 ký tự hex để lọc trùng. Dự phòng dùng phiên hoặc IP và trình duyệt.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        product_id: number;
+                        viewer_id?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Không có nội dung. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gợi ý khi gõ tìm kiếm */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sản phẩm, danh mục, thương hiệu. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["suggestions"];
+                    };
+                };
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/address/provinces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tỉnh/thành theo danh mục địa giới */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Không có danh mục → data rỗng. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["divisions"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/address/provinces/{province}/wards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phường/xã của một tỉnh */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Phường/xã. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["divisions"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tạo giỏ */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ + token (chỉ trả một lần). */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart-created"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carts/{cart}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xem giỏ */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carts/{cart}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Thêm dòng */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ sau khi thêm. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carts/{cart}/lines/{line}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Xoá dòng */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Đặt số lượng (0 = xoá) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        trace?: never;
+    };
+    "/carts/{cart}/selection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Chọn dòng để thanh toán */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carts/{cart}/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Đặt mã giảm giá của giỏ */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ + mã bị từ chối. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart-vouchers"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/checkout/{cart}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tính tổng */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Báo giá. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["quote"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/checkout/{cart}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đặt hàng
+         * @description Header `Idempotency-Key` bắt buộc.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn vừa đặt (+ header Idempotent-Replayed khi gửi lại). */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order-placed"];
+                    };
+                };
+                400: components["responses"]["BadRequest"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tra cứu đơn theo số đơn + SĐT */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xem đơn */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Khách huỷ đơn */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["CustomerOrderCancellation"];
+            responses: {
+                /** @description Đơn sau khi huỷ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Khách xác nhận đã nhận hàng */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/payment/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Thanh toán lại */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khoản thanh toán mới. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["payment"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gửi yêu cầu đổi/trả */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn kèm yêu cầu. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/returns/{return}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huỷ yêu cầu đang chờ duyệt */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/returns/{return}/shipped": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Báo đã gửi hàng về */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/returns/{return}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gửi thêm ảnh cho yêu cầu còn mở
+         * @description multipart/form-data `photos[]` (jpg/png/webp, ≤ 5 MB/ảnh, tổng ≤ 5 ảnh mỗi yêu cầu). Chỉ khi `returns[].can_add_photos` = true (chờ duyệt/đã duyệt); yêu cầu đã đóng → 422.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{payment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trạng thái khoản thanh toán */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khoản thanh toán. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["payment"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng ký (họ tên, email, SĐT, mật khẩu) — tạo ngay hoặc xác minh qua email/OTP theo cài đặt cửa hàng */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cửa hàng tự chấp nhận đăng ký: khách + token Bearer (meta.status = registered). */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["customer-session"];
+                    };
+                };
+                /** @description Cần xác minh: đã gửi link tới email (verify_email) hoặc mã tới SĐT (verify_otp). */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["registration-pending"];
+                    };
+                };
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/register/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xác minh email (token trong link) → tạo tài khoản, đăng nhập */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khách + token Bearer. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["customer-session"];
+                    };
+                };
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/register/verify-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xác minh SĐT (mã OTP đăng ký) → tạo tài khoản, đăng nhập */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khách + token Bearer. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["customer-session"];
+                    };
+                };
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Xác minh email sau khi đổi email trong hồ sơ (token trong link) — không đăng nhập
+         * @description Body `token` (64 ký tự) từ link trong email. Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Email đã xác minh. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["email-verified"];
+                    };
+                };
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng nhập bằng email + mật khẩu */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khách + token Bearer. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["customer-session"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quên mật khẩu — gửi link đặt lại nếu email là tài khoản (luôn 202) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đã nhận yêu cầu (không báo email có tồn tại hay không). */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["email-accepted"];
+                    };
+                };
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đặt mật khẩu mới bằng token trong link email (thu hồi mọi phiên) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Không có nội dung. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng xuất */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Không có nội dung. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/social": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nhà cung cấp đăng nhập mạng xã hội đang bật
+         * @description Đăng nhập mạng xã hội đang đóng băng (không có nhà cung cấp).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Danh sách. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["data"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/social/{provider}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bắt đầu đăng nhập mạng xã hội */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description URL chuyển hướng. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["data"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/social/{provider}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hoàn tất đăng nhập mạng xã hội */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khách + token Bearer. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["customer-session"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hồ sơ khách */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khách. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["customer"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sửa hồ sơ (một phần) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khách. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["customer"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        trace?: never;
+    };
+    "/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Đặt/đổi mật khẩu */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Không có nội dung. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthenticated"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/email/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gửi lại link xác minh email
+         * @description Email chưa xác minh (vừa đổi/thêm trong hồ sơ — `PATCH /me` tự gửi một lần). Đã xác minh hoặc chưa có email → 409 `customer.email_already_verified`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đã gửi link. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["email-accepted"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                409: components["responses"]["Conflict"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sổ địa chỉ */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Địa chỉ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["addresses"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        /** Thêm địa chỉ */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Địa chỉ. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["address"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/addresses/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Xoá địa chỉ */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Không có nội dung. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Sửa địa chỉ (một phần) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Địa chỉ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["address"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        trace?: never;
+    };
+    "/me/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Đồng ý nhận tin */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Theo kênh × mục đích. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["consents"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        /** Đổi đồng ý nhận tin */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Theo kênh × mục đích. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["consents"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Đơn của khách */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Trang đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["orders-page"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một đơn của khách */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/orders/{order}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huỷ đơn của khách */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["CustomerOrderCancellation"];
+            responses: {
+                /** @description Đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["order"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Giỏ đang mở của khách */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giỏ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Giá riêng của khách (thành viên, ẩn giá) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Giá theo variant / khoảng giá theo sản phẩm. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["member-prices"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xuất dữ liệu cá nhân */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hồ sơ, địa chỉ, đồng ý, đơn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["export"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kiểm tra xoá tài khoản được không */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Có xoá được và lý do chặn. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["deletion"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        /** Xoá tài khoản (nhập lại mật khẩu hoặc mã một lần từ POST /me/delete/code) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Không có nội dung. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthenticated"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/delete/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gửi mã một lần xác nhận xoá tài khoản (email trên hồ sơ, hoặc SMS/ZNS của plugin khi chưa có email) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Đã gửi mã: kênh đã dùng và số giây hiệu lực. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["deletion-code"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /** Thông tin cửa hàng ("vỏ" trang) */
+        "store.v1": {
+            name: string;
+            locale: {
+                current: string;
+                default: string;
+                supported: {
+                    code: string;
+                    label: string;
+                }[];
+            };
+            currency: {
+                currency: string;
+                exponent: number;
+                thousandsSeparator: string;
+                decimalSeparator: string;
+                symbol: string;
+                compactUnits: string[];
+            };
+            prices: {
+                /** @enum {string} */
+                visibility: "public" | "members";
+                hidden: boolean;
+            };
+            guest_checkout: boolean;
+            popular_searches: string[];
+            menu_locations: {
+                code: string;
+                label: string;
+                depth: number;
+            }[];
+            theme: {
+                settings: Record<string, never>;
+            };
+        };
+        /** GET /store */
+        store: {
+            data: components["schemas"]["store.v1"];
+        };
+        /**
+         * Lỗi API (v1)
+         * @description Mọi lỗi của /api/* có cùng hình dạng. `code` ổn định để máy xử lý (vd. integration.unauthenticated, validation.failed, http.429); `message` cho người đọc, có thể đổi.
+         */
+        "error.v1": {
+            error: {
+                code: string;
+                message: string;
+                /** @description Dữ liệu kèm theo: validation.failed → danh sách {field, messages}; lỗi nghiệp vụ → khoá/giá trị liên quan. */
+                details?: Record<string, never> | unknown[];
+                /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
+                correlation_id?: string | null;
+            };
+        };
+        /** GET /menus/{location} */
+        menu: {
+            data: {
+                label: string;
+                url: string | null;
+                badge: string | null;
+                image_url: string | null;
+                /** @description Mục con, cùng hình dạng. */
+                children: unknown[];
+            }[];
+            meta: {
+                location: string;
+                published: boolean;
+            };
+        };
+        /** GET /pages/home */
+        home: {
+            /** @description null khi chưa cấu hình trang chủ. */
+            data: {
+                type: string;
+                data: Record<string, never>;
+            }[] | null;
+            meta: {
+                configured: boolean;
+            };
+        };
+        /** Danh mục */
+        "category.v1": {
+            id: number;
+            slug: string;
+            slugs?: Record<string, never>;
+            locales?: string[];
+            name: string | null;
+            description?: string | null;
+            /** @description Tiêu đề SEO nhập ở Admin (null = dùng tên). */
+            meta_title?: string | null;
+            /** @description Mô tả SEO nhập ở Admin (null = dùng đoạn đầu mô tả). */
+            meta_description?: string | null;
+            image_url?: string | null;
+            /** @description Danh mục con, cùng hình dạng. */
+            children: unknown[];
+        };
+        /** GET /categories */
+        categories: {
+            data: components["schemas"]["category.v1"][];
+        };
+        /** GET /categories/{slug} */
+        category: {
+            data: components["schemas"]["category.v1"];
+        };
+        /** Thương hiệu */
+        "brand.v1": {
+            id: number;
+            code?: string;
+            slug: string;
+            name: string;
+            description?: string | null;
+            logo_url: string | null;
+        };
+        /** GET /brands */
+        brands: {
+            data: components["schemas"]["brand.v1"][];
+        };
+        /** GET /brands/{slug} */
+        brand: {
+            data: components["schemas"]["brand.v1"];
+        };
+        /**
+         * GET /collections/{slug}
+         * @description Thông tin trang bộ sưu tập: tên, mô tả, SEO, ảnh bìa. Sản phẩm lấy qua GET /products?collection={slug}.
+         */
+        collection: {
+            data: {
+                id: number;
+                slug: string;
+                slugs: {
+                    [key: string]: string;
+                };
+                locales: string[];
+                name: string;
+                description: string | null;
+                meta_title: string | null;
+                meta_description: string | null;
+                /** @description Ảnh bìa (bản 1600px). */
+                image_url: string | null;
+                image_srcset: string;
+            };
+        };
+        /**
+         * Thẻ sản phẩm
+         * @description Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`.
+         */
+        "product-card.v1": {
+            id: number;
+            slug: string;
+            locales?: string[];
+            product_code: string;
+            name: string | null;
+            brand: {
+                id: number;
+                slug: string;
+                name: string;
+            } | null;
+            image_url: string | null;
+            image_srcset?: string | null;
+            colors: {
+                code: string;
+                name?: string | null;
+                hex?: string | null;
+                family: string;
+                image_url?: string | null;
+            }[];
+            /** @description Khoảng giá của sản phẩm; null khi chưa có giá hoặc giá bị ẩn với người xem (`price_hidden`). */
+            price: {
+                min: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                max: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                compare_at: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                discount_percent: number | null;
+            } | null;
+            price_hidden: boolean;
+            in_stock: boolean;
+        };
+        /** meta của danh sách sản phẩm */
+        "products-meta.v1": {
+            total: number;
+            page: number;
+            per_page: number;
+            /** @description null khi gọi `?ids=`. */
+            facets: {
+                attributes?: unknown[];
+                brands?: unknown[];
+                /** @description Facet theo loại tuỳ chọn lọc được (ADR-045). Loại kiểu ô màu: `value` là nhóm màu, kèm `swatch`; loại khác: `value` là mã giá trị. Lọc bằng `opt[<code>]=<value>,…`. */
+                options?: {
+                    code: string;
+                    name: string;
+                    /** @enum {string} */
+                    display_type: "swatch" | "button" | "dropdown";
+                    values: {
+                        value: string;
+                        label: string;
+                        count: number;
+                        swatch?: string;
+                    }[];
+                }[];
+                price?: {
+                    min: number;
+                    max: number;
+                } | null;
+            } | null;
+            filters: {
+                key: string;
+                param: string;
+                label: string;
+                display: string;
+                options: unknown[];
+            }[];
+        };
+        /** GET /products */
+        products: {
+            data: components["schemas"]["product-card.v1"][];
+            meta: components["schemas"]["products-meta.v1"];
+        };
+        /**
+         * Chi tiết sản phẩm
+         * @description Mô hình options/variants: `price` cấp sản phẩm là khoảng giá đại diện, giá chính xác ở `variants[].price`; `inventory` là trạng thái tổng hợp; số lượng khách đang chọn thuộc frontend/Cart API.
+         */
+        "product.v1": {
+            id: number;
+            slug: string;
+            locales?: string[];
+            product_code?: string;
+            name: string | null;
+            brand: {
+                id: number;
+                slug: string;
+                name: string;
+            } | null;
+            image_url?: string | null;
+            image_srcset?: string | null;
+            /** @description Khoảng giá của sản phẩm; null khi chưa có giá hoặc giá bị ẩn với người xem (`price_hidden`). */
+            price: {
+                min: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                max: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                compare_at: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                discount_percent: number | null;
+            } | null;
+            price_hidden: boolean;
+            in_stock: boolean;
+            /** @description Trục biến thể của sản phẩm (1–3, ADR-045) theo thứ tự: mã loại tuỳ chọn (vd. color, size, material), tên, kiểu hiển thị; giá trị có id ổn định, theo thứ tự của sản phẩm. */
+            options: {
+                code: string;
+                name: string;
+                /** @enum {string} */
+                display_type: "swatch" | "button" | "dropdown";
+                values: {
+                    id: number;
+                    code: string;
+                    name: string | null;
+                    hex?: string | null;
+                    family?: string | null;
+                    group?: string | null;
+                    image_url?: string | null;
+                    available?: boolean;
+                }[];
+            }[];
+            /** @description Mọi SKU của sản phẩm (cả ngừng bán), theo thứ tự màu → size. */
+            variants: {
+                id: number;
+                sku: string;
+                is_active: boolean;
+                /** @description Đúng một SKU đang bán là mặc định (SKU mua được đầu tiên). */
+                is_default: boolean;
+                /** @description Giá trị của từng trục (`option` = `options[].code`), trỏ bằng `options[].values[].id` (không theo vị trí mảng). */
+                option_values: {
+                    option: string;
+                    value_id: number;
+                }[];
+                /** @description Giá chính xác của SKU; null khi ngừng bán, chưa có giá hoặc giá bị ẩn. */
+                price: {
+                    amount: {
+                        amount: number;
+                        currency: string;
+                        formatted: string;
+                    };
+                    compare_at: {
+                        amount: number;
+                        currency: string;
+                        formatted: string;
+                    } | null;
+                    discount_percent: number | null;
+                } | null;
+                /**
+                 * @description Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán).
+                 * @enum {string|null}
+                 */
+                availability: "in_stock" | "low_stock" | "out_of_stock" | null;
+                media: {
+                    primary_image_id: number | null;
+                    image_ids: number[];
+                };
+                /** @description Dữ liệu theo SKU do module/plugin công bố: `<khoá nhà cung cấp>` → dữ liệu (VariantFieldProvider::storefront). Rỗng là `{}`. */
+                extensions: Record<string, never>;
+            }[];
+            /** @description Hợp ảnh/video của mọi SKU, mỗi mục một lần (`id` = id media); `variants[].media` trỏ mục của chính SKU. */
+            media: {
+                gallery: {
+                    id: number;
+                    /**
+                     * @description video (0.5.98): `url` là file video gốc, xem bằng <video> với `poster_url`.
+                     * @enum {unknown}
+                     */
+                    kind?: "image" | "video";
+                    url: string;
+                    srcset?: string | null;
+                    poster_url?: string | null;
+                    thumb_url?: string | null;
+                    alt?: string | null;
+                }[];
+            };
+            inventory: {
+                /**
+                 * @description Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán).
+                 * @enum {string|null}
+                 */
+                availability_status: "in_stock" | "low_stock" | "out_of_stock" | null;
+            };
+            purchase: {
+                min_quantity: number;
+                max_quantity: number;
+                is_purchasable: boolean;
+            };
+            description?: string | null;
+            care_instructions?: string | null;
+            meta_title?: string | null;
+            meta_description?: string | null;
+            slugs: Record<string, never>;
+            breadcrumb: {
+                id?: number;
+                slug: string;
+                name?: string | null;
+            }[];
+            attributes?: {
+                code: string;
+                name?: string | null;
+            }[];
+            videos?: unknown[];
+            links?: {
+                code: string;
+                name?: string | null;
+                product_ids: number[];
+            }[];
+        };
+        /** GET /products/{slug} */
+        product: {
+            data: components["schemas"]["product.v1"];
+        };
+        /** GET /search/suggestions */
+        suggestions: {
+            data: {
+                products: {
+                    id?: number;
+                    slug: string;
+                    name?: string | null;
+                    image_url?: string | null;
+                    url: string;
+                }[];
+                categories: {
+                    id?: number;
+                    slug: string;
+                    name?: string | null;
+                    url: string;
+                }[];
+                brands: {
+                    slug: string;
+                    name?: string;
+                    logo_url?: string | null;
+                    url: string;
+                }[];
+                search_url: string;
+            };
+        };
+        /** GET /address/provinces, …/wards */
+        divisions: {
+            data: {
+                code: string;
+                name: string;
+            }[];
+            meta: {
+                directory: string | null;
+            };
+        };
+        /**
+         * Giỏ hàng
+         * @description Plugin có thể thêm `extensions.<plugin id>`.
+         */
+        "cart.v1": {
+            id: string;
+            status: string;
+            currency: string;
+            item_count: number;
+            subtotal: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            selected_subtotal: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            selected_count: number;
+            checkout_ready: boolean;
+            voucher_codes: string[];
+            payable_line_ids: number[];
+            lines: {
+                id: number;
+                variant_id: number;
+                quantity: number;
+                selected: boolean;
+                sku?: string | null;
+                product: {
+                    slug: string;
+                    name: string | null;
+                    /** @description Tổ hợp tuỳ chọn của SKU theo thứ tự trục (ADR-045): `type` = mã loại tuỳ chọn, `name` = tên loại, `code`/`value` = mã/tên giá trị. `variant_label` = các `value` nối " / ". */
+                    variant_options: {
+                        type: string;
+                        name: string;
+                        code: string;
+                        value: string;
+                    }[];
+                    variant_label: string;
+                    image_url?: string | null;
+                } | null;
+                unit_price: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                compare_at?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                price_when_added?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                line_total: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                issues: ("unavailable" | "insufficient_stock" | "price_changed")[];
+                options?: Record<string, never> | unknown[];
+            }[];
+        };
+        /** POST /carts */
+        "cart-created": {
+            data: components["schemas"]["cart.v1"];
+            meta: {
+                /** @description Token giỏ — chỉ trả một lần; gửi qua header `X-Vani-Cart-Token`. */
+                token: string;
+            };
+        };
+        /** Giỏ hàng */
+        cart: {
+            data: components["schemas"]["cart.v1"];
+        };
+        /** PUT /carts/{id}/vouchers */
+        "cart-vouchers": {
+            data: components["schemas"]["cart.v1"];
+            meta: {
+                rejected_vouchers: {
+                    code: string;
+                    reason: string;
+                    /** @description Câu cho khách (gợi ý của rule nếu có, 0.5.109) */
+                    message?: string;
+                }[];
+            };
+        };
+        /** Báo giá checkout */
+        "quote.v1": {
+            currency: string;
+            cart_ready: boolean;
+            lines: {
+                variant_id: number;
+                sku?: string;
+                name?: string;
+                quantity: number;
+                unit_price?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                subtotal?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                discount?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                total: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            }[];
+            adjustments: {
+                type: string;
+                code?: string | null;
+                label: string;
+                amount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            }[];
+            rejected_vouchers: {
+                code: string;
+                reason: string;
+                /** @description Câu cho khách (gợi ý của rule nếu có, 0.5.109) */
+                message?: string;
+            }[];
+            shipping: {
+                code: string;
+                label: string;
+                fee: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            } | null;
+            shipping_options: {
+                code: string;
+                label: string;
+                fee: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            }[];
+            payment_methods: {
+                code: string;
+                label: string;
+            }[];
+            subtotal: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            discount: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            shipping_fee: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            tax_included: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            total: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+        };
+        /** POST /checkout/{cart}/quote */
+        quote: {
+            data: components["schemas"]["quote.v1"];
+        };
+        /** Đơn vừa đặt */
+        "order-placed.v1": {
+            id: string;
+            number: string;
+            order_status: string;
+            payment_status: string;
+            total: {
+                amount: number;
+                currency: string;
+            };
+            item_count: number;
+            /** @description Token xem/huỷ đơn không cần tài khoản (header `X-Vani-Order-Token`). Chỉ trả ở phản hồi đặt hàng. */
+            access_token: string;
+            payment?: {
+                id: string;
+                method: string;
+                status: string;
+                amount: {
+                    amount: number;
+                    currency: string;
+                };
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+                 */
+                expires_at?: string | null;
+                action: {
+                    type: string;
+                    url?: string | null;
+                    qr?: string | null;
+                    instructions?: string | Record<string, never> | unknown[] | null;
+                };
+                error?: string | Record<string, never> | null;
+                retryable: boolean;
+                order: {
+                    id: string;
+                    number: string;
+                };
+            } | null;
+        };
+        /** POST /checkout/{cart}/orders */
+        "order-placed": {
+            data: components["schemas"]["order-placed.v1"];
+            meta: {
+                dropped_vouchers: {
+                    code: string;
+                    reason: string;
+                }[];
+            };
+        };
+        /** Đơn hàng (xem đơn, theo dõi, đổi trả) */
+        "order.v1": {
+            id: string;
+            number: string;
+            status: {
+                code: string;
+                label: string;
+            };
+            order_status: string;
+            payment_status: string;
+            fulfillment_status: string;
+            payment_method: string;
+            /**
+             * Format: date-time
+             * @description ISO-8601 theo múi giờ cửa hàng (vd. "2026-11-12T11:29:00+07:00"); client tự định dạng hiển thị.
+             */
+            placed_at: string;
+            can_cancel: boolean;
+            customer: {
+                full_name: string;
+                phone: string;
+                email: string | null;
+            };
+            shipping_address: {
+                province_name: string;
+                ward_name: string;
+                street_line: string;
+            };
+            shipping_method: {
+                label: string;
+                fee?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            } | null;
+            lines: {
+                id: number;
+                variant_id?: number;
+                sku: string;
+                name: string;
+                /** @description Tổ hợp tuỳ chọn của SKU theo thứ tự trục (ADR-045): `type` = mã loại tuỳ chọn, `name` = tên loại, `code`/`value` = mã/tên giá trị. `variant_label` = các `value` nối " / ". */
+                variant_options: {
+                    type: string;
+                    name: string;
+                    code: string;
+                    value: string;
+                }[];
+                variant_label: string;
+                quantity: number;
+                unit_price?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                discount?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                total: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            }[];
+            adjustments: {
+                type: string;
+                code?: string | null;
+                label: string;
+                amount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            }[];
+            subtotal: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            discount: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            shipping_fee: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            tax_included: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            total: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            pricing: {
+                list_amount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                markdown: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                promotion_discount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                voucher_discount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                other_discount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                vouchers: string[];
+            };
+            timeline: {
+                type: string;
+                to?: string | null;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng (vd. "2026-11-12T11:29:00+07:00"); client tự định dạng hiển thị.
+                 */
+                at: string;
+            }[];
+            shipments: {
+                carrier: string;
+                service?: string | null;
+                tracking_number?: string | null;
+                status: string;
+                events?: unknown[];
+            }[];
+            returns: {
+                id: string;
+                number: string;
+                status: string;
+                reason_code?: string | null;
+                resolution: string;
+                return_tracking_number?: string | null;
+                attachments?: unknown[];
+                /** @description Còn gửi thêm ảnh được (chờ duyệt/đã duyệt, chưa đủ 5 ảnh) — POST /orders/{order}/returns/{return}/photos. */
+                can_add_photos?: boolean;
+                refund?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng (vd. "2026-11-12T11:29:00+07:00"); client tự định dạng hiển thị.
+                 */
+                created_at?: string;
+                lines: {
+                    order_line_id: number;
+                    name: string;
+                    quantity: number;
+                }[];
+            }[];
+            returnable: {
+                /** @description order_line_id → số lượng còn đổi/trả được; rỗng là `{}`. */
+                lines: Record<string, never>;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+                 */
+                deadline: string | null;
+            };
+            receipt: {
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+                 */
+                confirmed_at: string | null;
+                returns_waived: boolean;
+                can_confirm: boolean;
+            };
+        };
+        /** Đơn hàng */
+        order: {
+            data: components["schemas"]["order.v1"];
+        };
+        /** Khoản thanh toán */
+        "payment.v1": {
+            id: string;
+            method: string;
+            status: string;
+            amount: {
+                amount: number;
+                currency: string;
+            };
+            /**
+             * Format: date-time
+             * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+             */
+            expires_at?: string | null;
+            action: {
+                type: string;
+                url?: string | null;
+                qr?: string | null;
+                instructions?: string | Record<string, never> | unknown[] | null;
+            };
+            error?: string | Record<string, never> | null;
+            retryable: boolean;
+            order: {
+                id: string;
+                number: string;
+            };
+        };
+        /** Khoản thanh toán */
+        payment: {
+            data: components["schemas"]["payment.v1"];
+        };
+        /** Khách hàng */
+        "customer.v1": {
+            id: string;
+            phone: string | null;
+            email: string | null;
+            /** @description Email đã xác minh qua link (0.5.32); false khi vừa đổi email — gửi lại bằng POST /me/email/verification. */
+            email_verified?: boolean;
+            full_name: string | null;
+            birth_date: string | null;
+            gender: string | null;
+            registered: boolean;
+            has_password: boolean;
+            preferred_locale: string | null;
+        };
+        /** Đăng nhập: khách + token Bearer */
+        "customer-session": {
+            data: components["schemas"]["customer.v1"];
+            meta: {
+                token: string;
+                token_type: string;
+                /** @description `registered` khi POST /auth/register tạo tài khoản ngay (0.5.114) */
+                status?: string;
+            };
+        };
+        /** POST /auth/register */
+        "registration-pending": {
+            data: {
+                /**
+                 * @description verify_email: đã gửi link (POST /auth/register/verify); verify_otp: đã gửi mã tới SĐT (POST /auth/register/verify-otp)
+                 * @enum {string}
+                 */
+                status: "verify_email" | "verify_otp";
+                /** Format: email */
+                email: string;
+                /** @description SĐT đã chuẩn hoá E.164 */
+                phone: string;
+                expires_in: number | null;
+                /** @description Kênh gửi mã OTP (sms, zns…); null khi gửi link email */
+                channel: string | null;
+            };
+        };
+        /** POST /auth/email/verify */
+        "email-verified": {
+            data: {
+                /** Format: email */
+                email: string;
+                email_verified: boolean;
+            };
+        };
+        /** POST /auth/password/forgot */
+        "email-accepted": {
+            data: {
+                /** Format: email */
+                email: string;
+            };
+        };
+        /** Phản hồi `{data}` chưa có schema chi tiết */
+        data: {
+            data: Record<string, never> | unknown[];
+        };
+        /** Khách hàng */
+        customer: {
+            data: components["schemas"]["customer.v1"];
+        };
+        /** Địa chỉ trong sổ địa chỉ */
+        "address.v1": {
+            id: number;
+            label: string | null;
+            full_name: string;
+            phone: string;
+            province_code: string;
+            province_name: string;
+            ward_code: string;
+            ward_name: string;
+            street_line: string;
+            is_default: boolean;
+        };
+        /** GET /me/addresses */
+        addresses: {
+            data: components["schemas"]["address.v1"][];
+        };
+        /** Địa chỉ */
+        address: {
+            data: components["schemas"]["address.v1"];
+        };
+        /** Đồng ý nhận tin */
+        consents: {
+            data: {
+                channel: string;
+                purpose: string;
+                granted: boolean;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+                 */
+                granted_at?: string | null;
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+                 */
+                revoked_at?: string | null;
+                source?: string | null;
+            }[];
+        };
+        /** GET /me/orders */
+        "orders-page": {
+            data: components["schemas"]["order.v1"][];
+            meta: {
+                page: number;
+                per_page: number;
+                total: number;
+            };
+        };
+        /** GET /me/prices */
+        "member-prices": {
+            data: {
+                group: string | null;
+                /** @description Map theo khoá (id hoặc mã); rỗng là `{}`. */
+                prices: Record<string, never>;
+                /** @description Map theo khoá (id hoặc mã); rỗng là `{}`. */
+                products: Record<string, never>;
+            };
+        };
+        /** GET /me/export */
+        export: {
+            data: {
+                /**
+                 * Format: date-time
+                 * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+                 */
+                exported_at: string | null;
+                profile: Record<string, never>;
+                addresses: unknown[];
+                orders: unknown[];
+            };
+        };
+        /** GET /me/delete */
+        deletion: {
+            data: {
+                deletable: boolean;
+                blockers: unknown[];
+            };
+        };
+        /** POST /me/delete/code */
+        "deletion-code": {
+            data: {
+                channel: string;
+                expires_in: number;
+            };
+        };
+    };
+    responses: {
+        /** @description Thiếu/sai header bắt buộc (vd. Idempotency-Key). */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["error.v1"];
+            };
+        };
+        /** @description `customer.unauthenticated` — thiếu/sai token khách. */
+        Unauthenticated: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["error.v1"];
+            };
+        };
+        /** @description `storefront.sign_in_to_view_prices` — cửa hàng chỉ hiện giá cho thành viên. */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["error.v1"];
+            };
+        };
+        /** @description Không tìm thấy (mã `<module>.not_found` hoặc `http.404`). */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["error.v1"];
+            };
+        };
+        /** @description Xung đột trạng thái (vd. `checkout.totals_changed`, `cart.insufficient_stock`). */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["error.v1"];
+            };
+        };
+        /** @description `validation.failed` — `details[{field, messages}]`, hoặc lỗi nghiệp vụ 422. */
+        ValidationFailed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["error.v1"];
+            };
+        };
+        /** @description `http.429` — vượt giới hạn tần suất. */
+        RateLimited: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["error.v1"];
+            };
+        };
+    };
+    parameters: never;
+    requestBodies: {
+        CustomerOrderCancellation: {
+            content: {
+                "application/json": {
+                    /** @enum {unknown} */
+                    reason_code?: "changed_mind" | "ordered_by_mistake" | "delivery_timing" | "other" | null;
+                    reason?: string | null;
+                } | {
+                    reason_code: string;
+                } | {
+                    reason: string;
+                };
+            };
+        };
+    };
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;
