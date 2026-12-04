@@ -281,9 +281,15 @@ export interface components {
                     formatted: string;
                 } | null;
                 discount_percent: number | null;
+                /** @description Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá. */
+                price_list_codes?: string[];
             } | null;
             price_hidden: boolean;
             in_stock: boolean;
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
         };
         /** GET /items */
         items: {

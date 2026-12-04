@@ -13,6 +13,8 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
+Triển khai: BFF gọi VaniShop thay trình duyệt và chuyển IP/trình duyệt của khách qua `X-Forwarded-For`, `User-Agent`. Thêm IP máy chủ Next vào `VANI_TRUSTED_PROXIES` của VaniShop, nếu không mọi khách dùng chung hạn mức rate limit (giỏ, checkout) và lượt xem bị gộp. Next phải đứng sau proxy đặt `X-Forwarded-For` đáng tin.
+
 ## Lệnh
 
 | Lệnh                    | Việc                                                                                                                                                           |

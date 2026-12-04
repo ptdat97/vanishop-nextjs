@@ -13,6 +13,11 @@ export type RequestContext = {
   locale?: string;
   /** Bearer token của khách — chỉ có ở BFF (cookie httpOnly), không bao giờ gửi xuống trình duyệt. */
   customerToken?: string | null;
+  /**
+   * IP và trình duyệt của khách khi BFF gọi thay trình duyệt (rate limit, lọc trùng lượt xem theo IP). VaniShop chỉ
+   * dùng `X-Forwarded-For` khi máy chủ Next nằm trong `VANI_TRUSTED_PROXIES` (docs/15-security §5.2).
+   */
+  client?: { ip?: string | null; userAgent?: string | null };
 };
 
 /**
@@ -29,6 +34,8 @@ function contextMiddleware(context: RequestContext): Middleware {
       request.headers.set("X-Vani-Source", "web");
       if (context.locale) request.headers.set("X-Vani-Locale", context.locale);
       if (context.customerToken) request.headers.set("Authorization", `Bearer ${context.customerToken}`);
+      if (context.client?.ip) request.headers.set("X-Forwarded-For", context.client.ip);
+      if (context.client?.userAgent) request.headers.set("User-Agent", context.client.userAgent);
       return request;
     },
   };
@@ -93,4 +100,13 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
     throw VaniApiError.fromResponse(result.response.status, result.error, result.response.headers.get("X-Correlation-Id"));
   }
   return result.data as T;
+}
+
+/**
+ * IP/trình duyệt của khách từ request tới BFF. IP lấy từ `X-Forwarded-For` do nền tảng chạy Next đặt (phần tử đầu);
+ * Next phải đứng sau proxy tin cậy, nếu không khách tự đặt được header này.
+ */
+export function clientOf(headers: Headers): NonNullable<RequestContext["client"]> {
+  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || null;
+  return { ip, userAgent: headers.get("user-agent") };
 }

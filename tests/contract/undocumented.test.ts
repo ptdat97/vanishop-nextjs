@@ -1,5 +1,5 @@
 /**
- * Dò trường có trong response mà schema không mô tả (G17). Gọi các GET công khai với dữ liệu demo thật.
+ * Response không có trường mà schema không mô tả (G17, đóng ở Core 0.5.155). Gọi các GET công khai với dữ liệu demo thật.
  */
 import { contract } from "lib/vanishop/contract";
 import { describe, expect, it } from "vitest";
@@ -39,7 +39,7 @@ async function survey(): Promise<Record<string, string[]>> {
 }
 
 describe("trường không có trong schema", () => {
-  it.fails("GAP-G17: mọi trường của response GET công khai đều được schema mô tả", async () => {
+  it("G17 (đóng ở Core 0.5.155): mọi trường của response GET công khai đều được schema mô tả", async () => {
     const found = await survey();
     if (Object.keys(found).length) console.info("[G17]", JSON.stringify(found, null, 2));
     expect(found).toEqual({});

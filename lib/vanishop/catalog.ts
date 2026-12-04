@@ -16,26 +16,44 @@ export type ProductCard = ProductList["data"][number];
 export type ProductFacets = NonNullable<ProductList["meta"]["facets"]>;
 export type ProductFilter = ProductList["meta"]["filters"][number];
 export type ProductDetail = Json<"/products/{slug}", "get">["data"];
-/** GAP-G17: `breadcrumb` (0.3.66) có trong response nhưng schema `category.v1` không mô tả. */
-export type Category = Json<"/categories/{slug}", "get">["data"] & { breadcrumb?: { id: number; slug: string; name: string }[] };
-/** GAP-G17: `meta_title`, `meta_description`, `logo_srcset` có trong response nhưng schema `brand.v1` không mô tả. */
-export type Brand = Json<"/brands/{slug}", "get">["data"] & {
-  meta_title?: string | null;
-  meta_description?: string | null;
-  logo_srcset?: string | null;
-};
+export type Category = Json<"/categories/{slug}", "get">["data"];
+export type Brand = Json<"/brands/{slug}", "get">["data"];
 export type Collection = Json<"/collections/{slug}", "get">["data"];
 export type Suggestions = Json<"/search/suggestions", "get">["data"];
 export type ProductQuery = NonNullable<paths["/products"]["get"]["parameters"]["query"]>;
 
-/** 404 của API → null (trang gọi notFound()); lỗi khác ném tiếp. */
-async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
+/**
+ * Kết quả tra một trang catalog theo slug (Core 0.5.155, G16 — cùng kết quả với trang Blade):
+ * - `moved`: slug đã đổi (`storefront.slug_moved`) → trang chuyển hướng vĩnh viễn sang `slug`;
+ * - `discontinued`: sản phẩm ngừng bán (`storefront.product_discontinued`, 410) → trang gợi ý cùng danh mục;
+ * - null: không tồn tại (`http.404`).
+ */
+export type Lookup<T> =
+  { kind: "found"; data: T } | { kind: "moved"; slug: string } | { kind: "discontinued"; name: string; categorySlug: string | null };
+
+export async function lookup<T>(load: () => Promise<T>): Promise<Lookup<T> | null> {
   try {
-    return await load();
+    return { kind: "found", data: await load() };
   } catch (error) {
-    if (error instanceof VaniApiError && error.status === 404) return null;
+    if (!(error instanceof VaniApiError)) throw error;
+    const details = (error.details ?? {}) as { slug?: unknown; name?: unknown; category_slug?: unknown };
+    if (error.is("storefront.slug_moved") && typeof details.slug === "string") return { kind: "moved", slug: details.slug };
+    if (error.is("storefront.product_discontinued")) {
+      return {
+        kind: "discontinued",
+        name: typeof details.name === "string" ? details.name : "",
+        categorySlug: typeof details.category_slug === "string" ? details.category_slug : null,
+      };
+    }
+    if (error.status === 404) return null;
     throw error;
   }
+}
+
+/** 404 của API → null (trang gọi notFound()); lỗi khác ném tiếp. */
+async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
+  const found = await lookup(load);
+  return found?.kind === "found" ? found.data : null;
 }
 
 export const getCategories = cache(
@@ -43,7 +61,7 @@ export const getCategories = cache(
 );
 
 export const getCategory = cache((slug: string, locale?: string) =>
-  orNull(
+  lookup(
     async (): Promise<Category> =>
       unwrap(
         await storefrontApi({ locale }).GET("/categories/{slug}", {
@@ -59,7 +77,7 @@ export const getBrands = cache(
 );
 
 export const getBrand = cache((slug: string, locale?: string) =>
-  orNull(
+  lookup(
     async (): Promise<Brand> =>
       unwrap(
         await storefrontApi({ locale }).GET("/brands/{slug}", { params: { path: { slug } }, fetch: cached(["brands", `brand:${slug}`]) }),
@@ -79,11 +97,8 @@ export const getCollection = cache((slug: string, locale?: string) =>
   ),
 );
 
-/**
- * GAP-G16: slug cũ (301) và sản phẩm ngừng bán (410 + gợi ý) chỉ có ở controller Blade; API trả 404 cho cả hai.
- */
 export const getProduct = cache((slug: string, locale?: string) =>
-  orNull(
+  lookup(
     async () =>
       unwrap(
         await storefrontApi({ locale }).GET("/products/{slug}", {

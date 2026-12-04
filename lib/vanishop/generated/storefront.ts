@@ -207,7 +207,15 @@ export interface paths {
                         "application/json": components["schemas"]["category"];
                     };
                 };
-                404: components["responses"]["NotFound"];
+                /** @description `storefront.slug_moved`: slug đã đổi, `details.slug` là slug hiện tại — client chuyển hướng 301 (trang Blade làm vậy). Không tìm thấy: `http.404`. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
+                };
                 429: components["responses"]["RateLimited"];
             };
         };
@@ -295,7 +303,15 @@ export interface paths {
                         "application/json": components["schemas"]["brand"];
                     };
                 };
-                404: components["responses"]["NotFound"];
+                /** @description `storefront.slug_moved`: slug đã đổi, `details.slug` là slug hiện tại — client chuyển hướng 301 (trang Blade làm vậy). Không tìm thấy: `http.404`. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
+                };
                 429: components["responses"]["RateLimited"];
             };
         };
@@ -459,7 +475,24 @@ export interface paths {
                         "application/json": components["schemas"]["product"];
                     };
                 };
-                404: components["responses"]["NotFound"];
+                /** @description `storefront.slug_moved`: slug đã đổi, `details.slug` là slug hiện tại — client chuyển hướng 301 (trang Blade làm vậy). Không tìm thấy: `http.404`. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
+                };
+                /** @description `storefront.product_discontinued`: sản phẩm ngừng bán (kể cả mở bằng slug cũ); `details.name`, `details.category_slug` (null khi không có danh mục) để gợi ý qua `GET /products?category=`. */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
+                };
                 429: components["responses"]["RateLimited"];
             };
         };
@@ -3186,6 +3219,12 @@ export interface components {
             image_url?: string | null;
             /** @description Danh mục con, cùng hình dạng. */
             children: components["schemas"]["category.v1"][];
+            /** @description Chỉ có ở `GET /categories/{slug}`: đường dẫn từ danh mục gốc đến chính danh mục này (gồm cả nó). */
+            breadcrumb?: {
+                id: number;
+                slug: string;
+                name: string | null;
+            }[];
         };
         /** GET /categories */
         categories: {
@@ -3203,6 +3242,12 @@ export interface components {
             name: string;
             description?: string | null;
             logo_url: string | null;
+            /** @description srcset của logo (các bản thu nhỏ); null hoặc rỗng khi không có logo. */
+            logo_srcset?: string | null;
+            /** @description Chỉ có ở `GET /brands/{slug}`. */
+            meta_title?: string | null;
+            /** @description Chỉ có ở `GET /brands/{slug}`. */
+            meta_description?: string | null;
         };
         /** GET /brands */
         brands: {
@@ -3275,9 +3320,15 @@ export interface components {
                     formatted: string;
                 } | null;
                 discount_percent: number | null;
+                /** @description Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá. */
+                price_list_codes?: string[];
             } | null;
             price_hidden: boolean;
             in_stock: boolean;
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
         };
         /** meta của danh sách sản phẩm */
         "products-meta.v1": {
@@ -3376,6 +3427,8 @@ export interface components {
                     formatted: string;
                 } | null;
                 discount_percent: number | null;
+                /** @description Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá. */
+                price_list_codes?: string[];
             } | null;
             price_hidden: boolean;
             in_stock: boolean;
@@ -3496,6 +3549,10 @@ export interface components {
                 name?: string | null;
                 product_ids: number[];
             }[];
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
         };
         /** GET /products/{slug} */
         product: {
@@ -3606,6 +3663,10 @@ export interface components {
                     };
                 } | unknown[];
             }[];
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
         };
         /** POST /carts */
         "cart-created": {
@@ -3660,6 +3721,12 @@ export interface components {
                     currency: string;
                     formatted: string;
                 };
+                /** @description Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`. */
+                options?: {
+                    [key: string]: {
+                        [key: string]: string | number | boolean | null;
+                    };
+                } | unknown[];
             }[];
             adjustments: {
                 type: string;
@@ -3810,6 +3877,8 @@ export interface components {
                 province_name: string;
                 ward_name: string;
                 street_line: string;
+                province_code?: string;
+                ward_code?: string;
             };
             shipping_method: {
                 label: string;
@@ -3848,6 +3917,19 @@ export interface components {
                     currency: string;
                     formatted: string;
                 };
+                image_url?: string | null;
+                /** @description Giá so sánh (giá niêm yết trước giảm) của dòng lúc đặt; null khi không có. */
+                compare_at?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                /** @description Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`. */
+                options?: {
+                    [key: string]: {
+                        [key: string]: string | number | boolean | null;
+                    };
+                } | unknown[];
             }[];
             adjustments: {
                 type: string;
@@ -3939,6 +4021,8 @@ export interface components {
                 number: string;
                 status: string;
                 reason_code?: string | null;
+                /** @description Nhãn lý do theo ngôn ngữ của request (`reason_code` ∈ `vanishop.returns.reasons`). */
+                reason?: string | null;
                 resolution: string;
                 return_tracking_number?: string | null;
                 /** @description Ảnh đính kèm, link có chữ ký hết hạn sau 30 phút. */
@@ -3983,6 +4067,10 @@ export interface components {
                 confirmed_at: string | null;
                 returns_waived: boolean;
                 can_confirm: boolean;
+            };
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `order`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
             };
         };
         /** Đơn hàng */
@@ -4158,6 +4246,32 @@ export interface components {
                 profile: Record<string, never>;
                 addresses: unknown[];
                 orders: unknown[];
+                /** @description Đồng ý nhận tin hiện tại theo kênh và mục đích. */
+                consents?: {
+                    channel: string;
+                    purpose: string;
+                    granted: boolean;
+                    /** Format: date-time */
+                    granted_at?: string | null;
+                    /** Format: date-time */
+                    revoked_at?: string | null;
+                    source?: string;
+                }[];
+                /** @description Tài khoản mạng xã hội đã liên kết. */
+                linked_accounts?: {
+                    provider: string;
+                    /** Format: date-time */
+                    linked_at?: string | null;
+                }[];
+                /** @description Lịch sử cấp/thu hồi đồng ý. */
+                consent_history?: {
+                    channel: string;
+                    purpose: string;
+                    action: string;
+                    source?: string | null;
+                    /** Format: date-time */
+                    created_at?: string | null;
+                }[];
             };
         };
         /** GET /me/delete */

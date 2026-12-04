@@ -1,16 +1,21 @@
 import { Breadcrumb } from "components/catalog/breadcrumb";
 import { ProductGrid } from "components/product/product-card";
 import { ProductView, type PdpProduct } from "components/product/product-view";
+import { RecentlyViewed } from "components/product/recently-viewed";
 import { ViewBeacon } from "components/product/view-beacon";
+import type { SearchParams } from "lib/catalog/listing-params";
+import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
+import Link from "next/link";
 import { storefrontOrigin } from "lib/vanishop/config";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ sku?: string | string[] }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProduct((await params).slug);
+  const result = await getProduct((await params).slug);
+  if (result?.kind === "discontinued") return { title: result.name, robots: { index: false } };
+  const product = foundData(result);
   if (!product) return {};
   const name = product.name ?? product.slug;
   const languages = Object.fromEntries(Object.entries(product.slugs).map(([locale, slug]) => [locale, `/san-pham/${slug}`]));
@@ -22,12 +27,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** Trang sản phẩm. GAP-G16: slug cũ / sản phẩm ngừng bán → API trả 404 nên ở đây cũng 404 (Blade làm 301 / 410). */
+/**
+ * Trang sản phẩm. Slug cũ → chuyển hướng vĩnh viễn (giữ `?sku=`); ngừng bán → trang gợi ý cùng danh mục, noindex
+ * (Blade trả 410; trang App Router không đặt được mã 410 nên dùng noindex — giới hạn của Next, không phải gap API).
+ */
 export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const product = await getProduct(slug);
-  if (!product) notFound();
-  const sku = (await searchParams).sku;
+  const query = await searchParams;
+  const result = resolvePage(await getProduct(slug), (current) => `/san-pham/${current}`, query);
+  if (result.kind === "discontinued") return <Discontinued name={result.name} categorySlug={result.categorySlug} />;
+  const product = result.data;
+  const sku = query.sku;
   const origin = storefrontOrigin();
 
   const crumbs = [
@@ -95,7 +105,31 @@ export default async function ProductPage({ params, searchParams }: Props) {
         </section>
       ))}
 
+      <RecentlyViewed productId={product.id} />
+
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(product, origin) }} />
+    </div>
+  );
+}
+
+/** Sản phẩm ngừng bán (`storefront.product_discontinued`): gợi ý cùng danh mục để khách mua tiếp, như trang Blade. */
+async function Discontinued({ name, categorySlug }: { name: string; categorySlug: string | null }) {
+  const suggested = (await listProducts({ ...(categorySlug ? { category: categorySlug } : {}), per_page: 8 })).data;
+  return (
+    <div className="mx-auto max-w-screen-2xl px-4 py-10">
+      <h1 className="text-2xl font-semibold">Sản phẩm đã ngừng bán</h1>
+      <p className="mt-2 text-neutral-600">{name ? `“${name}” không còn được bán.` : "Sản phẩm này không còn được bán."}</p>
+      {categorySlug ? (
+        <Link href={`/danh-muc/${categorySlug}`} className="mt-4 inline-block underline">
+          Xem các sản phẩm cùng danh mục
+        </Link>
+      ) : null}
+      {suggested.length ? (
+        <section className="mt-10">
+          <h2 className="mb-4 text-lg font-semibold">Có thể bạn thích</h2>
+          <ProductGrid products={suggested} />
+        </section>
+      ) : null}
     </div>
   );
 }

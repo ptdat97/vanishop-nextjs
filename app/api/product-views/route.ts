@@ -1,13 +1,14 @@
 import { randomBytes } from "node:crypto";
-import { storefrontApi } from "lib/vanishop/client";
+import { clientOf, storefrontApi } from "lib/vanishop/client";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const VIEWER_COOKIE = "vs_viewer";
 
 /**
- * BFF cho beacon lượt xem. Trình duyệt không gọi VaniShop trực tiếp, nên `viewer_id` (32 hex) giữ trong cookie
- * của storefront để VaniShop lọc trùng — nếu thiếu, VaniShop sẽ lọc theo IP của máy chủ Next (sai).
+ * BFF cho beacon lượt xem. VaniShop lọc trùng theo IP + trình duyệt của khách (chuyển qua `X-Forwarded-For`,
+ * `User-Agent`). GAP-G18: `viewer_id` chỉ được dùng khi có phiên web cùng nguồn nên từ BFF bị bỏ qua; vẫn gửi
+ * (cookie httpOnly của storefront) để dùng được ngay khi Core nhận nó từ proxy tin cậy.
  */
 export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
     jar.set(VIEWER_COOKIE, viewer, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
   }
 
-  const { response } = await storefrontApi().POST("/products/views", {
+  const { response } = await storefrontApi({ client: clientOf(request.headers) }).POST("/products/views", {
     body: { product_id: productId, viewer_id: viewer },
     bodySerializer(body) {
       const data = new FormData();

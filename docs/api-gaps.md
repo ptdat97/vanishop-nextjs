@@ -28,8 +28,22 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G2 — Hook-slot Blade chưa chắc có dữ liệu tương đương trên API
 
-- Mức / Trạng thái / Giai đoạn: major / Open (cần xác minh) / N1
-- Kiểm: với từng slot trong `modules/Storefront/hooks.php` mà có plugin đang dùng, xem đã có `extensions.<plugin>` trên resource tương ứng chưa.
+- Mức / Trạng thái / Giai đoạn: major / **Đã xác minh ở N1 (2026-12-04, Core 0.5.155) → phần thiếu tách thành G19, G20** / N1
+- Kết quả rà slot PDP/PLP mà plugin đang dùng:
+
+  | Plugin                             | Slot Blade                                             | Dữ liệu cho headless                                                             |
+  | ---------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+  | `vani.cms`                         | `pdp.after_title` (điểm nổi bật), vị trí nội dung thêm | Có: `extensions["vani.cms"]` (`highlights`, `promo_box`…)                        |
+  | `vani.cms`                         | `plp.before_listing` (banner danh mục)                 | **Không** → G20                                                                  |
+  | `vani.scarcity-signals`            | `pdp.badges`, `pdp.after_price`, `plp.card_badges`     | Có: enricher `product` và `product_card`                                         |
+  | `vani.size-chart`, `vani.preorder` | `pdp.add_to_cart_fields`                               | Có: enricher `product`                                                           |
+  | `vani.pricing-campaign`            | `pdp.badges`, `pdp.after_price`, `plp.card_badges`     | Có: `GET /x/vani-pricing-campaign/products/{product}`, `/campaigns`              |
+  | `vani.coupon-code`                 | `pdp.before_add_to_cart`                               | Có: `GET /x/vani-coupon-code/products/{product}`                                 |
+  | `vani.wishlist`                    | `pdp.after_add_to_cart`, `plp.card_badges.right`       | Có: API của plugin                                                               |
+  | `vani.recently-viewed`             | `pdp.after_related_products`                           | Có (lưu ở trình duyệt + `/products?ids=`); không biết plugin bật hay không → G19 |
+  | `vani.bundles`                     | `pdp.after_details` (combo của sản phẩm)               | **Một phần**: `GET /x/vani-bundles/bundles` không lọc theo sản phẩm → G20        |
+  | `vani.shipping-flat-rate`          | `pdp.after_add_to_cart` (ngưỡng miễn phí giao)         | **Không** ở PDP (chỉ có enricher `cart`) → G20                                   |
+  | `vani.tracking-pixels`             | `pdp.after_details`, `plp.before_listing`, layout      | **Không** (mã pixel, sự kiện) → G20                                              |
 
 ### G3 — Trang tài khoản do plugin thêm và huỷ đăng ký nhận tin chỉ có trên Blade
 
@@ -132,7 +146,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G16 — API trả 404 cho slug cũ và sản phẩm ngừng bán; Blade trả 301 và 410
 
-- Mức / Trạng thái / Giai đoạn: major / Open / N1
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.155, vanishop `7f6d5719`)** / N1
+- Đã sửa: `products|categories|brands/{slug}` với slug cũ → 404 `storefront.slug_moved` (`details.slug`); sản phẩm ngừng bán → 410 `storefront.product_discontinued` (`details.name`, `details.category_slug`). Blade và API dùng chung `MovedCatalogPages`. Next: `lib/vanishop/catalog.ts#lookup`, `lib/catalog/lookup.ts` chuyển hướng vĩnh viễn (giữ query); trang ngừng bán gợi ý cùng danh mục, `noindex` (App Router không đặt được mã 410 cho trang — giới hạn của Next).
 - Endpoint: `GET /products/{slug}`
 - Thực tế: `modules/Storefront/Http/Controllers/Web/ProductController.php:28-43` chuyển slug đã đổi sang slug mới (301), sản phẩm ngừng bán trả 410 kèm gợi ý cùng danh mục. `Api/ProductController.php:57` chỉ `abort_if(null, 404)`. Đây là logic nghiệp vụ chỉ có ở Blade (trái R37).
 - Hệ quả: storefront headless mất SEO khi đổi slug, và không phân biệt được "không tồn tại" với "ngừng bán".
@@ -141,7 +156,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G17 — Response có trường mà schema không mô tả
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N1
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.155, vanishop `7f6d5719`)** / N1
+- Đã sửa: schema mô tả các trường dưới đây và thêm trường khác mà luật mới bắt được (`quote`/`order` `lines[].options`, `order` `lines[].image_url|compare_at`, `shipping_address.*_code`, `returns[].reason`, `/me/export`). `StorefrontApiContractTest` dùng `JsonSchemaSubset` chế độ đóng: response có trường ngoài schema là test đỏ. Next: gỡ kiểu tự khai ở `catalog.ts`; `tests/contract/undocumented.test.ts` thành test thường.
 - Thực tế (Core 0.5.154, dữ liệu demo):
   - `GET /brands`: `data[].logo_srcset`
   - `GET /brands/{slug}`: `logo_srcset`, `meta_title`, `meta_description`
@@ -152,3 +168,29 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Bằng chứng: `tests/contract/undocumented.test.ts` (`it.fails GAP-G17`); `lib/vanishop/contract.ts#undocumented` cảnh báo mỗi request.
 - Đề xuất: mô tả các trường trên trong schema. `StorefrontApiContractTest` thêm luật: response thật không có khoá ngoài `properties` (trừ node có `additionalProperties`).
 - Workaround tạm: `lib/vanishop/catalog.ts` mở rộng kiểu `Category`, `Brand` (`// GAP-G17`).
+
+### G18 — `viewer_id` của beacon lượt xem bị bỏ khi gọi từ BFF
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N1
+- Endpoint: `POST /products/views`
+- Thực tế: `Api/ProductViewController` chỉ dùng `viewer_id` khi request có phiên web cùng nguồn; BFF không có phiên nên VaniShop lọc trùng theo IP + User-Agent. BFF chuyển IP và trình duyệt của khách (`X-Forwarded-For`, `User-Agent`), nên khi máy chủ Next nằm trong `VANI_TRUSTED_PROXIES` việc lọc trùng vẫn đúng theo khách, chỉ kém chính xác hơn (nhiều khách chung IP và trình duyệt bị gộp).
+- Đề xuất: nhận `viewer_id` cả khi request đến từ proxy tin cậy (`$request->isFromTrustedProxy()`).
+- Workaround tạm: không cần; BFF vẫn gửi `viewer_id` (cookie httpOnly `vs_viewer`).
+- Lưu ý triển khai (không phải gap): rate limit theo IP của giỏ, checkout, beacon cần `VANI_TRUSTED_PROXIES` chứa IP máy chủ Next, nếu không mọi khách chung một hạn mức.
+
+### G19 — Storefront ngoài không biết tính năng plugin nào đang bật
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N1
+- Thực tế: `GET /store` không có danh sách plugin storefront đang bật hay cài đặt hiển thị của chúng. Blade biết qua slot (plugin tắt thì slot rỗng). Headless phải đoán: "Đã xem gần đây" (`vani.recently-viewed`, cài đặt `recent_on_cart`), wishlist, mã giảm giá trên PDP…
+- Đề xuất: `store.features` (hoặc `store.plugins`): plugin id → cài đặt công khai, do plugin khai báo (tương tự `StorefrontEnricher` nhưng cho cấp cửa hàng).
+- Workaround tạm: `components/product/recently-viewed.tsx` luôn hiện (`// GAP-G19`).
+
+### G20 — Dữ liệu của một số slot PDP/PLP chưa có trên API
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N1 (dựng ở N5)
+- Thực tế (rà G2):
+  - `vani.cms` banner đầu trang danh mục (`plp.before_listing`): không có API.
+  - `vani.bundles`: `GET /x/vani-bundles/bundles` không lọc theo sản phẩm; PDP phải tải mọi combo.
+  - `vani.shipping-flat-rate`: ngưỡng miễn phí giao trên PDP chỉ có trong slot Blade (enricher chỉ cho `cart`).
+  - `vani.tracking-pixels`: mã pixel và sự kiện chỉ chèn qua slot Blade.
+- Đề xuất: Cms thêm enricher hoặc endpoint banner theo danh mục; Bundles thêm `?product=`; ShippingFlatRate thêm enricher `product` (hoặc đưa ngưỡng vào G19); TrackingPixels công bố cấu hình công khai qua G19.

@@ -1,15 +1,15 @@
 import { Breadcrumb } from "components/catalog/breadcrumb";
 import { Listing } from "components/catalog/listing";
 import type { SearchParams } from "lib/catalog/listing-params";
+import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getBrand } from "lib/vanishop/catalog";
 import { storefrontOrigin } from "lib/vanishop/config";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const brand = await getBrand((await params).slug);
+  const brand = foundData(await getBrand((await params).slug));
   if (!brand) return {};
   return {
     title: brand.meta_title ?? brand.name,
@@ -19,12 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BrandPage({ params, searchParams }: Props) {
-  const brand = await getBrand((await params).slug);
-  if (!brand) notFound();
+  const query = await searchParams;
+  const result = resolvePage(await getBrand((await params).slug), (current) => `/thuong-hieu/${current}`, query);
+  if (result.kind !== "found") return null;
+  const brand = result.data;
   return (
     <Listing
       pathname={`/thuong-hieu/${brand.slug}`}
-      params={await searchParams}
+      params={query}
       scope={{ brand: brand.slug }}
       header={
         <>
