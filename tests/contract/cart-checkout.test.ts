@@ -136,6 +136,19 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("đặt hàng (ghi d
       await storefrontApi({ orderToken: placed.access_token }).GET("/orders/{order}", { params: { path: { order: placed.id } } }),
     ).data;
     expect(order.number).toBe(placed.number);
+    // G21, G22 (đóng ở Core 0.5.157): trang đơn có khoản thanh toán như lúc đặt; tiền có `formatted`.
+    expect(placed.total.formatted).toBe(order.total?.formatted);
+    expect(order.payment ?? null).toEqual(placed.payment ?? null);
+    // Thanh toán lại chỉ cho cổng online: đơn COD bị từ chối, không đổi đơn.
+    if (body.payment_method === "cod") {
+      await expectError(
+        storefrontApi({ orderToken: placed.access_token })
+          .POST("/orders/{order}/payment/retry", { params: { path: { order: placed.id } }, body: {} })
+          .then(unwrap),
+        422,
+        "payment.gateway_unavailable",
+      );
+    }
     await expectError(guest.GET("/orders/{order}", { params: { path: { order: placed.id } } }).then(unwrap), 404, "http.404");
   });
 });

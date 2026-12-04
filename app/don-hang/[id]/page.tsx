@@ -14,9 +14,8 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ moi?: st
 export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!/^[0-9A-Z]{26}$/.test(id)) notFound();
-  const found = await getOrder(id);
-  if (!found) notFound();
-  const { order, payment } = found;
+  const order = await getOrder(id);
+  if (!order) notFound();
   const justPlaced = (await searchParams).moi === "1";
 
   return (
@@ -30,7 +29,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       <p className="text-sm text-neutral-600">
         {order.status.label} · {order.payment_method}
       </p>
-      {payment ? <PaymentAction payment={payment} orderNumber={order.number} /> : null}
+      {order.payment ? <PaymentAction payment={order.payment} orderNumber={order.number} /> : null}
 
       <ul className="divide-y border-y text-sm">
         {order.lines.map((line) => (

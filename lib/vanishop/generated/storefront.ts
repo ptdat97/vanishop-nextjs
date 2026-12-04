@@ -3802,6 +3802,39 @@ export interface components {
         quote: {
             data: components["schemas"]["quote.v1"];
         };
+        /** Khoản thanh toán */
+        "payment.v1": {
+            id: string;
+            method: string;
+            status: string;
+            amount: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            /**
+             * Format: date-time
+             * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
+             */
+            expires_at?: string | null;
+            /** @description null khi khách không cần làm gì (vd. COD). */
+            action: {
+                type: string;
+                url?: string | null;
+                qr?: string | null;
+                /** @description Thông tin khách cần làm theo (chuyển khoản thủ công): khoá → giá trị hiển thị; null khi không có. */
+                instructions?: {
+                    [key: string]: string;
+                } | null;
+            } | null;
+            /** @description Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi. */
+            error?: string | null;
+            retryable: boolean;
+            order: {
+                id: string;
+                number: string;
+            };
+        };
         /** Đơn vừa đặt */
         "order-placed.v1": {
             id: string;
@@ -3811,40 +3844,13 @@ export interface components {
             total: {
                 amount: number;
                 currency: string;
+                formatted: string;
             };
             item_count: number;
             /** @description Token xem/huỷ đơn không cần tài khoản (header `X-Vani-Order-Token`). Chỉ trả ở phản hồi đặt hàng. */
             access_token: string;
-            payment?: {
-                id: string;
-                method: string;
-                status: string;
-                amount: {
-                    amount: number;
-                    currency: string;
-                };
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
-                 */
-                expires_at?: string | null;
-                action: {
-                    type: string;
-                    url?: string | null;
-                    qr?: string | null;
-                    /** @description Thông tin khách cần làm theo (chuyển khoản thủ công): khoá → giá trị hiển thị; null khi không có. */
-                    instructions?: {
-                        [key: string]: string;
-                    } | null;
-                };
-                /** @description Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi. */
-                error?: string | null;
-                retryable: boolean;
-                order: {
-                    id: string;
-                    number: string;
-                };
-            } | null;
+            /** @description Khoản thanh toán vừa khởi tạo; null khi đơn không cần thanh toán. Cùng schema `payment.v1` (0.5.157). */
+            payment?: components["schemas"]["payment.v1"] | null;
         };
         /** POST /checkout/{cart}/orders */
         "order-placed": {
@@ -4078,41 +4084,12 @@ export interface components {
             extensions?: {
                 [key: string]: unknown;
             };
+            /** @description Khoản thanh toán mới nhất của đơn (cùng dữ liệu trang đơn Blade); null khi chưa có. Có ở phản hồi một đơn (`GET /orders/{order}`, `/me/orders/{id}` và các thao tác trên đơn), không có ở danh sách `/me/orders` (0.5.157, G21). */
+            payment?: components["schemas"]["payment.v1"] | null;
         };
         /** Đơn hàng */
         order: {
             data: components["schemas"]["order.v1"];
-        };
-        /** Khoản thanh toán */
-        "payment.v1": {
-            id: string;
-            method: string;
-            status: string;
-            amount: {
-                amount: number;
-                currency: string;
-            };
-            /**
-             * Format: date-time
-             * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
-             */
-            expires_at?: string | null;
-            action: {
-                type: string;
-                url?: string | null;
-                qr?: string | null;
-                /** @description Thông tin khách cần làm theo (chuyển khoản thủ công): khoá → giá trị hiển thị; null khi không có. */
-                instructions?: {
-                    [key: string]: string;
-                } | null;
-            };
-            /** @description Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi. */
-            error?: string | null;
-            retryable: boolean;
-            order: {
-                id: string;
-                number: string;
-            };
         };
         /** Khoản thanh toán */
         payment: {

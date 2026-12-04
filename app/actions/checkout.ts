@@ -1,7 +1,8 @@
 "use server";
 
-import { placeOrder, quote, type CheckoutInput, type Quote } from "lib/vanishop/checkout";
+import { placeOrder, quote, retryPayment, type CheckoutInput, type Quote } from "lib/vanishop/checkout";
 import { VaniApiError } from "lib/vanishop/errors";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export type CheckoutIssue = { code: string; field: string | null; message: string };
@@ -35,4 +36,16 @@ export async function submitOrder(input: CheckoutInput, idempotencyKey: string):
     return failure(error);
   }
   redirect(`/don-hang/${orderId}?moi=1`);
+}
+
+/** Thanh toán lại từ trang đơn. Trang đơn tải lại để hiện `payment.action` mới (QR, hướng dẫn). */
+export async function retryOrderPayment(orderId: string): Promise<{ ok: true; message: string } | CheckoutFailure> {
+  try {
+    const payment = await retryPayment(orderId);
+    if (!payment) return { ok: false, code: "http.404", message: "Không tìm thấy đơn.", issues: [] };
+    revalidatePath(`/don-hang/${orderId}`);
+    return { ok: true, message: payment.error ?? "Đã tạo lại yêu cầu thanh toán." };
+  } catch (error) {
+    return failure(error);
+  }
 }

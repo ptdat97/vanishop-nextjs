@@ -10,14 +10,14 @@ export type CheckoutInput = components["schemas"]["CheckoutInput"];
 export type Quote = paths["/checkout/{cart}/quote"]["post"]["responses"]["200"]["content"]["application/json"]["data"];
 export type PlacedOrder = paths["/checkout/{cart}/orders"]["post"]["responses"]["201"]["content"]["application/json"]["data"];
 export type Order = paths["/orders/{order}"]["get"]["responses"]["200"]["content"]["application/json"]["data"];
-export type Payment = paths["/payments/{payment}"]["get"]["responses"]["200"]["content"]["application/json"]["data"];
+export type Payment = NonNullable<Order["payment"]>;
 export type Division = { code: string; name: string };
 
 const ORDERS_COOKIE = "vs_orders";
 const ORDERS_KEPT = 10;
 
-/** Đơn khách vãng lai đã đặt trên trình duyệt này: id → token xem đơn (+ id khoản thanh toán, GAP-G21). */
-type OrderAccess = Record<string, { t: string; p?: string }>;
+/** Đơn khách vãng lai đã đặt trên trình duyệt này: id → token xem đơn. */
+type OrderAccess = Record<string, { t: string }>;
 
 async function orderAccess(): Promise<OrderAccess> {
   try {
@@ -28,13 +28,10 @@ async function orderAccess(): Promise<OrderAccess> {
   }
 }
 
-async function rememberOrder(id: string, token: string, paymentId: string | null): Promise<void> {
+async function rememberOrder(id: string, token: string): Promise<void> {
   const access = await orderAccess();
   const next = Object.fromEntries(
-    [[id, { t: token, ...(paymentId ? { p: paymentId } : {}) }] as const, ...Object.entries(access).filter(([key]) => key !== id)].slice(
-      0,
-      ORDERS_KEPT,
-    ),
+    [[id, { t: token }] as const, ...Object.entries(access).filter(([key]) => key !== id)].slice(0, ORDERS_KEPT),
   );
   (await cookies()).set(ORDERS_COOKIE, JSON.stringify(next), {
     httpOnly: true,
@@ -81,18 +78,26 @@ export async function placeOrder(
       body: input,
     }),
   );
-  await rememberOrder(result.data.id, result.data.access_token, result.data.payment?.id ?? null);
+  await rememberOrder(result.data.id, result.data.access_token);
   await forgetCart();
   return { order: result.data, droppedVouchers: result.meta.dropped_vouchers };
 }
 
-/** Đơn đã đặt trên trình duyệt này (token trong cookie); không có quyền → null. */
-export async function getOrder(id: string): Promise<{ order: Order; payment: Payment | null } | null> {
+/** Đơn đã đặt trên trình duyệt này (token trong cookie); không có quyền → null. Đơn có `payment` mới nhất (Core 0.5.157). */
+export async function getOrder(id: string): Promise<Order | null> {
   const access = (await orderAccess())[id];
   if (!access) return null;
   const api = storefrontApi({ orderToken: access.t, client: clientOf(await headers()) });
-  const order = unwrap(await api.GET("/orders/{order}", { params: { path: { order: id } } })).data;
-  // GAP-G21: GET /orders/{order} không có khoản thanh toán hiện hành (Blade đọc `Payments::latestForOrder`).
-  const payment = access.p ? unwrap(await api.GET("/payments/{payment}", { params: { path: { payment: access.p } } })).data : null;
-  return { order, payment };
+  return unwrap(await api.GET("/orders/{order}", { params: { path: { order: id } } })).data;
+}
+
+/**
+ * Thanh toán lại đơn online chưa trả, còn hạn (`payment.retryable`). Không đổi cổng: giống trang Blade. Không có quyền
+ * xem đơn → null.
+ */
+export async function retryPayment(id: string): Promise<Payment | null> {
+  const access = (await orderAccess())[id];
+  if (!access) return null;
+  const api = storefrontApi({ orderToken: access.t, client: clientOf(await headers()) });
+  return unwrap(await api.POST("/orders/{order}/payment/retry", { params: { path: { order: id } }, body: {} })).data;
 }
