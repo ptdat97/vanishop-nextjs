@@ -23,7 +23,7 @@ type Operation = {
 };
 
 export type ContractResult =
-  | { status: "valid"; operation: string }
+  | { status: "valid"; operation: string; undocumented?: string[] }
   | { status: "invalid"; operation: string; errors: string[] }
   | { status: "unvalidated"; operation: string | null; reason: string };
 
@@ -84,8 +84,44 @@ export class Contract {
     }
 
     const validator = this.validator(resolved.key, resolved.schema);
-    if (validator(body)) return { status: "valid", operation: label };
+    if (validator(body)) {
+      const undocumented = this.undocumented(resolved.schema, body);
+      return undocumented.length ? { status: "valid", operation: label, undocumented } : { status: "valid", operation: label };
+    }
     return { status: "invalid", operation: label, errors: formatErrors(validator.errors) };
+  }
+
+  /**
+   * Trường có trong response mà schema không mô tả (schema mặc định cho phép trường thừa nên Ajv không báo).
+   * Map (`additionalProperties` là schema) không tính. Trả đường dẫn dạng `$.data.breadcrumb`, mảng gộp thành `[]`.
+   */
+  undocumented(schema: JsonObject, data: unknown): string[] {
+    const found = new Set<string>();
+    const walk = (node: JsonObject | undefined, base: string, value: unknown, at: string, depth: number): void => {
+      if (!node || depth > 40 || value === null || typeof value !== "object") return;
+      if (typeof node.$ref === "string") {
+        const target = new URL(node.$ref, base).href;
+        const resolved = this.ajv.getSchema(target)?.schema as JsonObject | undefined;
+        walk(resolved, target, value, at, depth + 1);
+        return;
+      }
+      for (const part of (node.allOf ?? []) as JsonObject[]) walk(part, base, value, at, depth + 1);
+      if (Array.isArray(value)) {
+        const items = node.items as JsonObject | undefined;
+        for (const item of value) walk(items, base, item, `${at}[]`, depth + 1);
+        return;
+      }
+      const properties = (node.properties ?? {}) as Record<string, JsonObject>;
+      const extra = node.additionalProperties;
+      for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+        if (key in properties) walk(properties[key], base, child, `${at}.${key}`, depth + 1);
+        else if (extra && typeof extra === "object") walk(extra as JsonObject, base, child, `${at}{}`, depth + 1);
+        else if (extra === undefined && !node.allOf && Object.keys(properties).length) found.add(`${at}.${key}`);
+      }
+    };
+    const base = typeof schema.$id === "string" ? schema.$id : "file:///";
+    walk(schema, base, data, "$", 0);
+    return [...found].sort();
   }
 
   private addSpec(file: string): void {

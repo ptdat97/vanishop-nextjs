@@ -48,7 +48,14 @@ export const contractMiddleware: Middleware = {
       // thân không phải JSON: vẫn đưa vào kiểm để lộ lệch hợp đồng
     }
     const result = contract().validate(request.method, new URL(request.url).pathname, response.status, body);
-    if (result.status === "valid") return response;
+    if (result.status === "valid") {
+      if (result.undocumented) {
+        console.warn(
+          `[contract] ${result.operation} → ${response.status} có trường không có trong schema: ${result.undocumented.join(", ")}`,
+        );
+      }
+      return response;
+    }
 
     const message =
       result.status === "invalid"

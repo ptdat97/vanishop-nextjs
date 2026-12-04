@@ -48,6 +48,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 - Mức / Trạng thái / Giai đoạn: doc-drift / Open / N0
 - Các mục không có route hay OpenAPI: `/catalog/products/{slug}/store-availability`, `/search?filter[...]`, `/me/returns`, `/me/loyalty`.
+- Thêm ở N1: `api.md` ghi `GET /collections/{slug}` trả `data.blocks` (`banner`, `before`, `after`), nhưng `responses/collection.json` không có `blocks` và module Storefront/Catalog không sinh khoá này. Trang `/bo-suu-tap/[slug]` chỉ dựng tên, mô tả, ảnh bìa và lưới sản phẩm.
 
 ### G7 — Link trong email đơn hàng và thông báo
 
@@ -119,3 +120,35 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
   - `store.v1.json`: `theme.settings` (G10)
 - Bằng chứng: `tests/contract/catalog-query.test.ts` (`// GAP-G14`).
 - Đề xuất: mô tả `items` / `additionalProperties` theo response thật. `StorefrontApiContractTest` thêm luật: mọi node `array` có `items`, mọi node `object` có `properties` hoặc `additionalProperties`. Ngoại lệ có lý do: `theme.settings` (G10), `extensions` (do plugin quyết định).
+
+### G15 — Dữ liệu khối trang chủ không có schema theo loại khối
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N1
+- Endpoint: `GET /pages/home`
+- Thực tế: `responses/home.json` ghi `data[].data: { type: object }`. Dữ liệu của 8 loại khối đang dùng (`product_grid`, `extras_*`…) và khối do plugin thêm không có schema. Luật G14 không bắt được vì chỉ quét `schemas/storefront/*.json`, không quét `responses/`.
+- Hệ quả: client headless phải đoán cấu trúc từng khối theo response thật; loại khối mới hay đổi trường sẽ vỡ âm thầm.
+- Đề xuất: mỗi loại khối công bố JSON Schema (`schemas/storefront/blocks/<type>.v1.json`, plugin trong `openapi.json` của plugin). `home.json` dùng `oneOf` theo `type` và có nhánh mặc định cho khối lạ. Mở rộng luật G14 sang `responses/`.
+- Workaround tạm: `lib/vanishop/blocks.ts` (`// GAP-G15`), khối không nhận ra thì bỏ qua.
+
+### G16 — API trả 404 cho slug cũ và sản phẩm ngừng bán; Blade trả 301 và 410
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N1
+- Endpoint: `GET /products/{slug}`
+- Thực tế: `modules/Storefront/Http/Controllers/Web/ProductController.php:28-43` chuyển slug đã đổi sang slug mới (301), sản phẩm ngừng bán trả 410 kèm gợi ý cùng danh mục. `Api/ProductController.php:57` chỉ `abort_if(null, 404)`. Đây là logic nghiệp vụ chỉ có ở Blade (trái R37).
+- Hệ quả: storefront headless mất SEO khi đổi slug, và không phân biệt được "không tồn tại" với "ngừng bán".
+- Đề xuất: lỗi 404 có `details`: `{ "redirect_slug": "<slug mới>" }` khi slug đã đổi; mã lỗi riêng `catalog.product_discontinued` (410) với `details.category_slug` để client gọi `/products?category=`. Ghi vào `api.md` và OpenAPI.
+- Workaround tạm: không có. `app/san-pham/[slug]` trả 404 (`// GAP-G16` ở `lib/vanishop/catalog.ts#getProduct`).
+
+### G17 — Response có trường mà schema không mô tả
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N1
+- Thực tế (Core 0.5.154, dữ liệu demo):
+  - `GET /brands`: `data[].logo_srcset`
+  - `GET /brands/{slug}`: `logo_srcset`, `meta_title`, `meta_description`
+  - `GET /categories/{slug}`: `breadcrumb`
+  - `GET /products`: `data[].price.price_list_codes`
+  - `GET /products/{slug}`: `extensions` (cấp sản phẩm), `price.price_list_codes`
+- Hệ quả: kiểu sinh ra thiếu trường nên trang danh mục (breadcrumb) và thương hiệu (SEO) phải tự khai kiểu.
+- Bằng chứng: `tests/contract/undocumented.test.ts` (`it.fails GAP-G17`); `lib/vanishop/contract.ts#undocumented` cảnh báo mỗi request.
+- Đề xuất: mô tả các trường trên trong schema. `StorefrontApiContractTest` thêm luật: response thật không có khoá ngoài `properties` (trừ node có `additionalProperties`).
+- Workaround tạm: `lib/vanishop/catalog.ts` mở rộng kiểu `Category`, `Brand` (`// GAP-G17`).
