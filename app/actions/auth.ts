@@ -123,3 +123,15 @@ export async function startSocialAction(_: FormResult | null, form: FormData): P
   }
   redirect(url);
 }
+
+const CHANNELS: Record<string, string> = { email: "email", sms: "SMS", zalo: "Zalo" };
+
+/** Trang huỷ nhận tin: khách bấm xác nhận mới huỷ (trình quét link của hộp thư không tự huỷ). */
+export async function unsubscribeAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  try {
+    const channel = await auth.unsubscribe(text(form, "token"));
+    return { ok: true, message: `Đã huỷ nhận ưu đãi qua ${CHANNELS[channel] ?? channel}.` };
+  } catch (error) {
+    return formFailure(error);
+  }
+}

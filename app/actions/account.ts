@@ -3,6 +3,7 @@
 import { formFailure, type FormResult } from "lib/action-result";
 import * as account from "lib/vanishop/account";
 import { endSession } from "lib/vanishop/session";
+import { setWishlisted } from "lib/vanishop/wishlist";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -119,4 +120,11 @@ export async function deleteAccountAction(_: FormResult | null, form: FormData):
   }
   await endSession();
   redirect("/?da-xoa-tai-khoan=1");
+}
+
+/** Nút tim / nút bỏ khỏi danh sách yêu thích (plugin `vani.wishlist`). `ids` null = chưa đăng nhập. */
+export async function setWishlistedAction(productId: number, wanted: boolean): Promise<{ ids: number[] | null }> {
+  const ids = await setWishlisted(productId, wanted);
+  revalidatePath("/tai-khoan/yeu-thich");
+  return { ids };
 }

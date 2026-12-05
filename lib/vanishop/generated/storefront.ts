@@ -1876,6 +1876,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Huỷ nhận tin marketing bằng token trong link email — không đăng nhập
+         * @description Body `token` lấy từ link `VANI_CUSTOMER_UNSUBSCRIBE_URL` (`{token}`) trong email marketing; không hết hạn. Client hỏi lại khách trước khi gọi (trình quét link của hộp thư không được tự huỷ). Token sai → 422 `customer.unsubscribe_invalid` (0.5.163, G34).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Đã huỷ nhận tin của kênh. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["unsubscribed"];
+                    };
+                };
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/email/verify": {
         parameters: {
             query?: never;
@@ -3166,6 +3218,17 @@ export interface components {
                     [key: string]: unknown;
                 };
             };
+            /** @description Mục plugin thêm vào menu tài khoản khách (`accountPage()` của plugin đang bật), theo `order` rồi nhãn (0.5.163, G3). Storefront ngoài hiện mục cho plugin nó hỗ trợ, dữ liệu lấy qua API `/x/<plugin>`; plugin lạ thì bỏ qua. */
+            account_pages: {
+                /** @description Id plugin (vd. `vani.wishlist`). */
+                plugin: string;
+                /** @description Khoá trang trong plugin (vd. `wishlist`). */
+                key: string;
+                /** @description Nhãn theo ngôn ngữ của request. */
+                label: string;
+                /** @description Thứ tự (nhỏ trước). */
+                order: number;
+            }[];
         };
         /** GET /store */
         store: {
@@ -4161,6 +4224,13 @@ export interface components {
                 expires_in: number | null;
                 /** @description Kênh gửi mã OTP (sms, zns…); null khi gửi link email */
                 channel: string | null;
+            };
+        };
+        /** POST /auth/unsubscribe */
+        unsubscribed: {
+            data: {
+                /** @description Kênh đã huỷ nhận tin marketing (vd. `email`). */
+                channel: string;
             };
         };
         /** POST /auth/email/verify */

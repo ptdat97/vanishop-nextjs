@@ -11,6 +11,8 @@ export const COUPON_CODE_PLUGIN = "vani.coupon-code";
 
 export type Wallet = paths["/carts/{cart}/wallet"]["get"]["responses"]["200"]["content"]["application/json"];
 export type WalletVoucher = Wallet["data"][number];
+export type MyVouchers = paths["/mine"]["get"]["responses"]["200"]["content"]["application/json"]["data"];
+export type MyVoucher = MyVouchers["usable"][number];
 
 /** Ví của giỏ hiện tại; chưa có giỏ → null. Gọi khi plugin đang bật (`store.plugins`). */
 export async function getWallet(): Promise<Wallet | null> {
@@ -22,4 +24,12 @@ export async function getWallet(): Promise<Wallet | null> {
     client: clientOf(await headers()),
   });
   return unwrap(await api.GET("/carts/{cart}/wallet", { params: { path: { cart: ref.id } } }));
+}
+
+/** Mã của khách đăng nhập (trang `/tai-khoan/ma-giam-gia`): dùng được, đã dùng, hết hạn. Chưa đăng nhập → null. */
+export async function getMyVouchers(): Promise<MyVouchers | null> {
+  const token = await customerToken();
+  if (!token) return null;
+  const api = pluginApi<paths>("/x/vani-coupon-code", { customerToken: token, client: clientOf(await headers()) });
+  return unwrap(await api.GET("/mine")).data;
 }

@@ -1,4 +1,5 @@
 import { logoutAction } from "app/actions/auth";
+import { getStore } from "lib/vanishop/store";
 import Link from "next/link";
 
 const LINKS = [
@@ -8,11 +9,26 @@ const LINKS = [
   ["/tai-khoan/dia-chi", "Địa chỉ"],
 ] as const;
 
-/** Menu tài khoản (cùng URL với Blade). Trang tài khoản do plugin thêm chưa có API: GAP-G3. */
-export function AccountNav() {
+/** Trang Next cho mục tài khoản của plugin (`<plugin>:<key>` của `store.account_pages`), cùng URL với Blade. */
+export const PLUGIN_ACCOUNT_PAGES: Record<string, string> = {
+  "vani.wishlist:wishlist": "/tai-khoan/yeu-thich",
+  "vani.coupon-code:vouchers": "/tai-khoan/ma-giam-gia",
+};
+
+/** Mục tài khoản của plugin đang bật mà Next có trang (G3 đóng ở Core 0.5.163); nhãn và thứ tự theo VaniShop. */
+export async function pluginAccountPages(): Promise<{ href: string; label: string }[]> {
+  return (await getStore()).account_pages.flatMap((page) => {
+    const href = PLUGIN_ACCOUNT_PAGES[`${page.plugin}:${page.key}`];
+    return href ? [{ href, label: page.label }] : [];
+  });
+}
+
+/** Menu tài khoản (cùng URL với Blade): mục của Core rồi mục của plugin. */
+export async function AccountNav() {
+  const plugins = await pluginAccountPages();
   return (
     <nav className="mb-6 flex flex-wrap items-center gap-4 border-b pb-3 text-sm">
-      {LINKS.map(([href, label]) => (
+      {[...LINKS.map(([href, label]) => ({ href, label })), ...plugins].map(({ href, label }) => (
         <Link key={href} href={href} className="hover:underline">
           {label}
         </Link>
@@ -24,4 +40,9 @@ export function AccountNav() {
       </form>
     </nav>
   );
+}
+
+/** Trang của plugin chỉ mở khi plugin đang bật và có mục tài khoản. */
+export async function pluginPageEnabled(href: string): Promise<boolean> {
+  return (await pluginAccountPages()).some((page) => page.href === href);
 }

@@ -55,6 +55,18 @@ test("đăng ký → tài khoản → đăng xuất → đăng nhập gộp gi�
   await expect(page).toHaveURL(/\/gio-hang$/);
   await expect(page.getByRole("link", { name: "Thanh toán" })).toBeVisible();
 
+  // Trang tài khoản của plugin (G3): nút tim ở trang sản phẩm → trang yêu thích; mục menu theo store.account_pages.
+  await page.goto(`/san-pham/${slug}`);
+  await page.getByRole("button", { name: "♡ Yêu thích" }).click();
+  await expect(page.getByRole("button", { name: "♥ Đã yêu thích" })).toBeVisible();
+  await page.goto("/tai-khoan");
+  await page.getByRole("link", { name: /yêu thích/i }).click();
+  await expect(page).toHaveURL(/\/tai-khoan\/yeu-thich$/);
+  await page.getByRole("button", { name: "Bỏ khỏi yêu thích" }).click();
+  await expect(page.getByText("Chưa có sản phẩm nào.")).toBeVisible();
+  await page.goto("/tai-khoan/ma-giam-gia");
+  await expect(page.getByRole("heading", { name: "Mã giảm giá của tôi" })).toBeVisible();
+
   await page.goto("/tai-khoan/xoa");
   await page.getByLabel("Nhập mật khẩu để xác nhận").fill(password);
   await page.getByRole("button", { name: "Xoá vĩnh viễn" }).click();

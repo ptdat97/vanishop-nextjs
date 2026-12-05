@@ -81,6 +81,11 @@ export async function verifyEmail(token: string): Promise<void> {
   unwrap(await (await authApi()).POST("/auth/email/verify", { body: { token } }));
 }
 
+/** Huỷ nhận tin marketing bằng token trong link email (G34, Core 0.5.163) — không cần đăng nhập. Trả kênh đã huỷ. */
+export async function unsubscribe(token: string): Promise<string> {
+  return unwrap(await (await authApi()).POST("/auth/unsubscribe", { body: { token } })).data.channel;
+}
+
 export async function logout(): Promise<void> {
   const token = await customerToken();
   if (token) {

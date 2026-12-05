@@ -6,6 +6,7 @@ import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
 import { contract } from "lib/vanishop/contract";
 import type { paths as CouponPaths } from "lib/vanishop/generated/plugins/CouponCode";
 import type { paths as OtpPaths } from "lib/vanishop/generated/plugins/PhoneOtpLogin";
+import type { paths as WishlistPaths } from "lib/vanishop/generated/plugins/Wishlist";
 import otpSpec from "../../api/custom/plugin/PhoneOtpLogin/openapi.json";
 import { VaniApiError } from "lib/vanishop/errors";
 import { describe, expect, it } from "vitest";
@@ -74,6 +75,14 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
     const memberPrices = unwrap(await me.GET("/me/prices", { params: { query: { "product_ids[]": [card.id] } } })).data;
     expect(memberPrices.prices).toEqual({});
 
+    // G3 (đóng ở Core 0.5.163): trang tài khoản của plugin — dữ liệu qua API của plugin.
+    const wishlist = pluginApi<WishlistPaths>("/x/vani-wishlist", { customerToken: first });
+    expect(unwrap(await wishlist.POST("/items", { body: { product_id: card.id } })).data.ids).toContain(card.id);
+    expect(unwrap(await wishlist.GET("/items")).data.map((item) => item.product_id)).toContain(card.id);
+    expect(unwrap(await wishlist.DELETE("/items/{product}", { params: { path: { product: card.id } } })).data.ids).not.toContain(card.id);
+    const mine = unwrap(await pluginApi<CouponPaths>("/x/vani-coupon-code", { customerToken: first }).GET("/mine")).data;
+    expect(Array.isArray(mine.usable)).toBe(true);
+
     // Đăng xuất: token cũ hết hiệu lực.
     unwrap(await me.POST("/auth/logout", {}));
     expect(await status(me.GET("/me").then(unwrap))).toBe("401 customer.unauthenticated");
@@ -141,6 +150,19 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
     expect(
       await status(guest.POST("/auth/login", { body: { email: "khong-co@example.test", password: "sai-mat-khau" } }).then(unwrap)),
     ).toBe("401 customer.invalid_credentials");
+  });
+});
+
+describe("trang tài khoản của plugin và huỷ nhận tin", () => {
+  it("G3 (đóng ở Core 0.5.163): /store → account_pages có mục của wishlist và coupon-code (demo bật cả hai)", async () => {
+    const pages = unwrap(await guest.GET("/store")).data.account_pages.map((page) => `${page.plugin}:${page.key}`);
+    expect(pages).toEqual(expect.arrayContaining(["vani.wishlist:wishlist", "vani.coupon-code:vouchers"]));
+  });
+
+  it("G34 (đóng ở Core 0.5.163): token huỷ nhận tin sai → 422 customer.unsubscribe_invalid", async () => {
+    expect(await status(guest.POST("/auth/unsubscribe", { body: { token: "sai.email.khong-dung" } }).then(unwrap))).toBe(
+      "422 customer.unsubscribe_invalid",
+    );
   });
 });
 

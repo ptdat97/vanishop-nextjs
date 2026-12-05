@@ -3,6 +3,8 @@ import { ProductGrid } from "components/product/product-card";
 import { ProductView, type PdpProduct } from "components/product/product-view";
 import { RecentlyViewed } from "components/product/recently-viewed";
 import { ViewBeacon } from "components/product/view-beacon";
+import { WishlistButton } from "components/product/wishlist-button";
+import { WISHLIST_PLUGIN } from "lib/vanishop/wishlist";
 import type { SearchParams } from "lib/catalog/listing-params";
 import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
@@ -53,6 +55,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <Breadcrumb items={crumbs} origin={origin} />
       <ProductView product={product as PdpProduct} sku={typeof sku === "string" ? sku : undefined} />
       <ViewBeacon productId={product.id} />
+      {pluginSettings(store, WISHLIST_PLUGIN) ? (
+        <div className="mt-4">
+          <WishlistButton productId={product.id} />
+        </div>
+      ) : null}
 
       <div className="mt-12 grid gap-8 md:grid-cols-2">
         {product.description ? (
