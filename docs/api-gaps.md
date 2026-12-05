@@ -47,8 +47,12 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G3 — Trang tài khoản do plugin thêm và huỷ đăng ký nhận tin chỉ có trên Blade
 
-- Mức / Trạng thái / Giai đoạn: major / Open (cần xác minh) / N3
+- Mức / Trạng thái / Giai đoạn: minor / **Đã xác minh (2026-12-05, Core 0.5.162) — chờ Owner**; phần huỷ nhận tin tách thành G34 / N3
 - Bằng chứng: `modules/Extension/Application/Storefront/AccountPageRegistry.php`; route web `account.unsubscribe`.
+- Thực tế: dữ liệu của trang tài khoản plugin ĐÃ có API: `vani.wishlist` (`GET/POST /x/vani-wishlist/items`, `DELETE /items/{product}`, `POST /items/merge`, `GET /ids`), `vani.coupon-code` (`GET /x/vani-coupon-code/mine`). Thiếu: client không biết plugin nào thêm mục vào menu tài khoản, nhãn và thứ tự — `AccountPages::active()` chỉ có cho Blade (`{key, label, url}` với `url` là route Blade). Storefront ngoài phải tự biết từng plugin (bật/tắt thì có từ `GET /store` → `plugins`, G19).
+- Đề xuất A (Core, nhỏ): `GET /store` thêm `account_pages[{key, plugin, label, order}]` (plugin đang bật, nhãn theo ngôn ngữ của request, không có `url` Blade). Client hiện mục cho plugin nó hỗ trợ theo đúng nhãn/thứ tự Admin thấy; plugin lạ thì bỏ qua.
+- Đề xuất B (không sửa Core): Next làm trang cho plugin đã biết (`wishlist`, `vouchers`) khi `store.plugins` có plugin đó; nhãn tự đặt trong Next.
+- Workaround tạm: chưa làm trang — chờ Owner chọn A/B.
 
 ### G4 — Chưa có tín hiệu làm mới cache cho storefront ngoài
 
@@ -300,3 +304,10 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Thực tế: `responses/member-prices.json` chỉ nói `prices`, `products` là "map theo khoá (id hoặc mã)" — không có `additionalProperties`, không rõ khoá là id variant hay SKU, giá trị là money `{amount, currency, formatted}` hay khoảng giá `{min, max}`. `docs/06-api/api.md` không có dòng `/me/prices`; không nói khi nào client cần gọi (trang danh mục/PDP cache công khai rồi cá nhân hoá?) và `/products` gửi Bearer đã trả giá thành viên hay chưa.
 - Đề xuất: `prices.additionalProperties` = money (khoá = variant id), `products.additionalProperties` = khoảng giá theo schema `price` của thẻ sản phẩm (khoá = product id); thêm dòng `/me/prices` vào api.md (mục đích, quan hệ với `/products` + Bearer, `group`); `StorefrontApiContractTest` gọi với khách có nhóm giá ở chế độ đóng.
 - Workaround tạm: không — Next chưa hiện giá thành viên. Làm khi G33 đóng.
+
+### G34 — Link huỷ nhận tin trong email luôn trỏ về trang Blade của VaniShop
+
+- Mức / Trạng thái / Giai đoạn: major / **Open — chờ Owner** / N3
+- Thực tế: `CustomerAccountService::unsubscribeUrl()` tạo URL có chữ ký Laravel (`URL::signedRoute('storefront.account.unsubscribe')`) — luôn là domain VaniShop, trang Blade (GET hỏi lại, POST huỷ). Không cấu hình được như `VANI_CUSTOMER_VERIFY_URL`/`RESET_URL`, không có endpoint Storefront API. Cửa hàng headless: khách bấm link trong email sang domain/giao diện khác; nếu chỉ công khai storefront Next thì link hỏng.
+- Đề xuất: (1) token huỷ nhận tin mờ (HMAC theo khách + kênh, không hết hạn hoặc hạn dài — link trong email cũ vẫn phải dùng được); (2) `VANI_CUSTOMER_UNSUBSCRIBE_URL=<storefront>/huy-nhan-tin/{token}` (trống → giữ URL Blade như hiện tại); (3) `POST /auth/unsubscribe {token}` → `200 {channel}` (không cần đăng nhập, rate limit theo IP; GET không có tác dụng — client hỏi lại rồi mới POST như Blade). Trang Blade dùng cùng service.
+- Workaround tạm: không — Next chưa có trang huỷ nhận tin; link email vẫn về Blade (đang chạy được).
