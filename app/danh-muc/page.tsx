@@ -1,15 +1,49 @@
-import { getCategories, type Category } from "lib/vanishop/catalog";
+import { ProductGrid } from "components/product/product-card";
+import { SUGGESTED } from "lib/catalog/screens";
+import { getCategories, listProducts, type Category } from "lib/vanishop/catalog";
+import { cached, storefrontApi, unwrap } from "lib/vanishop/client";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Danh mục" };
 
+/**
+ * Tất cả danh mục — ghép như Blade (0.5.167, api.md §3 "Màn hình ghép"): cây danh mục, ảnh khối `hero` đầu tiên của
+ * trang chủ làm banner, sản phẩm gợi ý.
+ */
 export default async function CategoriesPage() {
-  const categories = await getCategories();
+  const [categories, home, suggested] = await Promise.all([
+    getCategories(),
+    storefrontApi()
+      .GET("/pages/home", { fetch: cached(["home"]) })
+      .then(unwrap),
+    listProducts({ per_page: SUGGESTED }),
+  ]);
+  // GAP-G15: dữ liệu khối không có schema theo loại — `hero` đọc theo response thật (imageUrl, imageSrcset).
+  const hero = (home.data ?? []).find((block) => block.type === "hero")?.data as
+    { imageUrl?: string | null; imageSrcset?: string | null } | undefined;
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold">Danh mục</h1>
-      <Tree items={categories} />
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8">
+      {hero?.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={hero.imageUrl}
+          srcSet={hero.imageSrcset ?? undefined}
+          sizes="100vw"
+          alt=""
+          className="max-h-72 w-full rounded-lg object-cover"
+        />
+      ) : null}
+      <div>
+        <h1 className="mb-6 text-2xl font-semibold">Danh mục</h1>
+        <Tree items={categories} />
+      </div>
+      {suggested.data.length ? (
+        <section>
+          <h2 className="mb-4 text-xl font-semibold">Có thể bạn thích</h2>
+          <ProductGrid products={suggested.data} />
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { ViewBeacon } from "components/product/view-beacon";
 import { WishlistButton } from "components/product/wishlist-button";
 import { WISHLIST_PLUGIN } from "lib/vanishop/wishlist";
 import type { SearchParams } from "lib/catalog/listing-params";
+import { SUGGESTED } from "lib/catalog/screens";
 import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
 import Link from "next/link";
@@ -109,7 +110,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
 /** Sản phẩm ngừng bán (`storefront.product_discontinued`): gợi ý cùng danh mục để khách mua tiếp, như trang Blade. */
 async function Discontinued({ name, categorySlug }: { name: string; categorySlug: string | null }) {
-  const suggested = (await listProducts({ ...(categorySlug ? { category: categorySlug } : {}), per_page: 8 })).data;
+  const suggested = (await listProducts({ ...(categorySlug ? { category: categorySlug } : {}), per_page: SUGGESTED })).data;
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-10">
       <h1 className="text-2xl font-semibold">Sản phẩm đã ngừng bán</h1>
