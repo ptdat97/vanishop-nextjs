@@ -68,6 +68,20 @@ export interface paths {
                         "application/json": components["schemas"]["wallet"];
                     };
                 };
+                /** @description Bearer sai hoặc hết hạn (lỗi theo error.v1 của Core). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Giỏ không tồn tại, sai token giỏ, hoặc không phải giỏ của khách đăng nhập (lỗi theo error.v1 của Core). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
         put?: never;

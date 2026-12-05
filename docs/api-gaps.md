@@ -218,6 +218,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Thực tế: mọi route Storefront API có `throttle:storefront-api` (`RateLimits::perMinuteByIp`, `VANI_RATE_STOREFRONT_API` mặc định 240). BFF chuyển IP khách cho thao tác ghi, nhưng trang dựng phía server và dùng cache chung (catalog, trang chủ) gọi API không gắn với khách nào → tính vào IP máy chủ Next. Khi chạy test hợp đồng liên tiếp đã gặp 429 trên cả GET `/store`.
 - Đề xuất: khoá máy chủ tin cậy cho storefront ngoài (vd. header `X-Vani-Storefront-Key` khớp cấu hình) → hạn mức riêng hoặc theo `X-Forwarded-For` của khách; hoặc tài liệu hoá việc nâng `VANI_RATE_STOREFRONT_API` cho IP máy chủ Next.
 - Workaround tạm: không. Cache của Next (`revalidate` 60s) giảm số lần gọi; `tests/contract` gộp thao tác để ít tạo giỏ.
+- Bổ sung (2026-12-05, N3): chạy contract + E2E liên tiếp lại chạm 429 (cả `/auth/*` và ví voucher). `openapi.json` của plugin (vd. CouponCode `wallet`, có `throttle:60,1`) không khai 429.
 
 ### G24 — Hướng dẫn thanh toán chỉ có khoá, không có nhãn
 
@@ -245,21 +246,24 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G27 — `GET /me/delete` → `blockers[]` không mô tả phần tử
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N3
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.160, vanishop `81e66af0`)** / N3
+- Đã sửa: `deletion.json` mô tả `blockers[]` = `{type, reference, label}`. Next đọc `label` trực tiếp.
 - Thực tế: `responses/deletion.json` khai `blockers: {type: array}` không có `items`; VaniShop trả `{type, reference, label}` (`CustomerRejected::deletionBlocked`). Client không biết dạng phần tử nếu chỉ đọc hợp đồng.
 - Đề xuất: thêm `items` `{type, reference, label}` (bắt buộc) vào schema; cùng dạng cho `details.blockers` của lỗi `customer.deletion_blocked`.
 - Workaround tạm: `app/tai-khoan/xoa/page.tsx#blockerLabel` đọc `label` nếu có (`// GAP-G27`).
 
 ### G28 — Ví voucher (plugin CouponCode) không nhận khách đăng nhập
 
-- Mức / Trạng thái / Giai đoạn: major / Open / N3
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.160, vanishop `81e66af0`)** / N3
+- Đã sửa: mọi route `storefrontRoutes()` của plugin có sẵn `vani.customer:optional` (Core); `vani.coupon-code` 0.1.8 khai 401/404. Next gọi ví cả khi đã đăng nhập.
 - Thực tế: `GET /x/vani-coupon-code/carts/{cart}/wallet` với giỏ của khách đăng nhập (`/me/cart`) + `Authorization: Bearer` → `404 cart.not_found`, trong khi `GET /carts/{cart}` cùng Bearer trả giỏ. Route của plugin thiếu middleware `vani.customer:optional` nên `CartService` không thấy khách là chủ giỏ. Mã 404 cũng chưa khai trong `openapi.json` của plugin. Hệ quả: khách đăng nhập trên storefront ngoài không thấy ví voucher (gồm mã riêng của mình).
 - Đề xuất: thêm `vani.customer:optional` cho route `wallet`; khai 404 trong `openapi.json`. Cân nhắc kiểm tra kiến trúc: route Storefront API của plugin nhận `carts/{cart}` phải có `vani.customer:optional`.
 - Workaround tạm: `lib/vanishop/coupons.ts#getWallet` không gọi ví khi đã đăng nhập (`// GAP-G28`).
 
 ### G29 — `POST /auth/login` trả `meta.cart_id` mà schema không mô tả
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N3
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.160, vanishop `81e66af0`)** / N3
+- Đã sửa: `customer-session.json` có `meta.cart_id`; `StorefrontApiContractTest` gọi đăng nhập kèm `cart_id`.
 - Thực tế: đăng nhập kèm `cart_id` (gộp giỏ) trả thêm `meta.cart_id`; `responses/customer-session.json` không có trường này (lớp kiểm hợp đồng của Next cảnh báo). Có thể cả `/auth/register`, `/auth/register/verify`, `/auth/register/verify-otp`.
 - Đề xuất: thêm `meta.cart_id` (`string|null`: giỏ của khách sau khi gộp) vào schema; `StorefrontApiContractTest` gọi đăng nhập có `cart_id` để chế độ đóng bắt được.
 - Workaround tạm: không cần — Next đọc giỏ qua `GET /me/cart`.

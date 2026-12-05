@@ -96,7 +96,7 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
     expect(await status(me.GET("/me").then(unwrap))).toBe("401 customer.unauthenticated");
   });
 
-  it.fails("GAP-G28, GAP-G29: ví voucher nhận Bearer; phản hồi đăng nhập có gộp giỏ khớp schema đóng", async () => {
+  it("G28, G29 (đóng ở Core 0.5.160): ví voucher nhận Bearer; phản hồi đăng nhập có gộp giỏ khớp schema đóng", async () => {
     const stamp = Date.now().toString().slice(-8);
     const email = `nextjs-gap-${stamp}@example.test`;
     const password = `mk-${stamp}-abc`;

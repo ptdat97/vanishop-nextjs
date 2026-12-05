@@ -4138,6 +4138,8 @@ export interface components {
                 token_type: string;
                 /** @description `registered` khi POST /auth/register tạo tài khoản ngay (0.5.114) */
                 status?: string;
+                /** @description Có khi request gửi `cart_id` (+ `X-Vani-Cart-Token`): id giỏ của khách sau khi gộp giỏ vãng lai (0.5.160, G29). */
+                cart_id?: string;
             };
         };
         /** POST /auth/register */
@@ -4282,7 +4284,15 @@ export interface components {
         deletion: {
             data: {
                 deletable: boolean;
-                blockers: unknown[];
+                /** @description Lý do chưa xoá được (0.5.160, G27): đơn/đổi trả còn mở… */
+                blockers: {
+                    /** @description Loại (vd. `order`, `return`). */
+                    type: string;
+                    /** @description Mã tham chiếu (vd. số đơn). */
+                    reference: string;
+                    /** @description Mô tả hiển thị theo ngôn ngữ của request. */
+                    label: string;
+                }[];
             };
         };
         /** POST /me/delete/code */

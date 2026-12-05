@@ -6,11 +6,6 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Xoá tài khoản" };
 
-/** GAP-G27: `blockers[]` không có schema phần tử; VaniShop trả `{type, reference, label}`. */
-function blockerLabel(blocker: unknown): string {
-  return typeof blocker === "object" && blocker && "label" in blocker ? String((blocker as { label: unknown }).label) : String(blocker);
-}
-
 export default async function DeleteAccountPage() {
   const me = await requireMe("/tai-khoan/xoa");
   const check = await deletionCheck();
@@ -37,9 +32,9 @@ export default async function DeleteAccountPage() {
       ) : (
         <div className="grid gap-2 text-sm">
           <p>Chưa xoá được tài khoản vì:</p>
-          <ul className="list-disc pl-5" data-gap="G27">
-            {check.blockers.map((blocker, index) => (
-              <li key={index}>{blockerLabel(blocker)}</li>
+          <ul className="list-disc pl-5">
+            {check.blockers.map((blocker) => (
+              <li key={`${blocker.type}:${blocker.reference}`}>{blocker.label}</li>
             ))}
           </ul>
         </div>

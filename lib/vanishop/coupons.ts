@@ -16,8 +16,6 @@ export type WalletVoucher = Wallet["data"][number];
 export async function getWallet(): Promise<Wallet | null> {
   const ref = await currentCartRef();
   if (!ref) return null;
-  // GAP-G28: route ví của plugin không nhận Bearer (thiếu `vani.customer:optional`) → 404 với giỏ của khách đăng nhập.
-  if (ref.token === null) return null;
   const api = pluginApi<paths>("/x/vani-coupon-code", {
     cartToken: ref.token,
     customerToken: await customerToken(),

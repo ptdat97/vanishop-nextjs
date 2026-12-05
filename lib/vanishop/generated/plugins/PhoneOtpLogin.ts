@@ -147,6 +147,8 @@ export interface components {
                 token_type: string;
                 /** @description `registered` khi POST /auth/register tạo tài khoản ngay (0.5.114) */
                 status?: string;
+                /** @description Có khi request gửi `cart_id` (+ `X-Vani-Cart-Token`): id giỏ của khách sau khi gộp giỏ vãng lai (0.5.160, G29). */
+                cart_id?: string;
             };
         };
     };
