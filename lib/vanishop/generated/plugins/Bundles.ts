@@ -12,6 +12,8 @@ export interface paths {
             parameters: {
                 query?: {
                     page?: number;
+                    /** @description Id sản phẩm: chỉ combo đang chạy chứa sản phẩm này (tối đa 3, một trang), như khung "Mua trọn bộ" ở trang sản phẩm. */
+                    product?: number;
                 };
                 header?: never;
                 path?: never;
@@ -26,6 +28,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["bundles"];
+                    };
+                };
+                /** @description Tham số không hợp lệ */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
                     };
                 };
                 /** @description Quá hạn mức request (rate limit) */

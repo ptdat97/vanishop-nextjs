@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatAmount } from "lib/catalog/money";
 import { cache } from "react";
 import { cached, storefrontApi, unwrap } from "./client";
 import type { paths } from "./generated/storefront";
@@ -30,6 +31,17 @@ export function themeSettings(store: Store): ThemeSettings {
 /** Plugin đang bật có mặt trên storefront (Core 0.5.156, G19): id → cài đặt công khai; null khi plugin tắt. */
 export function pluginSettings(store: Store, pluginId: string): Record<string, unknown> | null {
   return (store.plugins[pluginId] as Record<string, unknown> | undefined) ?? null;
+}
+
+/**
+ * Ngưỡng miễn phí giao đã định dạng cho trang sản phẩm (`vani.shipping-flat-rate`, G20), cùng điều kiện với slot Blade:
+ * plugin bật, `progress_enabled` và `progress_on_pdp` bật, `free_over` > 0. Không hiện → null.
+ */
+export function freeShippingThreshold(store: Store): string | null {
+  const settings = pluginSettings(store, "vani.shipping-flat-rate");
+  const freeOver = Number(settings?.free_over);
+  if (!settings || settings.progress_enabled !== true || settings.progress_on_pdp !== true || !(freeOver > 0)) return null;
+  return formatAmount(freeOver, store.currency);
 }
 
 export const getStore = cache(async (locale?: string): Promise<Store> => {

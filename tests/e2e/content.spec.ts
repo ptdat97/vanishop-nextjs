@@ -36,6 +36,17 @@ test("lookbook → chi tiết; ưu đãi", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Đang diễn ra" })).toHaveAttribute("aria-current", "page");
 });
 
+test("trang sản phẩm thuộc combo có khung Mua trọn bộ (G20)", async ({ page }) => {
+  const { data } = (await (await fetch(`${API}/x/vani-bundles/bundles`)).json()) as {
+    data: { id: number; items: { product: { slug: string } }[] }[];
+  };
+  test.skip(data.length === 0, "dữ liệu demo không có combo");
+  await page.goto(`/san-pham/${data[0]!.items[0]!.product.slug}`);
+  const section = page.locator('[data-plugin="vani.bundles"]');
+  await expect(section.getByRole("heading", { name: "Mua trọn bộ", level: 2 })).toBeVisible();
+  await expect(section.locator(`[data-bundle="${data[0]!.id}"]`)).toBeVisible();
+});
+
 test("combo: chọn phân loại từng món rồi thêm cả bộ vào giỏ", async ({ page }) => {
   const { data } = (await (await fetch(`${API}/x/vani-bundles/bundles`)).json()) as {
     data: { id: number; available: boolean; items: { variants: { id: number; available: boolean }[] }[] }[];

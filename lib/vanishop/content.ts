@@ -88,6 +88,34 @@ export const getBundles = cache((page: number) =>
   ),
 );
 
+/** Combo đang chạy chứa sản phẩm (tối đa 3) cho trang sản phẩm, như khung "Mua trọn bộ" của Blade (G20). */
+export const getProductBundles = cache((productId: number) =>
+  orNull(
+    async () =>
+      unwrap(
+        await pluginApi<Bundles>("/x/vani-bundles").GET("/bundles", {
+          params: { query: { product: productId } },
+          fetch: cached(["bundles"]),
+        }),
+      ).data,
+  ),
+);
+
+export type CategoryBanner = NonNullable<Json<Cms, "/category-banners/{category}", "get">["data"]>;
+
+/** Banner đầu trang danh mục sản phẩm (`vani.cms`, G20); không có hoặc plugin tắt → null. */
+export const getCategoryBanner = cache((categoryId: number) =>
+  orNull(
+    async () =>
+      unwrap(
+        await cms().GET("/category-banners/{category}", {
+          params: { path: { category: categoryId } },
+          fetch: cached(["cms", `cms:banner:${categoryId}`]),
+        }),
+      ).data,
+  ),
+);
+
 export type CampaignQuery = NonNullable<PricingCampaign["/campaigns"]["get"]["parameters"]["query"]>;
 
 /** Ưu đãi (lọc `status`, sắp xếp `sort` như trang Blade): số suất còn lại đổi liên tục → cache ngắn. */

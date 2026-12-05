@@ -1,4 +1,5 @@
 import { Breadcrumb } from "components/catalog/breadcrumb";
+import { BundleCard } from "components/content/bundle-card";
 import { SeoJsonLd, seoCrumbs, seoMetadata } from "components/catalog/seo";
 import { ProductGrid } from "components/product/product-card";
 import { ProductView, type PdpProduct } from "components/product/product-view";
@@ -11,7 +12,8 @@ import { SUGGESTED } from "lib/catalog/screens";
 import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
 import Link from "next/link";
-import { getStore, pluginSettings } from "lib/vanishop/store";
+import { getProductBundles } from "lib/vanishop/content";
+import { freeShippingThreshold, getStore, pluginSettings } from "lib/vanishop/store";
 import type { Metadata } from "next";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
@@ -36,13 +38,19 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (result.kind === "discontinued") return <Discontinued name={result.name} categorySlug={result.categorySlug} />;
   const product = result.data;
   const sku = query.sku;
-  const [related, store] = await Promise.all([relatedProducts(product), getStore()]);
+  const [related, store, bundles] = await Promise.all([relatedProducts(product), getStore(), getProductBundles(product.id)]);
+  const freeShipping = freeShippingThreshold(store);
 
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-6">
       <Breadcrumb items={seoCrumbs(product.seo)} />
       <ProductView product={product as PdpProduct} sku={typeof sku === "string" ? sku : undefined} />
       <ViewBeacon productId={product.id} />
+      {freeShipping ? (
+        <p className="mt-3 text-sm text-neutral-600" data-plugin="vani.shipping-flat-rate">
+          Miễn phí vận chuyển cho đơn từ {freeShipping}
+        </p>
+      ) : null}
       {pluginSettings(store, WISHLIST_PLUGIN) ? (
         <div className="mt-4">
           <WishlistButton productId={product.id} />
@@ -91,6 +99,20 @@ export default async function ProductPage({ params, searchParams }: Props) {
               />
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {bundles?.length ? (
+        <section className="mt-12 grid gap-4" data-plugin="vani.bundles">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-semibold">Mua trọn bộ</h2>
+            <Link href="/combo" className="text-sm underline">
+              Xem tất cả combo
+            </Link>
+          </div>
+          {bundles.map((bundle) => (
+            <BundleCard key={bundle.id} bundle={bundle} heading="h3" />
+          ))}
         </section>
       ) : null}
 

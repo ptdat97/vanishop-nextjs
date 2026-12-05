@@ -2,7 +2,7 @@
  * Plugin nội dung (N5) qua client có kiểu (strict: lệch schema plugin là đỏ): CMS, Lookbook, Combo, Ưu đãi. Dữ liệu demo.
  * G39 (thêm cả combo một lần) đóng ở Core 0.5.169, G40 (`content_html` của chiến dịch) đóng ở vani.pricing-campaign 0.1.15.
  */
-import { pluginApi, unwrap } from "lib/vanishop/client";
+import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
 import { storefrontOrigin } from "lib/vanishop/config";
 import type { paths as Bundles } from "lib/vanishop/generated/plugins/Bundles";
 import type { paths as Cms } from "lib/vanishop/generated/plugins/Cms";
@@ -46,6 +46,38 @@ describe("plugin nội dung", () => {
     }
   });
 
+  it("G20 (vani.bundles 1.5.4): `?product=` chỉ trả combo chứa sản phẩm đó, tối đa 3, một trang", async () => {
+    const api = pluginApi<Bundles>("/x/vani-bundles");
+    const productId = unwrap(await api.GET("/bundles", {})).data[0]!.items[0]!.product.id;
+    const list = unwrap(await api.GET("/bundles", { params: { query: { product: productId } } }));
+    expect(list.data.length).toBeGreaterThan(0);
+    expect(list.data.length).toBeLessThanOrEqual(3);
+    expect(list.meta.has_next_page).toBe(false);
+    for (const bundle of list.data) expect(bundle.items.some((item) => item.product.id === productId)).toBe(true);
+    expect((await raw(`/x/vani-bundles/bundles?product=abc`)).response.status).toBe(422);
+  });
+
+  it("G20 (vani.cms 1.9.13): banner danh mục sản phẩm — object đúng schema hoặc null", async () => {
+    const categories = unwrap(await storefrontApi().GET("/categories", {})).data;
+    expect(categories.length).toBeGreaterThan(0);
+    const cms = pluginApi<Cms>("/x/vani-cms");
+    for (const category of categories.slice(0, 5)) {
+      const banner = unwrap(await cms.GET("/category-banners/{category}", { params: { path: { category: category.id } } })).data;
+      if (banner) expect(banner.title ?? banner.html ?? banner.desktop).not.toBeNull();
+    }
+  });
+
+  it("G20: `GET /store` công bố cài đặt công khai của shipping-flat-rate và tracking-pixels, không có khoá bí mật", async () => {
+    const plugins = unwrap(await storefrontApi().GET("/store", {})).data.plugins as Record<string, Record<string, unknown>>;
+    const shipping = plugins["vani.shipping-flat-rate"];
+    if (shipping) expect(Object.keys(shipping).sort()).toEqual(["free_over", "progress_enabled", "progress_on_pdp"]);
+    const tracking = plugins["vani.tracking-pixels"];
+    if (tracking) {
+      expect(tracking).toHaveProperty("consent_mode");
+      expect(Object.keys(tracking).filter((key) => /token|secret/.test(key))).toEqual([]);
+    }
+  });
+
   it("Ưu đãi: chiến dịch đang chạy có hạn kết thúc; suất còn = giới hạn − đã bán", async () => {
     const campaigns = unwrap(await pluginApi<PricingCampaign>("/x/vani-pricing-campaign").GET("/campaigns", {})).data;
     expect(campaigns.length).toBeGreaterThan(0);
@@ -70,7 +102,11 @@ describe("plugin nội dung", () => {
 
   it("G40 (đóng ở vani.pricing-campaign 0.1.15): chiến dịch ưu đãi có nội dung dạng HTML (`content_html`) như mô tả lookbook — không phải chỉ markdown", async () => {
     const { body } = await raw("/x/vani-pricing-campaign/campaigns");
-    const withContent = (body as { data: Record<string, unknown>[] }).data.find((c) => c.content);
-    expect(withContent).toHaveProperty("content_html");
+    const campaigns = (body as { data: Record<string, unknown>[] }).data;
+    expect(campaigns.length).toBeGreaterThan(0);
+    for (const campaign of campaigns) {
+      expect(campaign).toHaveProperty("content_html");
+      expect(campaign.content_html === null).toBe(!campaign.content);
+    }
   });
 });
