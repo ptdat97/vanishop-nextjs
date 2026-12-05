@@ -21,8 +21,29 @@ export type MenuItem = {
 };
 
 /** Vỏ cửa hàng: tên, ngôn ngữ, tiền tệ, chế độ hiện giá, vị trí menu, đầu/chân trang. */
-/** GAP-G10: `theme.settings` không có schema (chỉ `type: object`); các khoá đầu/chân trang đọc theo theme.json của vani-base. */
-export type ThemeSettings = Record<string, Record<string, string | null | undefined> | undefined>;
+/**
+ * Khoá cài đặt theme mà storefront này đọc. Khoá, kiểu, nhãn do theme đang bật công bố ở
+ * `GET /store/theme-settings/schema` (Core 0.5.171, G10); contract test kiểm từng khoá có trong schema và dữ liệu khớp
+ * schema. Theme khác không có khoá → giá trị thiếu, giao diện bỏ phần đó.
+ */
+export const THEME_SETTING_KEYS = {
+  header: ["announcement", "announcement_url"],
+  footer: [
+    "contact_phone",
+    "contact_email",
+    "contact_address",
+    "facebook_url",
+    "instagram_url",
+    "tiktok_url",
+    "youtube_url",
+    "zalo_url",
+    "payment_methods",
+    "copyright",
+  ],
+} as const;
+
+type SettingKeys = typeof THEME_SETTING_KEYS;
+export type ThemeSettings = { [Section in keyof SettingKeys]?: Partial<Record<SettingKeys[Section][number], string | null>> };
 
 export function themeSettings(store: Store): ThemeSettings {
   return store.theme.settings as ThemeSettings;

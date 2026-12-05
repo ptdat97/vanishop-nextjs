@@ -4,6 +4,9 @@
  */
 import { storefrontApi, unwrap } from "lib/vanishop/client";
 import { storefrontOrigin } from "lib/vanishop/config";
+import { THEME_SETTING_KEYS } from "lib/vanishop/store";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
 import { raw } from "../support/raw";
 
@@ -19,6 +22,22 @@ describe("GET /store", () => {
   it("khoá JSON theo snake_case (G13, đóng ở Core 0.5.153)", async () => {
     const { data } = unwrap(await api.GET("/store"));
     expect(Object.keys(data.currency)).toEqual(expect.arrayContaining(["thousands_separator", "decimal_separator", "compact_units"]));
+  });
+});
+
+describe("GET /store/theme-settings/schema (G10, đóng ở Core 0.5.171)", () => {
+  it("`theme.settings` khớp schema của theme đang bật; mọi khoá Next đọc đều có trong schema", async () => {
+    const api = storefrontApi();
+    const { schema } = unwrap(await api.GET("/store/theme-settings/schema", {})).data;
+    const settings = unwrap(await api.GET("/store", {})).data.theme.settings;
+    const ajv = new Ajv2020({ allErrors: true, strict: true });
+    addFormats(ajv);
+    const validate = ajv.compile(schema);
+    expect(validate(settings), JSON.stringify(validate.errors)).toBe(true);
+    const sections = schema.properties as Record<string, { properties: Record<string, unknown> }>;
+    for (const [section, keys] of Object.entries(THEME_SETTING_KEYS)) {
+      for (const key of keys) expect(sections[section]?.properties, `${section}.${key}`).toHaveProperty(key);
+    }
   });
 });
 

@@ -11,15 +11,13 @@ const SOCIAL = [
   ["zalo_url", "Zalo"],
 ] as const;
 
-type FooterSettings = Partial<Record<string, string | null>>;
-
 export async function Footer({ store }: { store: Store }) {
   const locale = store.locale.current;
   const t = messagesFor(locale);
   // Chỉ dựng các cột menu mà theme khai báo trong `menu_locations`.
   const locations = FOOTER_COLUMNS.filter((code) => store.menu_locations.some((l) => l.code === code));
   const columns = await Promise.all(locations.map((code) => getMenu(code, locale)));
-  const settings: FooterSettings = themeSettings(store).footer ?? {};
+  const settings = themeSettings(store).footer ?? {};
   const payments = (settings.payment_methods ?? "")
     .split("\n")
     .map((line) => line.trim())

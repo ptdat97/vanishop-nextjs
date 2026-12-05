@@ -104,11 +104,11 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G10 — `store.theme.settings` không có schema
 
-- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N0
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.171, vanishop `676c4d55`)** / N0
 - Quyết định: Owner chọn sinh schema của `settings` từ khai báo trong `theme.json` của theme đang bật, rồi công bố qua `store.v1.json` hoặc endpoint riêng.
+- Đã sửa: `GET /store/theme-settings/schema` trả JSON Schema của `theme.settings` sinh từ theme.json của theme đang bật. Next khai báo khoá đọc ở `THEME_SETTING_KEYS` (`lib/vanishop/store.ts`), bỏ workaround. Bằng chứng: `tests/contract/shell.test.ts` (G10, Ajv strict), `StorefrontShellApiTest`.
 - Thực tế: schema chỉ ghi `settings: { type: object }`. Khoá đầu/chân trang (`header.announcement`, `footer.contact_phone`, `footer.payment_methods`…) phải đoán theo `theme.json` của vani-base.
 - Đề xuất: mô tả `settings` trong `store.v1.json` theo khai báo `settings` của theme (hoặc thêm endpoint trả schema settings của theme đang hoạt động).
-- Workaround tạm: `lib/vanishop/store.ts#themeSettings` (`// GAP-G10`).
 
 ### G11 — Lỗi 404 route lộ câu tiếng Anh của framework
 

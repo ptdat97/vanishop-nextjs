@@ -42,6 +42,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/store/theme-settings/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * JSON Schema của cài đặt theme (`theme.settings` của `GET /store`)
+         * @description Sinh từ khai báo `settings` trong theme.json của theme đang bật (0.5.171, G10): mỗi nhóm/trường có khoá, kiểu, nhãn (`title`), gợi ý (`description`); chuỗi có `maxLength`, `format` `uri`/`email`. Chỉ dùng từ khoá JSON Schema chuẩn. Theme không khai báo cài đặt → `theme: null`, schema không có thuộc tính.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tên theme và JSON Schema (draft 2020-12). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["theme-settings-schema"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/menus/{location}": {
         parameters: {
             query?: never;
@@ -3321,6 +3366,7 @@ export interface components {
                 depth: number;
             }[];
             theme: {
+                /** @description Cài đặt theme theo nhóm → trường, đã chọn theo ngôn ngữ. Khoá, kiểu, nhãn theo theme đang bật: `GET /store/theme-settings/schema` (0.5.171, G10). */
                 settings: Record<string, unknown>;
             };
             /** @description Plugin đang bật có mặt trên storefront (Storefront API `/x/*`, trang, slot, dữ liệu `extensions`) → cài đặt công khai do plugin khai báo (`storefrontSettings()`); plugin không công khai cài đặt nào có `{}`. Không có khoá = plugin tắt hoặc không có tính năng storefront (0.5.156, G19). */
@@ -3357,6 +3403,37 @@ export interface components {
                 details?: Record<string, unknown> | unknown[];
                 /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
                 correlation_id?: string | null;
+            };
+        };
+        /** GET /store/theme-settings/schema */
+        "theme-settings-schema": {
+            data: {
+                /** @description Theme có khai báo cài đặt (theme đang bật hoặc theme cha). */
+                theme: string | null;
+                /** @description JSON Schema (draft 2020-12) của `theme.settings`: object theo nhóm → object theo trường (`title`, `description`, `type`, `maxLength`, `format`, `enum`). */
+                schema: {
+                    $schema: string;
+                    /** @constant */
+                    type: "object";
+                    required: string[];
+                    /** @constant */
+                    additionalProperties: false;
+                    properties: {
+                        [key: string]: {
+                            /** @constant */
+                            type: "object";
+                            title: string;
+                            required: string[];
+                            /** @constant */
+                            additionalProperties: false;
+                            properties: {
+                                [key: string]: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
             };
         };
         /** GET /menus/{location} */
