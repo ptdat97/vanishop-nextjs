@@ -221,7 +221,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G24 — Hướng dẫn thanh toán chỉ có khoá, không có nhãn
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N2
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.158 / Extension API 1.71.0, vanishop `7b1aaf25`; `vani.vietqr` 0.2.4 `b03026a5`)** / N2
+- Đã sửa: `payment.action.instruction_labels` (khoá → nhãn theo ngôn ngữ của request); `PaymentInitiation::INSTRUCTION_KEYS` là bộ khoá chuẩn. Next hiện nhãn từ API, bỏ bảng nhãn tự gắn. Phát hiện thêm khi sửa: khoá VietQR (`bank_id`, `content`) không có bản dịch nên trang Blade cũng hiện sai; plugin đã đổi sang khoá chuẩn.
 - Thực tế: `payment.action.instructions` là map khoá → giá trị (`bank`, `account_number`, `account_name`, `amount`, `transfer_content`…; schema `payment.v1` để ngỏ `additionalProperties`, cổng của plugin có thể thêm khoá). Trang Blade dịch khoá bằng `storefront::payment.<khoá>`; API không trả nhãn nên storefront ngoài không hiển thị đúng được khoá nó chưa biết, và không theo ngôn ngữ của request.
 - Đề xuất: `instructions` thành danh sách `[{key, label, value}]` (nhãn theo `Accept-Language`), hoặc thêm `instruction_labels` cạnh map hiện có để không phá client cũ.
 - Workaround tạm: `components/checkout/payment-action.tsx#INSTRUCTION_LABELS` gắn nhãn tiếng Việt cho 5 khoá đã biết, khoá lạ hiện nguyên (`// GAP-G24`).

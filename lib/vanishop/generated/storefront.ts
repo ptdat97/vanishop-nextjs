@@ -3826,6 +3826,10 @@ export interface components {
                 instructions?: {
                     [key: string]: string;
                 } | null;
+                /** @description Nhãn hiển thị của từng khoá trong `instructions`, theo ngôn ngữ của request (0.5.158). Khoá ngoài bộ chuẩn (`bank`, `bank_code`, `account_number`, `account_name`, `amount`, `transfer_content`) có nhãn là chính khoá; null khi `instructions` null. */
+                instruction_labels: {
+                    [key: string]: string;
+                } | null;
             } | null;
             /** @description Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi. */
             error?: string | null;

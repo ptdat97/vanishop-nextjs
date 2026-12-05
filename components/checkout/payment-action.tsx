@@ -1,15 +1,6 @@
 import type { Payment } from "lib/vanishop/checkout";
 import { PaymentRetry } from "./payment-retry";
 
-/** GAP-G24: API trả khoá hướng dẫn, nhãn chỉ có trong lang Blade (`storefront::payment.*`). Khoá lạ hiện nguyên. */
-const INSTRUCTION_LABELS: Record<string, string> = {
-  bank: "Ngân hàng",
-  account_number: "Số tài khoản",
-  account_name: "Chủ tài khoản",
-  amount: "Số tiền",
-  transfer_content: "Nội dung chuyển khoản",
-};
-
 /**
  * Việc khách cần làm để thanh toán (`payment.action`): none / qr / instructions / redirect; thanh toán lại khi
  * `retryable` và lần trước hỏng hoặc chưa khởi tạo được (như trang Blade).
@@ -46,7 +37,7 @@ export function PaymentAction({ payment, orderNumber }: { payment: Payment; orde
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           {Object.entries(action.instructions).map(([label, value]) => (
             <div key={label} className="contents">
-              <dt className="text-neutral-500">{INSTRUCTION_LABELS[label] ?? label}</dt>
+              <dt className="text-neutral-500">{action.instruction_labels?.[label] ?? label}</dt>
               <dd className="font-medium">{value}</dd>
             </div>
           ))}
