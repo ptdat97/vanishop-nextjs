@@ -88,6 +88,16 @@ export function storefrontApi(context: RequestContext = {}): Client<paths> {
 }
 
 /**
+ * Client có kiểu cho API của plugin (`/x/<plugin>/…`), sinh từ `openapi.json` của plugin. Cùng ngữ cảnh và kiểm hợp
+ * đồng như Storefront API; thao tác của plugin đã nằm trong `contract()`.
+ */
+export function pluginApi<P extends {}>(prefix: `/x/${string}`, context: RequestContext = {}): Client<P> {
+  const client = createClient<P>({ baseUrl: `${vanishopOrigin()}${STOREFRONT_API_PREFIX}${prefix}`, querySerializer, fetch: noStoreFetch });
+  client.use(contextMiddleware(context), contractMiddleware);
+  return client;
+}
+
+/**
  * `fetch` cho dữ liệu công khai được cache ở Next theo tag (catalog, menu, vỏ cửa hàng).
  * Không dùng cho giỏ, checkout, `me/*` hay request có token khách.
  */

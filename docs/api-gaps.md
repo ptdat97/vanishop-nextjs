@@ -226,3 +226,17 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Thực tế: `payment.action.instructions` là map khoá → giá trị (`bank`, `account_number`, `account_name`, `amount`, `transfer_content`…; schema `payment.v1` để ngỏ `additionalProperties`, cổng của plugin có thể thêm khoá). Trang Blade dịch khoá bằng `storefront::payment.<khoá>`; API không trả nhãn nên storefront ngoài không hiển thị đúng được khoá nó chưa biết, và không theo ngôn ngữ của request.
 - Đề xuất: `instructions` thành danh sách `[{key, label, value}]` (nhãn theo `Accept-Language`), hoặc thêm `instruction_labels` cạnh map hiện có để không phá client cũ.
 - Workaround tạm: `components/checkout/payment-action.tsx#INSTRUCTION_LABELS` gắn nhãn tiếng Việt cho 5 khoá đã biết, khoá lạ hiện nguyên (`// GAP-G24`).
+
+### G25 — Plugin không khai báo được trường bổ sung cho checkout qua API
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N2
+- Thực tế: `POST /checkout/{cart}/orders` nhận `extra{<plugin id>: {<trường>: giá trị}}`, nhưng plugin chỉ thêm ô nhập bằng slot Blade (`vani.storefront.checkout.*` trả HTML, vd. `<input name="extra[vani.gift][message]">`). Không có API nào cho biết plugin cần trường gì (khoá, nhãn, kiểu, bắt buộc), nên storefront ngoài không dựng được form. Hiện chưa plugin nào dùng `extra` (chỉ fixture trong test), nên chưa chặn việc gì.
+- Đề xuất: plugin khai báo trường checkout (khoá, nhãn theo ngôn ngữ, kiểu, bắt buộc, giới hạn) qua `PluginServiceProvider`; `quote` trả `extra_fields[]`; Core kiểm `extra` theo khai báo (thay cho tự kiểm trong hook `vani.checkout.before_validate`).
+- Workaround tạm: không. Next không gửi `extra`.
+
+### G26 — Schema ví voucher (plugin CouponCode) không mô tả `discount.currency`
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N2
+- Thực tế: `GET /x/vani-coupon-code/carts/{cart}/wallet` trả `data[].discount` = `{amount, currency, formatted}` đúng quy ước tiền, nhưng `custom/plugin/CouponCode/schemas/wallet.json` chỉ khai `amount`, `formatted`. Lớp kiểm hợp đồng của Next báo `$.data[].discount.currency` không có trong schema (cùng loại G17, nhưng `StorefrontApiContractTest` chế độ đóng chưa áp cho API của plugin).
+- Đề xuất: thêm `currency` (bắt buộc) vào schema của plugin; cân nhắc cho helper `StorefrontApiContract` của plugin dùng chế độ đóng.
+- Workaround tạm: không cần — Next chỉ hiện `formatted`.

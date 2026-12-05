@@ -2,7 +2,8 @@
  * Giỏ + checkout qua client có kiểu (strict). Đặt hàng tạo đơn thật và trừ tồn trong VaniShop → chỉ chạy khi
  * `VANISHOP_CONTRACT_WRITE=1`.
  */
-import { storefrontApi, unwrap } from "lib/vanishop/client";
+import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
+import type { paths as CouponPaths } from "lib/vanishop/generated/plugins/CouponCode";
 import { VaniApiError } from "lib/vanishop/errors";
 import { describe, expect, it } from "vitest";
 
@@ -21,7 +22,7 @@ async function buyableVariant(): Promise<number> {
 async function newCart() {
   const created = unwrap(await guest.POST("/carts", {}));
   const api = storefrontApi({ cartToken: created.meta.token });
-  return { id: created.data.id, api };
+  return { id: created.data.id, api, token: created.meta.token };
 }
 
 async function expectError(promise: Promise<unknown>, status: number, code: string) {
@@ -58,10 +59,25 @@ describe("giỏ vãng lai", () => {
     expect(cart.lines).toHaveLength(0);
   });
 
-  it("mã giảm giá không dùng được → meta.rejected_vouchers, không phải lỗi; quote theo địa chỉ", async () => {
+  it("ví voucher (plugin); mã giảm giá không dùng được → meta.rejected_vouchers, không phải lỗi; quote theo địa chỉ", async () => {
     // Một giỏ cho cả hai kiểm tra: tạo giỏ bị giới hạn 30/phút/IP.
-    const { id, api } = await newCart();
+    const { id, api, token } = await newCart();
     await api.POST("/carts/{cart}/lines", { params: { path: { cart: id } }, body: { variant_id: await buyableVariant() } });
+
+    // Ví voucher của plugin vani.coupon-code (schema của plugin, strict): chọn mã dùng được → thành mã của giỏ.
+    const wallet = unwrap(
+      await pluginApi<CouponPaths>("/x/vani-coupon-code", { cartToken: token }).GET("/carts/{cart}/wallet", {
+        params: { path: { cart: id } },
+      }),
+    );
+    const usable = wallet.data.find((v) => v.applicable && !v.applied);
+    if (usable) {
+      const applied = unwrap(
+        await api.PUT("/carts/{cart}/vouchers", { params: { path: { cart: id } }, body: { voucher_codes: [usable.code] } }),
+      );
+      expect(applied.data.voucher_codes).toEqual([usable.code]);
+    }
+
     const result = unwrap(
       await api.PUT("/carts/{cart}/vouchers", { params: { path: { cart: id } }, body: { voucher_codes: ["KHONG-CO-MA-NAY"] } }),
     );

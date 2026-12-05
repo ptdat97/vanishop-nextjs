@@ -1,7 +1,9 @@
 "use client";
 
 import { quoteCheckout, submitOrder, type CheckoutIssue } from "app/actions/checkout";
+import { VoucherWallet } from "components/cart/voucher-wallet";
 import type { CheckoutInput, Division, Quote } from "lib/vanishop/checkout";
+import type { Wallet } from "lib/vanishop/coupons";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 type Form = {
@@ -37,7 +39,18 @@ const newKey = () => crypto.randomUUID();
  * `expected_total` = tổng khách đang thấy và `Idempotency-Key` giữ nguyên khi gửi lại sau lỗi mạng; lỗi nghiệp vụ
  * (đã có câu trả lời) thì đổi key cho lần sau.
  */
-export function CheckoutForm({ provinces, initialQuote }: { provinces: Division[]; initialQuote: Quote }) {
+export function CheckoutForm({
+  provinces,
+  initialQuote,
+  wallet,
+  voucherCodes,
+}: {
+  provinces: Division[];
+  initialQuote: Quote;
+  /** Ví voucher của plugin `vani.coupon-code` khi đang bật. */
+  wallet: Wallet | null;
+  voucherCodes: string[];
+}) {
   const [form, setForm] = useState<Form>(EMPTY);
   const [wards, setWards] = useState<Division[]>([]);
   const [current, setQuote] = useState<Quote>(initialQuote);
@@ -45,6 +58,8 @@ export function CheckoutForm({ provinces, initialQuote }: { provinces: Division[
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const key = useRef(newKey());
+  // Tăng khi mã giảm giá của giỏ đổi (ví voucher) để quote lại.
+  const [voucherRevision, setVoucherRevision] = useState(0);
 
   const set = <K extends keyof Form>(field: K, value: Form[K]) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -76,8 +91,8 @@ export function CheckoutForm({ provinces, initialQuote }: { provinces: Division[
       .catch(() => undefined);
   }, [form.province_code]);
 
-  // Quote lại khi đổi thứ ảnh hưởng tổng tiền (địa chỉ, phương thức giao).
-  const quoteKey = `${form.province_code}|${form.ward_code}|${form.shipping_method}|${form.payment_method}`;
+  // Quote lại khi đổi thứ ảnh hưởng tổng tiền (địa chỉ, phương thức giao, mã giảm giá).
+  const quoteKey = `${form.province_code}|${form.ward_code}|${form.shipping_method}|${form.payment_method}|${voucherRevision}`;
   useEffect(() => {
     let cancelled = false;
     void quoteCheckout({
@@ -279,6 +294,7 @@ export function CheckoutForm({ provinces, initialQuote }: { provinces: Division[
             {current.total.formatted}
           </dd>
         </dl>
+        {wallet ? <VoucherWallet wallet={wallet} codes={voucherCodes} onApplied={() => setVoucherRevision((r) => r + 1)} /> : null}
         {current.rejected_vouchers.length ? (
           <p className="text-amber-700">Mã không dùng được: {current.rejected_vouchers.map((v) => v.code).join(", ")}</p>
         ) : null}

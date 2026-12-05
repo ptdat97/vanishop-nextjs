@@ -5,7 +5,7 @@ import { notifyCartChanged } from "lib/cart-events";
 import type { Cart } from "lib/vanishop/cart";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 
 const ISSUES: Record<string, string> = {
   unavailable: "Sản phẩm không còn bán",
@@ -13,7 +13,8 @@ const ISSUES: Record<string, string> = {
   price_changed: "Giá đã thay đổi so với lúc thêm vào giỏ",
 };
 
-export function CartView({ cart }: { cart: Cart }) {
+/** `wallet`: ví voucher của plugin khi đang bật (dựng ở server). */
+export function CartView({ cart, wallet }: { cart: Cart; wallet?: ReactNode }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -147,6 +148,7 @@ export function CartView({ cart }: { cart: Cart }) {
             ))}
           </ul>
         ) : null}
+        {wallet}
         {message ? (
           <p role="alert" className="text-sm text-red-600">
             {message}
