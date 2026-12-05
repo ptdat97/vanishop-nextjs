@@ -1,6 +1,5 @@
 import { requestLoginOtpAction } from "app/actions/auth";
 import { ActionForm, Input } from "components/account/form";
-import { OtpCartNotice } from "components/account/otp-cart-notice";
 import { safeBack } from "lib/action-result";
 import { getMe } from "lib/vanishop/account";
 import { PHONE_OTP_LOGIN_PLUGIN } from "lib/vanishop/otp-login";
@@ -23,7 +22,6 @@ export default async function PhoneLoginPage({ searchParams }: Props) {
     <div className="mx-auto grid max-w-sm gap-6" data-plugin={PHONE_OTP_LOGIN_PLUGIN}>
       <h1 className="text-2xl font-semibold">Đăng nhập bằng số điện thoại</h1>
       <p className="text-sm text-neutral-600">Nhận mã một lần qua SĐT. Số chưa có tài khoản sẽ được tạo tài khoản mới.</p>
-      <OtpCartNotice />
       <ActionForm action={requestLoginOtpAction} submit="Gửi mã">
         <input type="hidden" name="quay-lai" value={back} />
         <Input name="phone" label="Số điện thoại" type="tel" autoComplete="tel" defaultValue={query.sdt} required maxLength={20} />

@@ -68,12 +68,14 @@ export interface paths {
                         "application/json": components["schemas"]["lookbook"];
                     };
                 };
-                /** @description Không có hoặc đang ẩn (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                /** @description Không có hoặc đang ẩn */
                 404: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
                 };
             };
         };
@@ -130,6 +132,20 @@ export interface components {
                     url: string;
                 } | null;
                 url: string;
+            };
+        };
+        /**
+         * Lỗi API (v1)
+         * @description Mọi lỗi của /api/* có cùng hình dạng. `code` ổn định để máy xử lý (vd. integration.unauthenticated, validation.failed, http.429); `message` cho người đọc, có thể đổi.
+         */
+        "error.v1": {
+            error: {
+                code: string;
+                message: string;
+                /** @description Dữ liệu kèm theo: validation.failed → danh sách {field, messages}; lỗi nghiệp vụ → khoá/giá trị liên quan. */
+                details?: Record<string, unknown> | unknown[];
+                /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
+                correlation_id?: string | null;
             };
         };
     };

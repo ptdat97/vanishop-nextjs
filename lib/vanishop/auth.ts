@@ -10,7 +10,7 @@ export type Customer = paths["/me"]["get"]["responses"]["200"]["content"]["appli
 export type RegisterInput = paths["/auth/register"]["post"]["requestBody"]["content"]["application/json"];
 export type RegistrationPending = paths["/auth/register"]["post"]["responses"]["202"]["content"]["application/json"]["data"];
 
-const DEVICE = "vanishop-nextjs";
+export const DEVICE = "vanishop-nextjs";
 
 /** Client cho bước đăng nhập: gửi kèm token giỏ vãng lai để VaniShop gộp giỏ vào tài khoản. */
 async function authApi(cartToken?: string | null) {
@@ -18,7 +18,7 @@ async function authApi(cartToken?: string | null) {
 }
 
 /** Sau khi có token: lưu phiên, bỏ cookie giỏ vãng lai (giỏ đã gộp vào tài khoản, đọc qua `/me/cart`). */
-async function signedIn(token: string, merged: boolean): Promise<void> {
+export async function signedIn(token: string, merged: boolean): Promise<void> {
   await startSession(token);
   if (merged) await forgetCart();
 }

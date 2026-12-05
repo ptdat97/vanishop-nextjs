@@ -1,6 +1,5 @@
 import { requestLoginOtpAction, verifyLoginOtpAction } from "app/actions/auth";
 import { ActionForm, Input } from "components/account/form";
-import { OtpCartNotice } from "components/account/otp-cart-notice";
 import { safeBack } from "lib/action-result";
 import { getMe } from "lib/vanishop/account";
 import { PHONE_OTP_LOGIN_PLUGIN } from "lib/vanishop/otp-login";
@@ -29,7 +28,6 @@ export default async function PhoneLoginCodePage({ searchParams }: Props) {
         {query.kenh ? ` qua ${query.kenh}` : ""}
         {query["het-han"] ? `, hiệu lực khoảng ${minutes} phút` : ""}.
       </p>
-      <OtpCartNotice />
       <ActionForm action={verifyLoginOtpAction} submit="Đăng nhập">
         <input type="hidden" name="quay-lai" value={back} />
         <Input name="phone" label="Số điện thoại" type="tel" autoComplete="tel" defaultValue={phone} required maxLength={20} />

@@ -1755,6 +1755,7 @@ export interface paths {
                         "application/json": components["schemas"]["registration-pending"];
                     };
                 };
+                404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
                 429: components["responses"]["RateLimited"];
@@ -1808,6 +1809,7 @@ export interface paths {
                         "application/json": components["schemas"]["customer-session"];
                     };
                 };
+                404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
                 429: components["responses"]["RateLimited"];
@@ -1862,6 +1864,7 @@ export interface paths {
                         "application/json": components["schemas"]["customer-session"];
                     };
                 };
+                404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
                 429: components["responses"]["RateLimited"];
@@ -1970,6 +1973,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
                 422: components["responses"]["ValidationFailed"];
                 429: components["responses"]["RateLimited"];
             };

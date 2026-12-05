@@ -28,12 +28,14 @@ export interface paths {
                         "application/json": components["schemas"]["page"];
                     };
                 };
-                /** @description Không có hoặc chưa xuất bản (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                /** @description Không có hoặc chưa xuất bản */
                 404: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
                 };
             };
         };
@@ -113,12 +115,14 @@ export interface paths {
                         "application/json": components["schemas"]["posts"];
                     };
                 };
-                /** @description Tham số sai (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                /** @description Tham số sai */
                 422: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
                 };
             };
         };
@@ -158,12 +162,14 @@ export interface paths {
                         "application/json": components["schemas"]["post"];
                     };
                 };
-                /** @description Không có hoặc chưa xuất bản (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                /** @description Không có hoặc chưa xuất bản */
                 404: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
                 };
             };
         };
@@ -193,6 +199,20 @@ export interface components {
                  * @description ISO-8601 theo múi giờ cửa hàng.
                  */
                 updated_at: string | null;
+            };
+        };
+        /**
+         * Lỗi API (v1)
+         * @description Mọi lỗi của /api/* có cùng hình dạng. `code` ổn định để máy xử lý (vd. integration.unauthenticated, validation.failed, http.429); `message` cho người đọc, có thể đổi.
+         */
+        "error.v1": {
+            error: {
+                code: string;
+                message: string;
+                /** @description Dữ liệu kèm theo: validation.failed → danh sách {field, messages}; lỗi nghiệp vụ → khoá/giá trị liên quan. */
+                details?: Record<string, unknown> | unknown[];
+                /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
+                correlation_id?: string | null;
             };
         };
         /** GET /categories */

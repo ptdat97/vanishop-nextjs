@@ -68,19 +68,23 @@ export interface paths {
                         "application/json": components["schemas"]["wallet"];
                     };
                 };
-                /** @description Bearer sai hoặc hết hạn (lỗi theo error.v1 của Core). */
+                /** @description Bearer sai hoặc hết hạn. */
                 401: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
                 };
-                /** @description Giỏ không tồn tại, sai token giỏ, hoặc không phải giỏ của khách đăng nhập (lỗi theo error.v1 của Core). */
+                /** @description Giỏ không tồn tại, sai token giỏ, hoặc không phải giỏ của khách đăng nhập. */
                 404: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
                 };
             };
         };
@@ -118,12 +122,14 @@ export interface paths {
                         "application/json": components["schemas"]["mine"];
                     };
                 };
-                /** @description Chưa đăng nhập (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json) */
+                /** @description Chưa đăng nhập */
                 401: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
                 };
             };
         };
@@ -170,6 +176,20 @@ export interface components {
             }[];
             meta: {
                 best: string | null;
+            };
+        };
+        /**
+         * Lỗi API (v1)
+         * @description Mọi lỗi của /api/* có cùng hình dạng. `code` ổn định để máy xử lý (vd. integration.unauthenticated, validation.failed, http.429); `message` cho người đọc, có thể đổi.
+         */
+        "error.v1": {
+            error: {
+                code: string;
+                message: string;
+                /** @description Dữ liệu kèm theo: validation.failed → danh sách {field, messages}; lỗi nghiệp vụ → khoá/giá trị liên quan. */
+                details?: Record<string, unknown> | unknown[];
+                /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
+                correlation_id?: string | null;
             };
         };
         mine: {
