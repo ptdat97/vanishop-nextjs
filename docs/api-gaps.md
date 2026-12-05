@@ -58,15 +58,18 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G4 — Chưa có tín hiệu làm mới cache cho storefront ngoài
 
-- Mức / Trạng thái / Giai đoạn: major / Open / N6
+- Mức / Trạng thái / Giai đoạn: major / **Approved 2026-12-05 — chờ sửa Core** / N6
+- Quyết định: Owner chọn webhook revalidate: Core thêm `VANI_STOREFRONT_REVALIDATE_URL` + khoá HMAC, gửi POST có ký kèm danh sách tag qua queue khi dữ liệu công khai đổi (plugin dùng chung); Next có route nhận, kiểm chữ ký, gọi `revalidateTag`.
 
 ### G5 — Thiếu dữ liệu sitemap và chuyển hướng slug cho headless
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N6
+- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N6
+- Quyết định: Owner chọn API sitemap: Storefront API thêm `GET /sitemap` (chia trang) và `GET /robots`, dùng lại `SitemapProvider` và `SitemapFilesCache`, URL theo `VANI_STOREFRONT_URL`. Slug cũ đã có `storefront.slug_moved`.
 
 ### G6 — `docs/06-api/api.md` lệch so với route thật
 
-- Mức / Trạng thái / Giai đoạn: doc-drift / Open / N0
+- Mức / Trạng thái / Giai đoạn: doc-drift / **Approved 2026-12-05 — chờ sửa Core** / N0
+- Quyết định: Owner chọn sửa doc theo thực tế: xoá hoặc đánh dấu _Designed_ các endpoint chưa có, bỏ `blocks` khỏi mô tả collection. Không đổi code.
 - Các mục không có route hay OpenAPI: `/catalog/products/{slug}/store-availability`, `/search?filter[...]`, `/me/returns`, `/me/loyalty`.
 - Thêm ở N1: `api.md` ghi `GET /collections/{slug}` trả `data.blocks` (`banner`, `before`, `after`), nhưng `responses/collection.json` không có `blocks` và module Storefront/Catalog không sinh khoá này. Trang `/bo-suu-tap/[slug]` chỉ dựng tên, mô tả, ảnh bìa và lưới sản phẩm.
 
@@ -100,14 +103,16 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G10 — `store.theme.settings` không có schema
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N0
+- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N0
+- Quyết định: Owner chọn sinh schema của `settings` từ khai báo trong `theme.json` của theme đang bật, rồi công bố qua `store.v1.json` hoặc endpoint riêng.
 - Thực tế: schema chỉ ghi `settings: { type: object }`. Khoá đầu/chân trang (`header.announcement`, `footer.contact_phone`, `footer.payment_methods`…) phải đoán theo `theme.json` của vani-base.
 - Đề xuất: mô tả `settings` trong `store.v1.json` theo khai báo `settings` của theme (hoặc thêm endpoint trả schema settings của theme đang hoạt động).
 - Workaround tạm: `lib/vanishop/store.ts#themeSettings` (`// GAP-G10`).
 
 ### G11 — Lỗi 404 route lộ câu tiếng Anh của framework
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N0
+- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N0
+- Quyết định: Owner chọn luôn dùng câu chung: lỗi HTTP do framework sinh trên `/api/*` luôn trả câu `shared::errors` theo locale, kể cả khi debug; chi tiết kỹ thuật chỉ ghi vào log.
 - Kịch bản: `GET /menus/khong-ton-tai`
 - Mong đợi (`api.md` §2): lỗi HTTP do framework sinh dùng câu chung `shared::errors` theo locale.
 - Thực tế: `"message": "The route api/storefront/v1/menus/khong-ton-tai could not be found."`, môi trường `APP_DEBUG=true`. Cần xác minh thêm khi `APP_DEBUG=false`.
@@ -145,7 +150,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G15 — Dữ liệu khối trang chủ không có schema theo loại khối
 
-- Mức / Trạng thái / Giai đoạn: major / Open / N1
+- Mức / Trạng thái / Giai đoạn: major / **Approved 2026-12-05 — chờ sửa Core** / N1
+- Quyết định: Owner chọn schema theo loại khối: `schemas/storefront/blocks/<type>.v1.json`, khối của plugin khai báo trong `openapi.json` của plugin, `home.json` dùng `oneOf` theo `type` và có nhánh mặc định, luật G14 quét thêm `responses/`.
 - Endpoint: `GET /pages/home`
 - Thực tế: `responses/home.json` ghi `data[].data: { type: object }`. Dữ liệu của 8 loại khối đang dùng (`product_grid`, `extras_*`…) và khối do plugin thêm không có schema. Luật G14 không bắt được vì chỉ quét `schemas/storefront/*.json`, không quét `responses/`.
 - Hệ quả: client headless phải đoán cấu trúc từng khối theo response thật; loại khối mới hay đổi trường sẽ vỡ âm thầm.
@@ -179,7 +185,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G18 — `viewer_id` của beacon lượt xem bị bỏ khi gọi từ BFF
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N1
+- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N1
+- Quyết định: Owner chọn nhận `viewer_id` khi request đến từ proxy tin cậy hoặc có khoá storefront tin cậy (G23).
 - Endpoint: `POST /products/views`
 - Thực tế: `Api/ProductViewController` chỉ dùng `viewer_id` khi request có phiên web cùng nguồn; BFF không có phiên nên VaniShop lọc trùng theo IP + User-Agent. BFF chuyển IP và trình duyệt của khách (`X-Forwarded-For`, `User-Agent`), nên khi máy chủ Next nằm trong `VANI_TRUSTED_PROXIES` việc lọc trùng vẫn đúng theo khách, chỉ kém chính xác hơn (nhiều khách chung IP và trình duyệt bị gộp).
 - Đề xuất: nhận `viewer_id` cả khi request đến từ proxy tin cậy (`$request->isFromTrustedProxy()`).
@@ -196,7 +203,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G20 — Dữ liệu của một số slot PDP/PLP chưa có trên API
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N1 (dựng ở N5)
+- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N1 (dựng ở N5)
+- Quyết định: Owner chọn làm cả bốn phần: Bundles `?product=`, banner danh mục CMS, ngưỡng miễn phí giao qua `storefrontSettings()`, cấu hình pixel công khai qua `storefrontSettings()`.
 - Thực tế (rà G2):
   - `vani.cms` banner đầu trang danh mục (`plp.before_listing`): không có API.
   - `vani.bundles`: `GET /x/vani-bundles/bundles` không lọc theo sản phẩm; PDP phải tải mọi combo.
