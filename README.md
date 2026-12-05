@@ -24,6 +24,7 @@ Triển khai: BFF gọi VaniShop thay trình duyệt và chuyển IP/trình duy�
 | `npm test`              | Test đơn vị                                                                                                                                                    |
 | `npm run test:contract` | L2/L3: gọi VaniShop thật, kiểm response theo schema ở chế độ `strict`                                                                                          |
 | `npm run build`         | Build production (cần VaniShop đang chạy)                                                                                                                      |
+| `npm run test:e2e`      | L4: Playwright (Chromium) trên bản build, gọi VaniShop thật. Lần đầu: `npx playwright install chromium`. Bước đặt hàng chạy khi `VANISHOP_CONTRACT_WRITE=1`    |
 
 ## Quy tắc
 

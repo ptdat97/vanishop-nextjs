@@ -1,0 +1,76 @@
+/**
+ * Luồng mua của khách vãng lai qua giao diện: PDP → giỏ (ví voucher) → thanh toán → trang đơn.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+const API = `${process.env.VANISHOP_URL ?? "http://vanishop.test"}/api/storefront/v1`;
+
+type Card = { slug: string; in_stock: boolean; price_hidden: boolean };
+type Variant = { sku: string; is_active: boolean; availability: string; price: unknown };
+
+/** SKU còn hàng lấy từ API (dữ liệu demo đổi theo thời gian). */
+async function buyableSku(): Promise<{ slug: string; sku: string }> {
+  const list = (await (await fetch(`${API}/products?per_page=30`)).json()) as { data: Card[] };
+  for (const card of list.data.filter((p) => p.in_stock && !p.price_hidden)) {
+    const { data } = (await (await fetch(`${API}/products/${card.slug}`)).json()) as {
+      data: { variants: Variant[]; purchase: { is_purchasable: boolean } };
+    };
+    const variant = data.variants.find((v) => v.is_active && v.availability === "in_stock" && v.price);
+    if (variant && data.purchase.is_purchasable) return { slug: card.slug, sku: variant.sku };
+  }
+  throw new Error("dữ liệu demo cần ít nhất một SKU còn hàng");
+}
+
+async function addToCart(page: Page): Promise<void> {
+  const { slug, sku } = await buyableSku();
+  await page.goto(`/san-pham/${slug}?sku=${encodeURIComponent(sku)}`);
+  await page.getByRole("button", { name: "Thêm vào giỏ" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Đã thêm vào giỏ" })).toBeVisible();
+}
+
+test("thêm vào giỏ, dùng mã từ ví voucher, sang thanh toán", async ({ page }) => {
+  await addToCart(page);
+  await page.goto("/gio-hang");
+  await expect(page.getByRole("heading", { name: "Giỏ hàng" })).toBeVisible();
+
+  const wallet = page.locator('[data-plugin="vani.coupon-code"]');
+  if (await wallet.count()) {
+    await wallet.getByRole("button", { name: "Dùng" }).first().click();
+    await expect(wallet.getByText("Đang dùng")).toBeVisible();
+  }
+
+  await page.getByRole("link", { name: "Thanh toán" }).click();
+  await expect(page).toHaveURL(/\/thanh-toan$/);
+  await expect(page.getByRole("heading", { name: "Thanh toán" })).toBeVisible();
+});
+
+test.describe(() => {
+  test.skip(process.env.VANISHOP_CONTRACT_WRITE !== "1", "đặt hàng ghi dữ liệu thật: đặt VANISHOP_CONTRACT_WRITE=1");
+
+  test("đặt hàng COD → trang đơn; tải lại vẫn xem được", async ({ page }) => {
+    await addToCart(page);
+    await page.goto("/thanh-toan");
+
+    await page.getByLabel("Họ tên").fill("Khách E2E");
+    await page.getByLabel("Số điện thoại").fill("0912345678");
+    const province = page.getByLabel("Tỉnh/Thành phố");
+    await province.selectOption({ index: 1 });
+    const ward = page.getByLabel("Phường/Xã");
+    await expect(ward).toBeEnabled();
+    await ward.selectOption({ index: 1 });
+    await page.getByLabel("Số nhà, đường").fill("1 Đường E2E");
+    await page.locator('input[name="shipping_method"]').first().check();
+    await page.locator('input[name="payment_method"][value="cod"]').check();
+
+    const total = page.locator("[data-total]");
+    await expect(total).not.toHaveText("");
+    await page.getByRole("button", { name: "Đặt hàng" }).click();
+
+    await expect(page).toHaveURL(/\/don-hang\/[0-9A-Z]{26}\?moi=1$/);
+    await expect(page.getByRole("status").filter({ hasText: "Đặt hàng thành công" })).toBeVisible();
+    const number = await page.getByRole("heading", { level: 1 }).textContent();
+
+    await page.goto(page.url().replace("?moi=1", ""));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(number ?? "");
+  });
+});
