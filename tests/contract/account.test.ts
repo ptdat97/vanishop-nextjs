@@ -5,6 +5,8 @@
 import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
 import { contract } from "lib/vanishop/contract";
 import type { paths as CouponPaths } from "lib/vanishop/generated/plugins/CouponCode";
+import type { paths as OtpPaths } from "lib/vanishop/generated/plugins/PhoneOtpLogin";
+import otpSpec from "../../api/custom/plugin/PhoneOtpLogin/openapi.json";
 import { VaniApiError } from "lib/vanishop/errors";
 import { describe, expect, it } from "vitest";
 
@@ -134,5 +136,21 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
     expect(
       await status(guest.POST("/auth/login", { body: { email: "khong-co@example.test", password: "sai-mat-khau" } }).then(unwrap)),
     ).toBe("401 customer.invalid_credentials");
+  });
+});
+
+describe("đăng nhập OTP SĐT (plugin vani.phone-otp-login)", () => {
+  const otp = pluginApi<OtpPaths>("/x/vani-phone-otp-login");
+
+  // Lớp kiểm hợp đồng (strict) chặn 422 vì openapi của plugin không khai báo thân lỗi → `status` không thấy VaniApiError.
+  it.fails("GAP-G31: mã sai → 422 customer.otp_invalid, thân lỗi khai báo theo error.v1", async () => {
+    expect(await status(otp.POST("/otp/verify", { body: { phone: "0987000111", code: "000000", device: "contract" } }).then(unwrap))).toBe(
+      "422 customer.otp_invalid",
+    );
+  });
+
+  it.fails("GAP-G30: otp/verify nhận cart_id để gộp giỏ vãng lai như /auth/login", () => {
+    const body = otpSpec.paths["/otp/verify"].post.requestBody.content["application/json"].schema.properties;
+    expect(Object.keys(body)).toContain("cart_id");
   });
 });

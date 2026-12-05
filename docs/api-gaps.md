@@ -267,3 +267,17 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Thực tế: đăng nhập kèm `cart_id` (gộp giỏ) trả thêm `meta.cart_id`; `responses/customer-session.json` không có trường này (lớp kiểm hợp đồng của Next cảnh báo). Có thể cả `/auth/register`, `/auth/register/verify`, `/auth/register/verify-otp`.
 - Đề xuất: thêm `meta.cart_id` (`string|null`: giỏ của khách sau khi gộp) vào schema; `StorefrontApiContractTest` gọi đăng nhập có `cart_id` để chế độ đóng bắt được.
 - Workaround tạm: không cần — Next đọc giỏ qua `GET /me/cart`.
+
+### G30 — Đăng nhập OTP (plugin PhoneOtpLogin) không gộp giỏ vãng lai
+
+- Mức / Trạng thái / Giai đoạn: major / **Open — chờ Owner** / N3
+- Thực tế: `POST /x/vani-phone-otp-login/otp/verify` chỉ nhận `{phone, code, device}`; không nhận `cart_id` + `X-Vani-Cart-Token`, không trả `meta.cart_id`. Các đường đăng nhập của Core (`/auth/login`, `/auth/register*`, `/auth/social/*/complete`) đều gộp qua `Carts::attachToCustomer`. Trang Blade của plugin gộp được vì đi qua `CustomerSignIn::signIn` (phiên web) — headless không có đường tương đương. `Carts` không phải `#[PluginApi]` (chỉ `CartKey` có), nên plugin không tự sửa được.
+- Đề xuất (Core, tăng Extension API minor): đưa một hợp đồng `#[PluginApi]` cho phản hồi phiên khách của API, ví dụ `Modules\Customer\Contracts\CustomerApiSession::respond(Request, array $session, ?string $cartId): JsonResponse` (dùng chung với `AuthController::respond`: gộp giỏ theo `cart_id` + `X-Vani-Cart-Token`, trả `meta.cart_id` theo `customer-session.json`). Plugin PhoneOtpLogin (bump patch, `requires` Extension API mới) nhận `cart_id` trong body `otp/verify` và gọi hợp đồng đó; `openapi.json` khai báo `cart_id`.
+- Workaround tạm (`GAP-G30`): Next không gửi `cart_id`; giữ cookie giỏ vãng lai `vs_cart` (không xoá) để đăng xuất vẫn thấy lại giỏ; form OTP báo trước "giỏ hiện tại không được gộp" khi giỏ vãng lai có hàng. Test `it.fails("GAP-G30 …")` trong `tests/contract/account.test.ts`.
+
+### G31 — `openapi.json` của plugin không khai báo thân của phản hồi lỗi
+
+- Mức / Trạng thái / Giai đoạn: minor / **Open — chờ Owner** / N3
+- Thực tế: 19/19 mã lỗi 4xx trong `openapi.json` của plugin (Cms 3, CouponCode 3, Lookbook 1, PhoneOtpLogin 4, PricingCampaign 1, Wishlist 7) chỉ có `description` ("lỗi theo error.v1 của Core"), không có `content`. Spec của Core `$ref` `error.v1.json` cho mọi lỗi. Lớp kiểm hợp đồng của Next báo "mã 422 không khai báo thân response" (production chỉ cảnh báo; `unwrap` vẫn ném `VaniApiError` đúng mã), client sinh type không có kiểu lỗi.
+- Đề xuất: mỗi lỗi của plugin khai báo `content.application/json.schema.$ref: ../../../docs/api/schemas/integration/error.v1.json` (cùng cách plugin đã `$ref` `customer-session.json`); kiểm tra spec plugin trong `tests/Architecture` (hoặc `vani:plugin:check`) bắt mã 4xx/5xx thiếu `content`; bump patch từng plugin. Có thể gộp khai báo 429 (ghi chú ở G23).
+- Workaround tạm: không — ca `it.fails("GAP-G31 …")` trong `tests/contract/account.test.ts`.

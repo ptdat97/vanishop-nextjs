@@ -2,6 +2,7 @@
 
 import { formFailure, safeBack, type FormResult } from "lib/action-result";
 import * as auth from "lib/vanishop/auth";
+import { requestOtp, verifyOtp } from "lib/vanishop/otp-login";
 import { redirect } from "next/navigation";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -82,4 +83,31 @@ export async function verifyEmailAction(_: FormResult | null, form: FormData): P
 export async function logoutAction(): Promise<void> {
   await auth.logout();
   redirect("/");
+}
+
+/** Bước 1 đăng nhập OTP: gửi mã rồi sang bước nhập mã (giữ SĐT, kênh, hạn mã trên URL). */
+export async function requestLoginOtpAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const phone = text(form, "phone");
+  let sent;
+  try {
+    sent = await requestOtp(phone);
+  } catch (error) {
+    return formFailure(error);
+  }
+  const query = new URLSearchParams({
+    sdt: phone,
+    kenh: sent.channel,
+    "het-han": String(sent.expires_in),
+    "quay-lai": safeBack(form.get("quay-lai")),
+  });
+  redirect(`/tai-khoan/dang-nhap/sdt/nhap-ma?${query}`);
+}
+
+export async function verifyLoginOtpAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  try {
+    await verifyOtp(text(form, "phone"), text(form, "code"));
+  } catch (error) {
+    return formFailure(error);
+  }
+  redirect(safeBack(form.get("quay-lai")));
 }
