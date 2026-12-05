@@ -281,3 +281,17 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Thực tế: 19/19 mã lỗi 4xx trong `openapi.json` của plugin (Cms 3, CouponCode 3, Lookbook 1, PhoneOtpLogin 4, PricingCampaign 1, Wishlist 7) chỉ có `description` ("lỗi theo error.v1 của Core"), không có `content`. Spec của Core `$ref` `error.v1.json` cho mọi lỗi. Lớp kiểm hợp đồng của Next báo "mã 422 không khai báo thân response" (production chỉ cảnh báo; `unwrap` vẫn ném `VaniApiError` đúng mã), client sinh type không có kiểu lỗi.
 - Đề xuất: mỗi lỗi của plugin khai báo `content.application/json.schema.$ref: ../../../docs/api/schemas/integration/error.v1.json` (cùng cách plugin đã `$ref` `customer-session.json`); kiểm tra spec plugin trong `tests/Architecture` (hoặc `vani:plugin:check`) bắt mã 4xx/5xx thiếu `content`; bump patch từng plugin. Có thể gộp khai báo 429 (ghi chú ở G23).
 - Workaround tạm: không — ca `it.fails("GAP-G31 …")` trong `tests/contract/account.test.ts`.
+
+### G32 — `GET /auth/social` và `POST /auth/social/{provider}/start` trả schema chung `data.json`
+
+- Mức / Trạng thái / Giai đoạn: minor / **Open — chờ Owner** / N3
+- Thực tế: hai thao tác duy nhất của Storefront API v1 trả `responses/data.json` (`data: object|array`, không mô tả phần tử). Client không biết phần tử nhà cung cấp có gì (mã, tên hiển thị, biểu tượng?) và URL chuyển hướng của `start` nằm ở khoá nào; type sinh ra là `Record<string, unknown> | unknown[]`. `/auth/social/{provider}/complete` thì đã có `customer-session.json`.
+- Đề xuất: schema riêng `responses/social-providers.json` (`data[]: {code, label, …}`) và `responses/social-start.json` (`data: {redirect_url, state?}`); `StorefrontApiContractTest` kiểm `GET /auth/social` ở chế độ đóng (demo đang trả `[]` nên cần một provider giả trong test).
+- Workaround tạm: không — Next chưa làm nút đăng nhập mạng xã hội (demo đóng băng, không có nhà cung cấp). Làm khi G32 đóng.
+
+### G33 — `GET /me/prices` không mô tả giá trị của map `prices` / `products`
+
+- Mức / Trạng thái / Giai đoạn: major / **Open — chờ Owner** / N3
+- Thực tế: `responses/member-prices.json` chỉ nói `prices`, `products` là "map theo khoá (id hoặc mã)" — không có `additionalProperties`, không rõ khoá là id variant hay SKU, giá trị là money `{amount, currency, formatted}` hay khoảng giá `{min, max}`. `docs/06-api/api.md` không có dòng `/me/prices`; không nói khi nào client cần gọi (trang danh mục/PDP cache công khai rồi cá nhân hoá?) và `/products` gửi Bearer đã trả giá thành viên hay chưa.
+- Đề xuất: `prices.additionalProperties` = money (khoá = variant id), `products.additionalProperties` = khoảng giá theo schema `price` của thẻ sản phẩm (khoá = product id); thêm dòng `/me/prices` vào api.md (mục đích, quan hệ với `/products` + Bearer, `group`); `StorefrontApiContractTest` gọi với khách có nhóm giá ở chế độ đóng.
+- Workaround tạm: không — Next chưa hiện giá thành viên. Làm khi G33 đóng.
