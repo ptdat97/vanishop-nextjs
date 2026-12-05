@@ -1,4 +1,6 @@
 import { CheckoutForm } from "components/checkout/checkout-form";
+import { TrackEvent } from "components/tracking/track-event";
+import { trackingOf } from "lib/catalog/tracking-data";
 import { getCart } from "lib/vanishop/cart";
 import { getProvinces, quote } from "lib/vanishop/checkout";
 import { COUPON_CODE_PLUGIN, getWallet } from "lib/vanishop/coupons";
@@ -24,6 +26,7 @@ export default async function CheckoutPage() {
   return (
     <div className="mx-auto max-w-screen-lg px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold">Thanh toán</h1>
+      <TrackEvent name="begin_checkout" data={trackingOf(cart)?.begin_checkout} />
       {store.guest_checkout || me ? (
         <CheckoutForm
           provinces={provinces}

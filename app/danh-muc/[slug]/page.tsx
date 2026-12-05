@@ -28,6 +28,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       pathname={`/danh-muc/${category.slug}`}
       params={query}
       scope={{ category: category.slug }}
+      listName={category.name ?? category.slug}
       header={
         <>
           {category.seo ? (

@@ -1,12 +1,24 @@
 "use client";
 
 import { addToCart, buyNow, type CartActionResult } from "app/actions/cart";
+import { emitCartUpdated } from "components/tracking/track-event";
 import { notifyCartChanged } from "lib/cart-events";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
 /** Thêm vào giỏ / mua ngay qua server action (BFF giữ token giỏ). Lỗi hiển thị câu của Cart API theo `code`. */
-export function AddToCart({ variantId, disabledReason }: { variantId: number | null; disabledReason: string | null }) {
+/** Dữ liệu cho `vani:cart-updated` (đo lường `add_to_cart`, G41) của SKU đang chọn. */
+export type CartTrackItem = { sku: string | null; name: string; unitAmount: number; currency: string };
+
+export function AddToCart({
+  variantId,
+  disabledReason,
+  track,
+}: {
+  variantId: number | null;
+  disabledReason: string | null;
+  track?: CartTrackItem | null;
+}) {
   const [quantity, setQuantity] = useState(1);
   const [result, setResult] = useState<CartActionResult | null>(null);
   const [pending, start] = useTransition();
@@ -17,7 +29,19 @@ export function AddToCart({ variantId, disabledReason }: { variantId: number | n
       if (variantId === null) return;
       const outcome = await action(variantId, quantity);
       setResult(outcome);
-      if (outcome.ok) notifyCartChanged(outcome.itemCount);
+      if (!outcome.ok) return;
+      notifyCartChanged(outcome.itemCount);
+      if (track) {
+        emitCartUpdated({
+          action: "add",
+          variant_id: variantId,
+          sku: track.sku,
+          name: track.name,
+          quantity,
+          unit_amount: track.unitAmount,
+          currency: track.currency,
+        });
+      }
     });
 
   return (

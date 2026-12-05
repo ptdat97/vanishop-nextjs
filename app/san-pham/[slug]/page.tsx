@@ -5,6 +5,8 @@ import { ProductGrid } from "components/product/product-card";
 import { ProductView, type PdpProduct } from "components/product/product-view";
 import { RecentlyViewed } from "components/product/recently-viewed";
 import { ViewBeacon } from "components/product/view-beacon";
+import { TrackEvent } from "components/tracking/track-event";
+import { trackingOf } from "lib/catalog/tracking-data";
 import { WishlistButton } from "components/product/wishlist-button";
 import { WISHLIST_PLUGIN } from "lib/vanishop/wishlist";
 import type { SearchParams } from "lib/catalog/listing-params";
@@ -46,6 +48,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <Breadcrumb items={seoCrumbs(product.seo)} />
       <ProductView product={product as PdpProduct} sku={typeof sku === "string" ? sku : undefined} />
       <ViewBeacon productId={product.id} />
+      <TrackEvent name="view_item" data={trackingOf(product)?.view_item} />
       {freeShipping ? (
         <p className="mt-3 text-sm text-neutral-600" data-plugin="vani.shipping-flat-rate">
           Miễn phí vận chuyển cho đơn từ {freeShipping}

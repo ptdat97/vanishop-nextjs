@@ -17,6 +17,8 @@ export default async function SearchPage({ searchParams }: Props) {
       pathname="/tim-kiem"
       params={params}
       scope={{}}
+      listName="search"
+      searchTerm={q.trim() || undefined}
       header={<h1 className="text-2xl font-semibold">{q ? `Kết quả cho “${q}”` : "Tất cả sản phẩm"}</h1>}
     />
   );

@@ -160,6 +160,16 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
 
         <AddToCart
           variantId={variant?.id ?? null}
+          track={
+            variant?.price
+              ? {
+                  sku: variant.sku,
+                  name: product.name ?? "",
+                  unitAmount: variant.price.amount.amount,
+                  currency: variant.price.amount.currency,
+                }
+              : null
+          }
           disabledReason={
             product.price_hidden && !member ? "Đăng nhập để mua" : variant === null ? "Chọn đủ tuỳ chọn" : !canBuy ? "Hết hàng" : null
           }

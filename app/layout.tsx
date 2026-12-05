@@ -6,6 +6,7 @@ import { getStore } from "lib/vanishop/store";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { TrackingScripts } from "components/tracking/tracking-scripts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const store = await getStore();
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Navbar store={store} />
         <main>{children}</main>
         <Footer store={store} />
+        <TrackingScripts />
       </body>
     </html>
   );

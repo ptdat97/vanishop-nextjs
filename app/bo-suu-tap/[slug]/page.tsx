@@ -22,6 +22,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
       pathname={`/bo-suu-tap/${collection.slug}`}
       params={await searchParams}
       scope={{ collection: collection.slug }}
+      listName={collection.name}
       header={
         <>
           <Breadcrumb items={seoCrumbs(collection.seo)} />

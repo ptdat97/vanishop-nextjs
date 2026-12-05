@@ -391,9 +391,9 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G41 — Sự kiện đo lường (tracking pixels) chỉ dựng trong slot Blade
 
-- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa plugin** / N6
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (vani.tracking-pixels 1.2.0, vanishop `92baf6bf`)** / N6
 - Quyết định: Owner chọn enricher + script chung (chỉ sửa plugin `vani.tracking-pixels`).
+- Đã sửa: dữ liệu sự kiện qua enricher (`view_item`, `item`, `begin_checkout`, `purchase`), slot Blade đọc cùng dữ liệu; script `tracking.js` dùng chung, có `window.vaniTrackingQueue`; `GET /x/vani-tracking-pixels/config`. Next: `components/tracking/*` (cấu hình + script + thanh đồng ý trong layout; sự kiện ở trang sản phẩm, danh sách, tìm kiếm, thanh toán, đơn; `vani:cart-updated` khi thêm vào giỏ; `add_payment_info` do script bắt từ ô `payment_method`). Bằng chứng: `tests/contract/content.test.ts` (G41), `tests/e2e/tracking.spec.ts` (chạy khi cửa hàng cấu hình GA4/GTM), `TrackingPixelsTest`.
 - Bối cảnh: G20 đã công bố cấu hình công khai của `vani.tracking-pixels` qua `GET /store` (mã Meta/GA4/GTM, cách hỏi đồng ý).
 - Thực tế: dữ liệu sự kiện (`view_item`, `view_item_list`, `search`, `begin_checkout`, `purchase` với `event_id` khớp sự kiện server) do `Payloads` của plugin dựng trong slot Blade; script đồng ý cookie, tải mã và ánh xạ tên sự kiện Meta là script inline trong `head.blade.php`. Storefront ngoài phải viết lại cả hai → hai nguồn sự thật.
 - Đề xuất: plugin trả dữ liệu sự kiện qua `StorefrontEnricher` (`extensions.vani.tracking-pixels.events` trên sản phẩm, thẻ sản phẩm/danh sách, giỏ, đơn) và tách script inline thành asset tĩnh của plugin (`tracking.js`) để Blade và storefront ngoài dùng chung.
-- Workaround tạm: chưa gắn tracking ở Next.

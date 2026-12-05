@@ -8,6 +8,7 @@ import type { paths as Bundles } from "lib/vanishop/generated/plugins/Bundles";
 import type { paths as Cms } from "lib/vanishop/generated/plugins/Cms";
 import type { paths as Lookbook } from "lib/vanishop/generated/plugins/Lookbook";
 import type { paths as PricingCampaign } from "lib/vanishop/generated/plugins/PricingCampaign";
+import type { paths as TrackingPixels } from "lib/vanishop/generated/plugins/TrackingPixels";
 import { describe, expect, it } from "vitest";
 import { raw } from "../support/raw";
 
@@ -67,15 +68,19 @@ describe("plugin nội dung", () => {
     }
   });
 
-  it("G20: `GET /store` công bố cài đặt công khai của shipping-flat-rate và tracking-pixels, không có khoá bí mật", async () => {
+  it("G20: `GET /store` công bố ngưỡng miễn phí giao; tracking-pixels không công bố cài đặt ở đây (dùng `/config`, G41)", async () => {
     const plugins = unwrap(await storefrontApi().GET("/store", {})).data.plugins as Record<string, Record<string, unknown>>;
     const shipping = plugins["vani.shipping-flat-rate"];
     if (shipping) expect(Object.keys(shipping).sort()).toEqual(["free_over", "progress_enabled", "progress_on_pdp"]);
     const tracking = plugins["vani.tracking-pixels"];
-    if (tracking) {
-      expect(tracking).toHaveProperty("consent_mode");
-      expect(Object.keys(tracking).filter((key) => /token|secret/.test(key))).toEqual([]);
-    }
+    if (tracking) expect(tracking).toEqual({});
+  });
+
+  it("G41 (vani.tracking-pixels 1.2.0): `GET /config` — chưa cấu hình mã thì không có script; có thì script là asset của plugin", async () => {
+    const setup = unwrap(await pluginApi<TrackingPixels>("/x/vani-tracking-pixels").GET("/config", {})).data;
+    expect(setup.consent_text.length).toBeGreaterThan(0);
+    if (setup.config === null) expect(setup.script_url).toBeNull();
+    else expect(setup.script_url).toMatch(/\/plugins\/vani\.tracking-pixels\/tracking\.[0-9a-f]+\.js$/);
   });
 
   it("Ưu đãi: chiến dịch đang chạy có hạn kết thúc; suất còn = giới hạn − đã bán", async () => {

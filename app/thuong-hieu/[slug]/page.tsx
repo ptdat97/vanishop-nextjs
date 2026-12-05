@@ -24,6 +24,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
       pathname={`/thuong-hieu/${brand.slug}`}
       params={query}
       scope={{ brand: brand.slug }}
+      listName={brand.name}
       header={
         <>
           {brand.seo ? (

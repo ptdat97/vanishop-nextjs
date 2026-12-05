@@ -1,6 +1,8 @@
 import { PaymentAction } from "components/checkout/payment-action";
 import { AfterSale } from "components/order/after-sale";
 import { OrderSummary } from "components/order/order-summary";
+import { TrackEvent } from "components/tracking/track-event";
+import { trackingOf } from "lib/catalog/tracking-data";
 import { getOrder } from "lib/vanishop/checkout";
 import { getReturnForm } from "lib/vanishop/orders";
 import type { Metadata } from "next";
@@ -52,6 +54,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       {order.payment ? <PaymentAction payment={order.payment} orderNumber={order.number} /> : null}
 
       <OrderSummary order={order} />
+      <TrackEvent name="purchase" data={trackingOf(order)?.purchase} />
       <AfterSale order={order} returnForm={await getReturnForm(order.id)} />
     </div>
   );
