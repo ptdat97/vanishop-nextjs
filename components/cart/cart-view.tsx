@@ -33,6 +33,7 @@ export function CartView({ cart, wallet }: { cart: Cart; wallet?: ReactNode }) {
     });
 
   const allSelected = cart.lines.every((line) => line.selected);
+  const summary = cart.discount_summary;
 
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_320px]" aria-busy={pending}>
@@ -157,8 +158,21 @@ export function CartView({ cart, wallet }: { cart: Cart; wallet?: ReactNode }) {
         <dl className="grid grid-cols-2 gap-1 text-sm">
           <dt>Đã chọn ({cart.selected_count})</dt>
           <dd className="text-right font-semibold">{cart.selected_subtotal.formatted}</dd>
+          {/* Tóm tắt giảm giá của VaniShop (0.5.166) — cùng số trang giỏ Blade: mã đang gắn hoặc giảm tự động. */}
+          {summary && summary.discount.amount > 0 ? (
+            <>
+              <dt className="text-emerald-700">Giảm giá{summary.code ? ` (${summary.code})` : ""}</dt>
+              <dd className="text-right text-emerald-700" data-vani-value="cart.discount">
+                −{summary.discount.formatted}
+              </dd>
+              <dt>Tổng tạm tính</dt>
+              <dd className="text-right font-semibold" data-vani-value="cart.estimated_total">
+                {summary.total.formatted}
+              </dd>
+            </>
+          ) : null}
         </dl>
-        <p className="text-xs text-neutral-500">Giảm giá và phí giao tính ở bước thanh toán.</p>
+        <p className="text-xs text-neutral-500">Phí giao tính ở bước thanh toán.</p>
         {cart.checkout_ready ? (
           <Link href="/thanh-toan" className="rounded-full bg-black px-6 py-3 text-center text-white">
             Thanh toán

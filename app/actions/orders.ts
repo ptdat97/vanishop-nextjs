@@ -1,7 +1,6 @@
 "use server";
 
 import { formFailure, type FormResult } from "lib/action-result";
-import type { CANCEL_REASONS } from "lib/vanishop/account";
 import type { Order } from "lib/vanishop/checkout";
 import * as orders from "lib/vanishop/orders";
 import { revalidatePath } from "next/cache";
@@ -28,7 +27,7 @@ export async function cancelOrderAction(_: FormResult | null, form: FormData): P
     id,
     () =>
       orders.cancelOrder(id, {
-        reason_code: (nullable(form, "reason_code") as keyof typeof CANCEL_REASONS | null) ?? null,
+        reason_code: nullable(form, "reason_code"),
         reason: nullable(form, "reason"),
       }),
     "Đã huỷ đơn.",

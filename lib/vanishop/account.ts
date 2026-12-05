@@ -23,15 +23,6 @@ export type OrderPage = Json<"/me/orders", "get", 200>;
 export type AccountOrder = Json<"/me/orders/{order}", "get", 200>["data"];
 export type DeletionCheck = Json<"/me/delete", "get", 200>["data"];
 
-/** Lý do huỷ khách chọn được (enum đóng của `CustomerOrderCancellation`). */
-/** Nhãn lý do huỷ (enum cố định trong OpenAPI; API không trả nhãn — xem G37 phần phụ). */
-export const CANCEL_REASONS = {
-  changed_mind: "Tôi đổi ý",
-  ordered_by_mistake: "Tôi đặt nhầm",
-  delivery_timing: "Thời gian giao hàng không phù hợp",
-  other: "Lý do khác",
-} as const satisfies Record<string, string>;
-
 async function meApi() {
   const token = await customerToken();
   if (!token) throw new VaniApiError(401, "customer.unauthenticated", "Vui lòng đăng nhập.");

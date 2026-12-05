@@ -46,6 +46,11 @@ describe("giỏ vãng lai", () => {
     cart = unwrap(await api.PATCH("/carts/{cart}/lines/{line}", { params: { path: { ...path, line } }, body: { quantity: 1 } })).data;
     expect(cart.item_count).toBe(1);
 
+    // Lệnh xem giỏ có tóm tắt giảm giá (0.5.166, null khi không giảm); lệnh sửa giỏ không có khoá này.
+    const viewed = unwrap(await api.GET("/carts/{cart}", { params: { path } })).data;
+    expect(viewed).toHaveProperty("discount_summary");
+    expect(cart).not.toHaveProperty("discount_summary");
+
     cart = unwrap(await api.PUT("/carts/{cart}/selection", { params: { path }, body: { mode: "only", line_ids: [] } })).data;
     expect(cart.selected_count).toBe(0);
     expect(cart.checkout_ready).toBe(false);

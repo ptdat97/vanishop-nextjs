@@ -20,6 +20,14 @@ describe("catalog", () => {
     expect(brands.length).toBeGreaterThan(0);
     const brand = unwrap(await api.GET("/brands/{slug}", { params: { path: { slug: brands[0]!.slug } } })).data;
     expect(brand.slug).toBe(brands[0]!.slug);
+
+    // SEO dựng sẵn (0.5.166): trang chi tiết có `seo`, danh sách không; breadcrumb mở đầu Trang chủ, mục cuối không link.
+    for (const seo of [category.seo, brand.seo]) {
+      expect(seo?.breadcrumb[0]?.label).toBe("Trang chủ");
+      expect(seo?.breadcrumb.at(-1)?.url).toBeNull();
+      expect(seo?.json_ld.map((block) => JSON.parse(block)["@type"])).toContain("BreadcrumbList");
+    }
+    expect(brands[0]).not.toHaveProperty("seo");
   });
 
   it("chi tiết sản phẩm: biến thể trỏ đúng tuỳ chọn và ảnh, chọn mặc định ra một SKU", async () => {
@@ -32,6 +40,8 @@ describe("catalog", () => {
         for (const ov of variant.option_values) expect(valueIds.get(ov.option)?.has(ov.value_id), `${variant.sku} ${ov.option}`).toBe(true);
         for (const id of variant.media.image_ids) expect(mediaIds.has(id), `${variant.sku} ảnh ${id}`).toBe(true);
       }
+      expect(product.seo.json_ld.map((block) => JSON.parse(block)["@type"])).toEqual(["Product", "BreadcrumbList"]);
+      expect(product.seo.breadcrumb.at(-1)).toEqual({ label: product.name, url: null });
       if (product.variants.some((v) => v.is_active)) {
         expect(resolveVariant(product, initialSelection(product)), product.slug).not.toBeNull();
         expect(product.variants.filter((v) => v.is_default)).toHaveLength(1);

@@ -349,7 +349,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
   - Phụ: lý do huỷ đơn (`reason_code` enum cố định trong OpenAPI) không có nhãn; Next đang tự đặt nhãn trong `lib/vanishop/account.ts` (enum là hợp đồng nên chấp nhận được, nhưng lệch nhãn với Blade).
 - Đề xuất: `GET /orders/{order}/returns/form` (cùng quyền với `GET /orders/{order}`; `me` dùng Bearer) trả đúng dữ liệu của `ReturnFormPresenter` — `data: {lines[{id, name, variant, image_url, returnable, exchange_options[{variant_id, label, available}]}], reasons[{code, label}], deadline}` hoặc `data: null` khi không còn gì trả được; thêm `returns[].status_label` (tuỳ chọn, theo ngôn ngữ request). Blade và API dùng chung presenter (AF2).
 - Workaround tạm: không.
-- Đã sửa: `GET /orders/{order}/returns/form` (cùng `ReturnFormPresenter` với Blade) và `returns[].status_label`. Next: `components/order/after-sale.tsx` (form đổi/trả, thẻ yêu cầu, huỷ/báo đã gửi/thêm ảnh). Nhãn lý do huỷ vẫn đặt ở Next (`CANCEL_REASONS`, enum cố định) — chấp nhận.
+- Đã sửa: `GET /orders/{order}/returns/form` (cùng `ReturnFormPresenter` với Blade) và `returns[].status_label`. Next: `components/order/after-sale.tsx` (form đổi/trả, thẻ yêu cầu, huỷ/báo đã gửi/thêm ảnh). Nhãn lý do huỷ: từ Core 0.5.166 đơn có `cancellation_reasons[{code, label}]` (cùng danh sách trang đơn Blade); Next bỏ `CANCEL_REASONS`.
 
 ### G38 — `/orders/{order}*` chỉ nhận token đơn, OpenAPI khai cả Bearer
 

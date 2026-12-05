@@ -45,8 +45,9 @@ export async function getReturnForm(id: string): Promise<ReturnForm | null> {
   return unwrap(await (await api(id)).GET("/orders/{order}/returns/form", path(id))).data ?? null;
 }
 
-export async function cancelOrder(id: string, input: CancelInput): Promise<Order> {
-  return unwrap(await (await api(id)).POST("/orders/{order}/cancel", { ...path(id), body: input })).data;
+/** Huỷ đơn: `reason_code` là `code` trong `order.cancellation_reasons` (0.5.166) — VaniShop kiểm, sai → lỗi theo ô. */
+export async function cancelOrder(id: string, input: { reason_code: string | null; reason: string | null }): Promise<Order> {
+  return unwrap(await (await api(id)).POST("/orders/{order}/cancel", { ...path(id), body: input as CancelInput })).data;
 }
 
 export async function confirmReceived(id: string, waiveReturns: boolean): Promise<Order> {

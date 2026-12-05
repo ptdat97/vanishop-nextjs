@@ -7,7 +7,6 @@ import {
   returnShippedAction,
 } from "app/actions/orders";
 import { ActionForm, FieldError, Input } from "components/account/form";
-import { CANCEL_REASONS } from "lib/vanishop/account";
 import type { Order } from "lib/vanishop/checkout";
 import type { OrderReturn, ReturnForm } from "lib/vanishop/orders";
 
@@ -21,7 +20,7 @@ const date = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDa
 export function AfterSale({ order, returnForm }: { order: Order; returnForm: ReturnForm | null }) {
   return (
     <>
-      {order.can_cancel ? <CancelOrder orderId={order.id} /> : null}
+      {order.can_cancel ? <CancelOrder orderId={order.id} reasons={order.cancellation_reasons} /> : null}
       {order.receipt.can_confirm ? <ConfirmReceived orderId={order.id} /> : null}
       {order.returns.length > 0 || returnForm ? (
         <section className="grid gap-3" aria-labelledby="returns-heading">
@@ -38,7 +37,7 @@ export function AfterSale({ order, returnForm }: { order: Order; returnForm: Ret
   );
 }
 
-function CancelOrder({ orderId }: { orderId: string }) {
+function CancelOrder({ orderId, reasons }: { orderId: string; reasons: Order["cancellation_reasons"] }) {
   return (
     <section className="grid gap-3 rounded border p-4">
       <h2 className="font-semibold">Huỷ đơn</h2>
@@ -48,9 +47,10 @@ function CancelOrder({ orderId }: { orderId: string }) {
           Lý do
           <select name="reason_code" required className="rounded border px-3 py-2">
             <option value="">Chọn lý do</option>
-            {Object.entries(CANCEL_REASONS).map(([code, label]) => (
-              <option key={code} value={code}>
-                {label}
+            {/* Lý do huỷ do VaniShop trả (0.5.166) — cùng danh sách trang đơn Blade. */}
+            {reasons.map((reason) => (
+              <option key={reason.code} value={reason.code}>
+                {reason.label}
               </option>
             ))}
           </select>

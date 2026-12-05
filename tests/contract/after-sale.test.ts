@@ -72,9 +72,16 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("sau bán (ghi dữ 
     expect(unwrap(await owner.GET("/orders/{order}/returns/form", path)).data).toBeNull();
     expect(await status(guest.GET("/orders/{order}/returns/form", path).then(unwrap))).toBe("404 http.404");
 
-    const cancelled = unwrap(await owner.POST("/orders/{order}/cancel", { ...path, body: { reason_code: "changed_mind" } })).data;
+    // Lý do huỷ do VaniShop trả (0.5.166) — Next không giữ danh sách riêng.
+    const shown = unwrap(await owner.GET("/orders/{order}", path)).data;
+    expect(shown.can_cancel).toBe(true);
+    expect(shown.cancellation_reasons.map((r) => r.code)).toContain("changed_mind");
+    const cancelled = unwrap(
+      await owner.POST("/orders/{order}/cancel", { ...path, body: { reason_code: shown.cancellation_reasons[0]!.code as "changed_mind" } }),
+    ).data;
     expect(cancelled.order_status).toBe("cancelled");
     expect(cancelled.can_cancel).toBe(false);
+    expect(cancelled.cancellation_reasons).toEqual([]);
   });
 
   it("G38 (đóng ở Core 0.5.165): khách đăng nhập thao tác /orders/{id}* bằng Bearer, không cần token đơn; Bearer sai → 401", async () => {

@@ -1,4 +1,5 @@
 import { Breadcrumb } from "components/catalog/breadcrumb";
+import { SeoJsonLd, seoCrumbs, seoMetadata } from "components/catalog/seo";
 import { ProductGrid } from "components/product/product-card";
 import { ProductView, type PdpProduct } from "components/product/product-view";
 import { RecentlyViewed } from "components/product/recently-viewed";
@@ -9,7 +10,6 @@ import type { SearchParams } from "lib/catalog/listing-params";
 import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
 import Link from "next/link";
-import { storefrontOrigin } from "lib/vanishop/config";
 import { getStore, pluginSettings } from "lib/vanishop/store";
 import type { Metadata } from "next";
 
@@ -20,14 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (result?.kind === "discontinued") return { title: result.name, robots: { index: false } };
   const product = foundData(result);
   if (!product) return {};
-  const name = product.name ?? product.slug;
   const languages = Object.fromEntries(Object.entries(product.slugs).map(([locale, slug]) => [locale, `/san-pham/${slug}`]));
-  return {
-    title: product.meta_title ?? name,
-    description: product.meta_description ?? product.description?.slice(0, 160) ?? undefined,
-    alternates: { canonical: `/san-pham/${product.slug}`, languages },
-    openGraph: { title: name, images: product.image_url ? [product.image_url] : undefined, type: "website" },
-  };
+  return seoMetadata(product.seo, { alternates: { canonical: `/san-pham/${product.slug}`, languages }, openGraph: { type: "website" } });
 }
 
 /**
@@ -41,18 +35,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (result.kind === "discontinued") return <Discontinued name={result.name} categorySlug={result.categorySlug} />;
   const product = result.data;
   const sku = query.sku;
-  const origin = storefrontOrigin();
-
-  const crumbs = [
-    { name: "Trang chủ", href: "/" },
-    ...product.breadcrumb.map((c) => ({ name: c.name ?? c.slug, href: `/danh-muc/${c.slug}` })),
-    { name: product.name ?? product.slug },
-  ];
   const [related, store] = await Promise.all([relatedProducts(product), getStore()]);
 
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-6">
-      <Breadcrumb items={crumbs} origin={origin} />
+      <Breadcrumb items={seoCrumbs(product.seo)} />
       <ProductView product={product as PdpProduct} sku={typeof sku === "string" ? sku : undefined} />
       <ViewBeacon productId={product.id} />
       {pluginSettings(store, WISHLIST_PLUGIN) ? (
@@ -115,7 +102,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       {pluginSettings(store, "vani.recently-viewed") ? <RecentlyViewed productId={product.id} /> : null}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(product, origin) }} />
+      <SeoJsonLd seo={product.seo} />
     </div>
   );
 }
@@ -157,36 +144,4 @@ async function relatedProducts(product: ProductDetail) {
       };
     }),
   ).then((all) => all.filter((g) => g.products.length > 0));
-}
-
-function jsonLd(product: ProductDetail, origin: string): string {
-  const offers = product.price_hidden
-    ? undefined
-    : product.variants
-        .filter((v) => v.is_active && v.price)
-        .map((v) => ({
-          "@type": "Offer",
-          sku: v.sku,
-          price: majorUnits(v.price!.amount.amount, v.price!.amount.currency),
-          priceCurrency: v.price!.amount.currency,
-          availability: v.availability === "out_of_stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-          url: `${origin}/san-pham/${product.slug}?sku=${encodeURIComponent(v.sku)}`,
-        }));
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    sku: product.product_code,
-    description: product.description ?? undefined,
-    image: product.media.gallery.filter((m) => m.kind !== "video").map((m) => m.url),
-    brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
-    offers,
-  };
-  return JSON.stringify(data).replace(/</g, "\\u003c");
-}
-
-/** Tiền của API ở đơn vị nhỏ nhất (api.md §2); schema.org cần số thập phân theo đơn vị chính. */
-function majorUnits(amount: number, currency: string): string {
-  const digits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 0;
-  return (amount / 10 ** digits).toFixed(digits);
 }

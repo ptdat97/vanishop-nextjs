@@ -2,18 +2,8 @@ import Link from "next/link";
 
 export type Crumb = { name: string; href?: string };
 
-/** Breadcrumb hiển thị + JSON-LD BreadcrumbList (giống Blade 0.3.66). */
-export function Breadcrumb({ items, origin }: { items: Crumb[]; origin: string }) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      ...(item.href ? { item: `${origin}${item.href}` } : {}),
-    })),
-  };
+/** Breadcrumb hiển thị; JSON-LD `BreadcrumbList` đến từ `seo.json_ld` của VaniShop (`SeoJsonLd`). */
+export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-4 text-sm text-neutral-500">
       <ol className="flex flex-wrap gap-1">
@@ -30,7 +20,6 @@ export function Breadcrumb({ items, origin }: { items: Crumb[]; origin: string }
           </li>
         ))}
       </ol>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </nav>
   );
 }

@@ -3403,6 +3403,22 @@ export interface components {
                 slug: string;
                 name: string | null;
             }[];
+            /** @description SEO của trang (0.5.166): chỉ có ở `GET /categories/{slug}`, không có trong cây danh mục. */
+            seo?: components["schemas"]["seo.v1"];
+        };
+        /**
+         * SEO của trang
+         * @description SEO dựng sẵn cho trang sản phẩm/danh mục/thương hiệu/bộ sưu tập (0.5.166) — cùng nguồn với trang Blade (SeoPresenter). `title`/`description` đã có dự phòng (meta nhập ở Admin → tên / đoạn đầu mô tả ≤ 160 ký tự; null = dùng mô tả cửa hàng). `image` là URL tuyệt đối (null = ảnh chia sẻ mặc định của cửa hàng). `json_ld` là các khối JSON-LD (chuỗi JSON đã an toàn để in trong `<script type="application/ld+json">`). `breadcrumb` có "Trang chủ" ở đầu, mục cuối là trang hiện tại (`url` null); URL là URL storefront.
+         */
+        "seo.v1": {
+            title: string;
+            description: string | null;
+            image: string | null;
+            json_ld: string[];
+            breadcrumb: {
+                label: string;
+                url: string | null;
+            }[];
         };
         /** GET /categories */
         categories: {
@@ -3426,6 +3442,8 @@ export interface components {
             meta_title?: string | null;
             /** @description Chỉ có ở `GET /brands/{slug}`. */
             meta_description?: string | null;
+            /** @description SEO của trang (0.5.166): chỉ có ở `GET /brands/{slug}`, không có trong danh sách thương hiệu. */
+            seo?: components["schemas"]["seo.v1"];
         };
         /** GET /brands */
         brands: {
@@ -3454,6 +3472,8 @@ export interface components {
                 /** @description Ảnh bìa (bản 1600px). */
                 image_url: string | null;
                 image_srcset: string;
+                /** @description SEO của trang (0.5.166). */
+                seo: components["schemas"]["seo.v1"];
             };
         };
         /**
@@ -3727,6 +3747,8 @@ export interface components {
                 name?: string | null;
                 product_ids: number[];
             }[];
+            /** @description SEO của trang (0.5.166). */
+            seo: components["schemas"]["seo.v1"];
             /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
@@ -3841,6 +3863,20 @@ export interface components {
                     };
                 } | unknown[];
             }[];
+            /** @description Tóm tắt giảm giá của trang giỏ (0.5.166): chỉ có ở `GET /carts/{id}` và `GET /me/cart`, không có ở lệnh sửa giỏ. Cùng nguồn với trang giỏ Blade. `code` là mã đang gắn (null = chỉ giảm tự động); `total` là tạm tính sau giảm, chưa gồm phí giao. Giỏ trống hoặc không có giảm → null. Mã không còn dùng được bị bỏ khỏi giỏ khi xem. */
+            discount_summary?: {
+                code: string | null;
+                discount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                total: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            } | null;
             /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
@@ -4073,6 +4109,11 @@ export interface components {
              */
             placed_at: string;
             can_cancel: boolean;
+            /** @description Lý do huỷ cho khách chọn (0.5.166): có khi `can_cancel`, rỗng khi không huỷ được. Gửi `code` làm `reason_code` của `POST /orders/{order}/cancel`. Cùng danh sách trang đơn Blade. */
+            cancellation_reasons: {
+                code: string;
+                label: string;
+            }[];
             customer: {
                 full_name: string;
                 phone: string;
