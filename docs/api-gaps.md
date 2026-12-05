@@ -206,8 +206,9 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G20 — Dữ liệu của một số slot PDP/PLP chưa có trên API
 
-- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N1 (dựng ở N5)
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (vanishop `c803bf93`, Next `c336e65`)** / N1 (dựng ở N5)
 - Quyết định: Owner chọn làm cả bốn phần: Bundles `?product=`, banner danh mục CMS, ngưỡng miễn phí giao qua `storefrontSettings()`, cấu hình pixel công khai qua `storefrontSettings()`.
+- Đã sửa: vani.bundles 1.5.4 `?product=`, vani.cms 1.9.13 `GET /category-banners/{category}`, vani.shipping-flat-rate 1.2.6 và vani.tracking-pixels 1.1.3 công bố cài đặt qua `storefrontSettings()`. Next: khung "Mua trọn bộ" và ngưỡng miễn phí giao ở trang sản phẩm, banner danh mục. Dữ liệu sự kiện đo lường tách thành G41.
 - Thực tế (rà G2):
   - `vani.cms` banner đầu trang danh mục (`plp.before_listing`): không có API.
   - `vani.bundles`: `GET /x/vani-bundles/bundles` không lọc theo sản phẩm; PDP phải tải mọi combo.
@@ -387,3 +388,12 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Đề xuất: plugin trả thêm `content_html` (cùng cách chuyển với Blade), Blade in trường đó — một nguồn (AF3). Tăng version plugin, cập nhật openapi.json + schema.
 - Workaround tạm (đã bỏ): in `content` dạng chữ thường.
 - Đã sửa: chiến dịch có `content_html` (dựng một lần trong `CampaignPresenter`, view Blade in trường này). Next in `content_html`; `/uu-dai` có thêm lọc trạng thái và sắp xếp như Blade. Bằng chứng: `tests/contract/content.test.ts` (G40), `PricingCampaignPluginTest`.
+
+### G41 — Sự kiện đo lường (tracking pixels) chỉ dựng trong slot Blade
+
+- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa plugin** / N6
+- Quyết định: Owner chọn enricher + script chung (chỉ sửa plugin `vani.tracking-pixels`).
+- Bối cảnh: G20 đã công bố cấu hình công khai của `vani.tracking-pixels` qua `GET /store` (mã Meta/GA4/GTM, cách hỏi đồng ý).
+- Thực tế: dữ liệu sự kiện (`view_item`, `view_item_list`, `search`, `begin_checkout`, `purchase` với `event_id` khớp sự kiện server) do `Payloads` của plugin dựng trong slot Blade; script đồng ý cookie, tải mã và ánh xạ tên sự kiện Meta là script inline trong `head.blade.php`. Storefront ngoài phải viết lại cả hai → hai nguồn sự thật.
+- Đề xuất: plugin trả dữ liệu sự kiện qua `StorefrontEnricher` (`extensions.vani.tracking-pixels.events` trên sản phẩm, thẻ sản phẩm/danh sách, giỏ, đơn) và tách script inline thành asset tĩnh của plugin (`tracking.js`) để Blade và storefront ngoài dùng chung.
+- Workaround tạm: chưa gắn tracking ở Next.
