@@ -1,6 +1,6 @@
 /**
  * Plugin nội dung (N5) qua client có kiểu (strict: lệch schema plugin là đỏ): CMS, Lookbook, Combo, Ưu đãi. Dữ liệu demo.
- * Thêm hai gap mở: G39 (thêm cả combo một lần), G40 (nội dung chiến dịch chỉ có markdown).
+ * G39 (thêm cả combo một lần) đóng ở Core 0.5.169, G40 (`content_html` của chiến dịch) đóng ở vani.pricing-campaign 0.1.15.
  */
 import { pluginApi, unwrap } from "lib/vanishop/client";
 import { storefrontOrigin } from "lib/vanishop/config";
@@ -54,24 +54,21 @@ describe("plugin nội dung", () => {
     }
   });
 
-  it.fails(
-    "GAP-G39: thêm cả combo vào giỏ trong một lệnh (`items[]`, như Blade `Carts::addLines`) — lỗi một món thì không món nào vào giỏ",
-    async () => {
-      const bundle = unwrap(await pluginApi<Bundles>("/x/vani-bundles").GET("/bundles", {})).data.find((b) => b.available)!;
-      const created = await raw("/carts", { method: "POST" });
-      const cart = created.body as { data: { id: string }; meta: { token: string } };
-      const items = bundle.items.map((item) => ({ variant_id: item.variants.find((v) => v.available)!.id, quantity: item.quantity }));
-      const { response, body } = await raw(`/carts/${cart.data.id}/lines`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Vani-Cart-Token": cart.meta.token },
-        body: JSON.stringify({ items }),
-      });
-      expect(response.status).toBe(200);
-      expect((body as { data: { lines: unknown[] } }).data.lines).toHaveLength(items.length);
-    },
-  );
+  it("G39 (đóng ở Core 0.5.169): thêm cả combo vào giỏ trong một lệnh (`items[]`, như Blade `Carts::addLines`) — lỗi một món thì không món nào vào giỏ", async () => {
+    const bundle = unwrap(await pluginApi<Bundles>("/x/vani-bundles").GET("/bundles", {})).data.find((b) => b.available)!;
+    const created = await raw("/carts", { method: "POST" });
+    const cart = created.body as { data: { id: string }; meta: { token: string } };
+    const items = bundle.items.map((item) => ({ variant_id: item.variants.find((v) => v.available)!.id, quantity: item.quantity }));
+    const { response, body } = await raw(`/carts/${cart.data.id}/lines`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Vani-Cart-Token": cart.meta.token },
+      body: JSON.stringify({ items }),
+    });
+    expect(response.status).toBe(200);
+    expect((body as { data: { lines: unknown[] } }).data.lines).toHaveLength(items.length);
+  });
 
-  it.fails("GAP-G40: chiến dịch ưu đãi có nội dung dạng HTML (`content_html`) như mô tả lookbook — không phải chỉ markdown", async () => {
+  it("G40 (đóng ở vani.pricing-campaign 0.1.15): chiến dịch ưu đãi có nội dung dạng HTML (`content_html`) như mô tả lookbook — không phải chỉ markdown", async () => {
     const { body } = await raw("/x/vani-pricing-campaign/campaigns");
     const withContent = (body as { data: Record<string, unknown>[] }).data.find((c) => c.content);
     expect(withContent).toHaveProperty("content_html");

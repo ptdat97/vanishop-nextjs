@@ -31,6 +31,9 @@ test("lookbook → chi tiết; ưu đãi", async ({ page }) => {
   await page.goto("/uu-dai");
   await expect(page.getByRole("heading", { name: "Ưu đãi", level: 1 })).toBeVisible();
   await expect(page.locator("[data-campaign]").first()).toBeVisible();
+  await page.getByRole("link", { name: "Đang diễn ra" }).click();
+  await expect(page).toHaveURL(/\/uu-dai\?status=running$/);
+  await expect(page.getByRole("link", { name: "Đang diễn ra" })).toHaveAttribute("aria-current", "page");
 });
 
 test("combo: chọn phân loại từng món rồi thêm cả bộ vào giỏ", async ({ page }) => {

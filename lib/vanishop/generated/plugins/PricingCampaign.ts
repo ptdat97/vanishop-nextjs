@@ -173,6 +173,8 @@ export interface components {
                 badge_style: string;
                 accent_color: string | null;
                 content: string;
+                /** @description `content` (markdown) đã chuyển sang HTML an toàn để in (bỏ HTML thô, chặn link không an toàn), như trang Ưu đãi Blade; null khi không có nội dung (0.1.15, G40). */
+                content_html: string | null;
                 banner_url: string | null;
                 running: boolean;
                 starts_at: string | null;

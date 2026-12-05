@@ -359,18 +359,20 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G39 — Không thêm được cả combo vào giỏ trong một lệnh
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N5
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.169, vanishop `5f03ece8`) — Owner chọn `items[]` trên `/lines`** / N5
 - Endpoint / tính năng: trang combo (plugin `vani.bundles`) — chọn phân loại từng món rồi "Thêm cả combo vào giỏ".
 - Thực tế: Blade gửi `items[]` tới `POST /gio-hang` → `Carts::addLines` (cả bộ một lần: một món lỗi thì không món nào vào giỏ). Storefront API `POST /carts/{cart}/lines` chỉ nhận một `variant_id`; dù dùng chung `CartLineRequest`, phần `items` không có trên API (OpenAPI cũng không khai).
 - Bằng chứng: `tests/contract/content.test.ts` (`it.fails GAP-G39`).
 - Đề xuất: `POST /carts/{cart}/lines` nhận thêm `items[{variant_id, quantity}]` (tối đa như Blade) → `Carts::addLines`, lỗi theo ô `items.N.*`; hoặc endpoint riêng `POST /carts/{cart}/lines/batch`. Cùng FormRequest, cùng service với Blade (AF1, L45).
-- Workaround tạm: `app/actions/cart.ts#addBundle` thêm lần lượt từng món (`GAP-G39`) — món sau lỗi thì các món trước đã vào giỏ.
+- Workaround tạm (đã bỏ): `addBundle` thêm lần lượt từng món.
+- Đã sửa: `POST /carts/{cart}/lines` nhận `items[{variant_id, quantity}]` (1–10 món) → `Carts::addLines`, cùng `CartLineRequest` với Blade. Next: `lib/vanishop/cart.ts#addLines`, `addBundle` một lệnh. Bằng chứng: `tests/contract/content.test.ts` (G39), `StorefrontCartApiTest` (G39).
 
 ### G40 — Nội dung chiến dịch ưu đãi chỉ có markdown thô
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N5
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (vani.pricing-campaign 0.1.15, vanishop `28285650`) — Owner chọn `content_html`** / N5
 - Endpoint: `GET /x/vani-pricing-campaign/campaigns` → `content`.
 - Thực tế: `content` là markdown; Blade tự chuyển trong view (`Str::markdown`, bỏ HTML thô). Lookbook trả sẵn `description_html`, CMS trả `html`. Client phải tự có bộ chuyển markdown an toàn (Next chưa có — thêm thư viện cần duyệt) và có thể ra kết quả khác Blade.
 - Bằng chứng: `tests/contract/content.test.ts` (`it.fails GAP-G40`).
 - Đề xuất: plugin trả thêm `content_html` (cùng cách chuyển với Blade), Blade in trường đó — một nguồn (AF3). Tăng version plugin, cập nhật openapi.json + schema.
-- Workaround tạm: `app/uu-dai/page.tsx` in `content` dạng chữ thường (`GAP-G40`).
+- Workaround tạm (đã bỏ): in `content` dạng chữ thường.
+- Đã sửa: chiến dịch có `content_html` (dựng một lần trong `CampaignPresenter`, view Blade in trường này). Next in `content_html`; `/uu-dai` có thêm lọc trạng thái và sắp xếp như Blade. Bằng chứng: `tests/contract/content.test.ts` (G40), `PricingCampaignPluginTest`.

@@ -1,6 +1,6 @@
 "use server";
 
-import { addLine, removeLine, selectLines, setLineQuantity, setVouchers, type RejectedVoucher } from "lib/vanishop/cart";
+import { addLine, addLines, removeLine, selectLines, setLineQuantity, setVouchers, type RejectedVoucher } from "lib/vanishop/cart";
 import { VaniApiError } from "lib/vanishop/errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -22,17 +22,9 @@ async function run(
   }
 }
 
-/**
- * Thêm cả combo (plugin `vani.bundles`). GAP-G39: Storefront API chỉ thêm từng dòng; Blade thêm cả bộ một lần
- * (`Carts::addLines`, lỗi một món thì không thêm món nào). Ở đây thêm lần lượt — món sau lỗi thì các món trước đã vào giỏ.
- */
+/** Thêm cả combo (plugin `vani.bundles`): một lệnh, tất cả hoặc không món nào — như Blade (G39 đóng ở Core 0.5.169). */
 export async function addBundle(items: { variantId: number; quantity: number }[]): Promise<CartActionResult> {
-  return run(async () => {
-    let cart: { item_count: number } | null = null;
-    for (const item of items) cart = await addLine(item.variantId, item.quantity);
-    if (!cart) throw new VaniApiError(422, "validation.failed", "Chọn phân loại cho từng món.");
-    return cart;
-  });
+  return run(() => addLines(items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity }))));
 }
 
 export async function addToCart(variantId: number, quantity = 1): Promise<CartActionResult> {

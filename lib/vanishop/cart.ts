@@ -94,6 +94,12 @@ export async function addLine(variantId: number, quantity: number, buyNow = fals
   ).data;
 }
 
+/** Thêm cả bộ (combo): tất cả hoặc không món nào — `items[]` của VaniShop 0.5.169 (G39). */
+export async function addLines(items: { variant_id: number; quantity: number }[]): Promise<Cart> {
+  const ref = await writableCart();
+  return unwrap(await (await api(ref.token)).POST("/carts/{cart}/lines", { params: { path: { cart: ref.id } }, body: { items } })).data;
+}
+
 export async function setLineQuantity(lineId: number, quantity: number): Promise<Cart> {
   const ref = await requireCart();
   return unwrap(

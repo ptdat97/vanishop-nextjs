@@ -807,7 +807,13 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        variant_id: number;
+                        /** @description Bắt buộc khi không gửi `items`. */
+                        variant_id?: number;
+                        /** @description Thêm nhiều món một lần (vd. cả combo — 0.5.169, G39): tất cả hoặc không món nào (`Carts::addLines`), như Blade. Gửi `items` thì bỏ qua `variant_id`, `quantity`, `buy_now`, `axis`. */
+                        items?: {
+                            variant_id: number;
+                            quantity?: number | null;
+                        }[] | null;
                         /** @description Mặc định 1; cộng dồn nếu biến thể đã có trong giỏ. */
                         quantity?: number | null;
                         /** @description Mua ngay: chỉ chọn dòng vừa thêm để thanh toán. */

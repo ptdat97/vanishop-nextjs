@@ -88,10 +88,17 @@ export const getBundles = cache((page: number) =>
   ),
 );
 
-/** Ưu đãi: số suất còn lại đổi liên tục → cache ngắn. */
-export const getCampaigns = cache(() =>
+export type CampaignQuery = NonNullable<PricingCampaign["/campaigns"]["get"]["parameters"]["query"]>;
+
+/** Ưu đãi (lọc `status`, sắp xếp `sort` như trang Blade): số suất còn lại đổi liên tục → cache ngắn. */
+export const getCampaigns = cache((status?: CampaignQuery["status"], sort?: CampaignQuery["sort"]) =>
   orNull(
     async () =>
-      unwrap(await pluginApi<PricingCampaign>("/x/vani-pricing-campaign").GET("/campaigns", { fetch: cached(["campaigns"], 15) })).data,
+      unwrap(
+        await pluginApi<PricingCampaign>("/x/vani-pricing-campaign").GET("/campaigns", {
+          params: { query: { ...(status ? { status } : {}), ...(sort ? { sort } : {}) } },
+          fetch: cached(["campaigns"], 15),
+        }),
+      ).data,
   ),
 );
