@@ -68,8 +68,9 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G6 — `docs/06-api/api.md` lệch so với route thật
 
-- Mức / Trạng thái / Giai đoạn: doc-drift / **Approved 2026-12-05 — chờ sửa Core** / N0
+- Mức / Trạng thái / Giai đoạn: doc-drift / **Closed (Core 0.5.170)** / N0
 - Quyết định: Owner chọn sửa doc theo thực tế: xoá hoặc đánh dấu _Designed_ các endpoint chưa có, bỏ `blocks` khỏi mô tả collection. Không đổi code.
+- Đã sửa (Core 0.5.170, vanishop `3a304c68`): api.md bỏ các mục không có route, `store-availability` ghi _Designed_, wishlist ghi đúng `/x/vani-wishlist/*`, collection không có `blocks`.
 - Các mục không có route hay OpenAPI: `/catalog/products/{slug}/store-availability`, `/search?filter[...]`, `/me/returns`, `/me/loyalty`.
 - Thêm ở N1: `api.md` ghi `GET /collections/{slug}` trả `data.blocks` (`banner`, `before`, `after`), nhưng `responses/collection.json` không có `blocks` và module Storefront/Catalog không sinh khoá này. Trang `/bo-suu-tap/[slug]` chỉ dựng tên, mô tả, ảnh bìa và lưới sản phẩm.
 
@@ -111,8 +112,9 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G11 — Lỗi 404 route lộ câu tiếng Anh của framework
 
-- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N0
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.170)** / N0
 - Quyết định: Owner chọn luôn dùng câu chung: lỗi HTTP do framework sinh trên `/api/*` luôn trả câu `shared::errors` theo locale, kể cả khi debug; chi tiết kỹ thuật chỉ ghi vào log.
+- Đã sửa (Core 0.5.170, vanishop `3a304c68`): câu router tự sinh (404 không có route, 405) luôn thành câu chung theo locale, kể cả khi debug. Bằng chứng: `tests/contract/shell.test.ts` (G11), `ApiErrorContractTest`.
 - Kịch bản: `GET /menus/khong-ton-tai`
 - Mong đợi (`api.md` §2): lỗi HTTP do framework sinh dùng câu chung `shared::errors` theo locale.
 - Thực tế: `"message": "The route api/storefront/v1/menus/khong-ton-tai could not be found."`, môi trường `APP_DEBUG=true`. Cần xác minh thêm khi `APP_DEBUG=false`.
@@ -185,8 +187,9 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G18 — `viewer_id` của beacon lượt xem bị bỏ khi gọi từ BFF
 
-- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N1
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.170)** / N1
 - Quyết định: Owner chọn nhận `viewer_id` khi request đến từ proxy tin cậy hoặc có khoá storefront tin cậy (G23).
+- Đã sửa (Core 0.5.170, vanishop `3a304c68`): `viewer_id` được tin khi request qua proxy trong `VANI_TRUSTED_PROXIES` hoặc có storefront key tin cậy. Next không đổi gì (BFF đã gửi `viewer_id`); production cần IP máy chủ Next trong `VANI_TRUSTED_PROXIES`. Bằng chứng: `ProductViewsTest` (G18).
 - Endpoint: `POST /products/views`
 - Thực tế: `Api/ProductViewController` chỉ dùng `viewer_id` khi request có phiên web cùng nguồn; BFF không có phiên nên VaniShop lọc trùng theo IP + User-Agent. BFF chuyển IP và trình duyệt của khách (`X-Forwarded-For`, `User-Agent`), nên khi máy chủ Next nằm trong `VANI_TRUSTED_PROXIES` việc lọc trùng vẫn đúng theo khách, chỉ kém chính xác hơn (nhiều khách chung IP và trình duyệt bị gộp).
 - Đề xuất: nhận `viewer_id` cả khi request đến từ proxy tin cậy (`$request->isFromTrustedProxy()`).

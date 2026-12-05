@@ -6,9 +6,9 @@ import { NextResponse } from "next/server";
 const VIEWER_COOKIE = "vs_viewer";
 
 /**
- * BFF cho beacon lượt xem. VaniShop lọc trùng theo IP + trình duyệt của khách (chuyển qua `X-Forwarded-For`,
- * `User-Agent`). GAP-G18: `viewer_id` chỉ được dùng khi có phiên web cùng nguồn nên từ BFF bị bỏ qua; vẫn gửi
- * (cookie httpOnly của storefront) để dùng được ngay khi Core nhận nó từ proxy tin cậy.
+ * BFF cho beacon lượt xem. Gửi `viewer_id` (cookie httpOnly `vs_viewer`) để VaniShop lọc trùng theo trình duyệt; VaniShop
+ * chỉ tin nó khi máy chủ Next nằm trong `VANI_TRUSTED_PROXIES` (Core 0.5.170, G18), ngược lại lọc theo IP + trình duyệt
+ * của khách (chuyển qua `X-Forwarded-For`, `User-Agent`).
  */
 export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);

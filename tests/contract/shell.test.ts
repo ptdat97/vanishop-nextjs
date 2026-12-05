@@ -49,7 +49,7 @@ describe("GET /menus/{location}", () => {
     expect(body).toMatchObject({ error: { code: "http.404" } });
   });
 
-  it.fails("GAP-G11: lỗi 404 của framework dùng câu chung theo locale, không lộ câu tiếng Anh (api.md §2)", async () => {
+  it("G11: lỗi 404 của framework dùng câu chung theo locale, không lộ câu tiếng Anh (api.md §2)", async () => {
     const { body } = await raw("/menus/khong-ton-tai");
     expect((body as { error: { message: string } }).error.message).not.toMatch(/could not be found/i);
   });
