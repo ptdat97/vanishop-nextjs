@@ -2,6 +2,7 @@
 
 import { quoteCheckout, submitOrder, type CheckoutIssue } from "app/actions/checkout";
 import { VoucherWallet } from "components/cart/voucher-wallet";
+import { ExtraFields, type ExtraValues } from "./extra-fields";
 import type { CheckoutInput, Division, Quote } from "lib/vanishop/checkout";
 import type { Wallet } from "lib/vanishop/coupons";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -60,6 +61,7 @@ export function CheckoutForm({
   const key = useRef(newKey());
   // Tăng khi mã giảm giá của giỏ đổi (ví voucher) để quote lại.
   const [voucherRevision, setVoucherRevision] = useState(0);
+  const [extra, setExtra] = useState<ExtraValues>({});
 
   const set = <K extends keyof Form>(field: K, value: Form[K]) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -79,8 +81,9 @@ export function CheckoutForm({
       payment_method: form.payment_method || null,
       note: form.note || null,
       marketing_email: form.marketing_email,
+      extra: Object.keys(extra).length ? extra : null,
     };
-  }, [form, provinces, wards]);
+  }, [form, provinces, wards, extra]);
 
   useEffect(() => {
     setWards([]);
@@ -260,6 +263,13 @@ export function CheckoutForm({
           ))}
           {issueFor("payment_method") ? <p className="text-sm text-red-600">{issueFor("payment_method")}</p> : null}
         </fieldset>
+
+        <ExtraFields
+          fields={current.extra_fields}
+          values={extra}
+          onChange={(f, value) => setExtra((all) => ({ ...all, [f.plugin]: { ...all[f.plugin], [f.key]: value } }))}
+          errorFor={(name) => issues.find((i) => i.field === name)?.message}
+        />
 
         <Field label="Ghi chú" error={issueFor("note")}>
           <textarea className={field} maxLength={500} value={form.note} onChange={(e) => set("note", e.target.value)} />

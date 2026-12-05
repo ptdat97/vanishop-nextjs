@@ -213,6 +213,9 @@ export interface components {
                 title: string;
                 excerpt?: string | null;
                 cover_url?: string | null;
+                cover_srcset?: string | null;
+                cover_width?: number | null;
+                cover_height?: number | null;
                 url: string;
                 /**
                  * Format: date-time
@@ -295,6 +298,9 @@ export interface components {
                 title: string;
                 excerpt?: string | null;
                 cover_url?: string | null;
+                cover_srcset?: string | null;
+                cover_width?: number | null;
+                cover_height?: number | null;
                 url: string;
                 /**
                  * Format: date-time

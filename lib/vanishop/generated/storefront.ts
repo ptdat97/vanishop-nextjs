@@ -3797,6 +3797,23 @@ export interface components {
                 currency: string;
                 formatted: string;
             };
+            /** @description Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<plugin>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<plugin>.<key>`). Nhãn theo ngôn ngữ của request. */
+            extra_fields: {
+                plugin: string;
+                key: string;
+                label: string;
+                /** @enum {string} */
+                type: "string" | "text" | "int" | "bool" | "select" | "date";
+                required: boolean;
+                /** @description Độ dài tối đa (string/text). */
+                max: number | null;
+                /** @description Lựa chọn (select). */
+                options: {
+                    value: string;
+                    label: string;
+                }[] | null;
+                help: string | null;
+            }[];
         };
         /** POST /checkout/{cart}/quote */
         quote: {

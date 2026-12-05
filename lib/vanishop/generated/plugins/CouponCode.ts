@@ -149,6 +149,7 @@ export interface components {
                 applied: boolean;
                 discount: {
                     amount: number;
+                    currency: string;
                     formatted: string;
                 };
                 message: string | null;
