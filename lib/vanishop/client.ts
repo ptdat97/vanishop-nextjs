@@ -1,7 +1,7 @@
 import "server-only";
 
 import createClient, { type Client, type Middleware } from "openapi-fetch";
-import { STOREFRONT_API_PREFIX, contractCheck, vanishopOrigin } from "./config";
+import { STOREFRONT_API_PREFIX, contractCheck, storefrontKey, vanishopOrigin } from "./config";
 import { contract } from "./contract";
 import { VaniApiError } from "./errors";
 import type { paths } from "./generated/storefront";
@@ -30,10 +30,20 @@ export type RequestContext = {
  */
 const querySerializer = { array: { style: "form", explode: true }, object: { style: "deepObject", explode: true } } as const;
 
+/**
+ * Request không thay mặt khách nào (không IP khách, không token): request của chính máy chủ Next → gửi khoá storefront để
+ * tính rate limit theo khoá (G23). Request thay mặt khách giữ tính theo IP khách.
+ */
+function ownRequest(context: RequestContext): boolean {
+  return !context.client?.ip && !context.customerToken && !context.cartToken && !context.orderToken;
+}
+
 /** Kênh, ngôn ngữ và token khách cho mọi request. */
 function contextMiddleware(context: RequestContext): Middleware {
+  const key = ownRequest(context) ? storefrontKey() : null;
   return {
     onRequest({ request }) {
+      if (key) request.headers.set("X-Vani-Storefront-Key", key);
       request.headers.set("Accept", "application/json");
       request.headers.set("X-Vani-Source", "web");
       if (context.locale) request.headers.set("X-Vani-Locale", context.locale);

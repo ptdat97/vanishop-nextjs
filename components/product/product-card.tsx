@@ -1,5 +1,6 @@
 import type { ProductCard as Card } from "lib/vanishop/catalog";
 import Link from "next/link";
+import { HiddenCardPrice, MemberPricesProvider } from "./member-prices";
 import { PriceRange } from "./price";
 
 /** Thẻ sản phẩm (`product-card.v1`). Ảnh dùng srcset của VaniShop (media đã xử lý), không qua tối ưu ảnh của Next. */
@@ -23,7 +24,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
       <div className="mt-2 grid gap-1">
         {product.brand ? <p className="text-xs tracking-wide text-neutral-500 uppercase">{product.brand.name}</p> : null}
         <h3 className="line-clamp-2 text-sm">{product.name}</h3>
-        <PriceRange price={product.price} hidden={product.price_hidden} />
+        {product.price_hidden ? <HiddenCardPrice productId={product.id} /> : <PriceRange price={product.price} />}
         {product.colors.length > 1 ? (
           <ul className="flex gap-1" aria-label="Màu">
             {product.colors.slice(0, 6).map((color) => (
@@ -42,13 +43,16 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
 }
 
 export function ProductGrid({ products }: { products: Card[] }) {
+  const hidden = products.filter((product) => product.price_hidden).map((product) => product.id);
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-      {products.map((product, index) => (
-        <li key={product.id}>
-          <ProductCard product={product} priority={index < 4} />
-        </li>
-      ))}
-    </ul>
+    <MemberPricesProvider productIds={hidden}>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+        {products.map((product, index) => (
+          <li key={product.id}>
+            <ProductCard product={product} priority={index < 4} />
+          </li>
+        ))}
+      </ul>
+    </MemberPricesProvider>
   );
 }

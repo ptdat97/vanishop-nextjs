@@ -3,6 +3,7 @@
 import { formFailure, safeBack, type FormResult } from "lib/action-result";
 import * as auth from "lib/vanishop/auth";
 import { requestOtp, verifyOtp } from "lib/vanishop/otp-login";
+import { startSocial } from "lib/vanishop/social";
 import { redirect } from "next/navigation";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -110,4 +111,15 @@ export async function verifyLoginOtpAction(_: FormResult | null, form: FormData)
     return formFailure(error);
   }
   redirect(safeBack(form.get("quay-lai")));
+}
+
+/** Nút đăng nhập mạng xã hội: chuyển sang nhà cung cấp (URL do VaniShop trả, G32). */
+export async function startSocialAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  let url;
+  try {
+    url = await startSocial(text(form, "provider"), safeBack(form.get("quay-lai")));
+  } catch (error) {
+    return formFailure(error);
+  }
+  redirect(url);
 }

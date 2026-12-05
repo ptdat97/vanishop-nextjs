@@ -37,6 +37,15 @@ export interface paths {
                         "application/json": components["schemas"]["error.v1"];
                     };
                 };
+                /** @description Quá hạn mức request (rate limit) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
+                };
             };
         };
         put?: never;
@@ -71,6 +80,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["categories"];
+                    };
+                };
+                /** @description Quá hạn mức request (rate limit) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
                     };
                 };
             };
@@ -124,6 +142,15 @@ export interface paths {
                         "application/json": components["schemas"]["error.v1"];
                     };
                 };
+                /** @description Quá hạn mức request (rate limit) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
+                };
             };
         };
         put?: never;
@@ -164,6 +191,15 @@ export interface paths {
                 };
                 /** @description Không có hoặc chưa xuất bản */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["error.v1"];
+                    };
+                };
+                /** @description Quá hạn mức request (rate limit) */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };

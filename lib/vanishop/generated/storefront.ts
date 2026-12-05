@@ -2154,7 +2154,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["data"];
+                        "application/json": components["schemas"]["social-providers"];
                     };
                 };
                 429: components["responses"]["RateLimited"];
@@ -2208,7 +2208,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["data"];
+                        "application/json": components["schemas"]["social-start"];
                     };
                 };
                 404: components["responses"]["NotFound"];
@@ -4178,9 +4178,27 @@ export interface components {
                 email: string;
             };
         };
-        /** Phản hồi `{data}` chưa có schema chi tiết */
-        data: {
-            data: Record<string, unknown> | unknown[];
+        /** GET /auth/social */
+        "social-providers": {
+            /** @description Nhà cung cấp đăng nhập đang bật (AuthProvider của plugin), `[]` khi không có (0.5.162, G32). */
+            data: {
+                /** @description Mã nhà cung cấp — tham số `{provider}` của `/auth/social/{provider}/start|complete`. */
+                code: string;
+                /** @description Tên hiển thị trên nút đăng nhập. */
+                label: string;
+            }[];
+        };
+        /** POST /auth/social/{provider}/start */
+        "social-start": {
+            data: {
+                /**
+                 * Format: uri
+                 * @description Chuyển khách tới URL này của nhà cung cấp; nhà cung cấp quay về `redirect_uri` kèm tham số (vd. `code`, `state`).
+                 */
+                url: string;
+                /** @description Client giữ lại, gửi kèm `POST /auth/social/{provider}/complete`. Hết hạn sau 10 phút, dùng một lần. */
+                state: string;
+            };
         };
         /** Khách hàng */
         customer: {
@@ -4238,11 +4256,39 @@ export interface components {
         /** GET /me/prices */
         "member-prices": {
             data: {
+                /** @description Tên nhóm khách (nhóm giá) của khách; null khi không thuộc nhóm nào. */
                 group: string | null;
-                /** @description Map theo khoá (id hoặc mã); rỗng là `{}`. */
-                prices: Record<string, unknown>;
-                /** @description Map theo khoá (id hoặc mã); rỗng là `{}`. */
-                products: Record<string, unknown>;
+                /** @description Khoá = id biến thể (chuỗi số) trong `variant_ids[]`. Chỉ có biến thể mà giá theo nhóm khách THẤP HƠN giá chung; xử lý tối đa 100 id đầu (không trùng). `{}` khi không có (0.5.162, G33). */
+                prices: {
+                    [key: string]: {
+                        amount: number;
+                        currency: string;
+                        formatted: string;
+                    };
+                };
+                /** @description Khoá = id sản phẩm (chuỗi số) trong `product_ids[]`. Chỉ có khi cửa hàng ẩn giá với khách chưa đăng nhập (`store.prices.visibility = members`): khoảng giá chung cho trang dựng sẵn bản ẩn giá. Sản phẩm không hiển thị hoặc chưa có giá bị bỏ. `{}` khi không có (0.5.162, G33). */
+                products: {
+                    [key: string]: {
+                        min: {
+                            amount: number;
+                            currency: string;
+                            formatted: string;
+                        };
+                        max: {
+                            amount: number;
+                            currency: string;
+                            formatted: string;
+                        };
+                        compare_at: {
+                            amount: number;
+                            currency: string;
+                            formatted: string;
+                        } | null;
+                        discount_percent: number | null;
+                        /** @description Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá. */
+                        price_list_codes?: string[];
+                    };
+                };
             };
         };
         /** GET /me/export */

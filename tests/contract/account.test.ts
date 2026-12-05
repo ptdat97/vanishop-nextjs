@@ -69,6 +69,11 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
     const consents = unwrap(await me.PUT("/me/consents", { body: { channel: "email", purpose: "marketing", granted: true } })).data;
     expect(consents.find((c) => c.channel === "email")?.granted).toBe(true);
 
+    // G33 (đóng ở Core 0.5.162): map giá thành viên có schema giá trị; khách demo không thuộc nhóm → `{}`.
+    const card = unwrap(await guest.GET("/products", { params: { query: { per_page: 1 } } })).data[0]!;
+    const memberPrices = unwrap(await me.GET("/me/prices", { params: { query: { "product_ids[]": [card.id] } } })).data;
+    expect(memberPrices.prices).toEqual({});
+
     // Đăng xuất: token cũ hết hiệu lực.
     unwrap(await me.POST("/auth/logout", {}));
     expect(await status(me.GET("/me").then(unwrap))).toBe("401 customer.unauthenticated");
@@ -136,6 +141,14 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
     expect(
       await status(guest.POST("/auth/login", { body: { email: "khong-co@example.test", password: "sai-mat-khau" } }).then(unwrap)),
     ).toBe("401 customer.invalid_credentials");
+  });
+});
+
+describe("GET /auth/social", () => {
+  it("G32 (đóng ở Core 0.5.162): danh sách nhà cung cấp có schema phần tử (demo: chưa bật → [])", async () => {
+    const providers = unwrap(await guest.GET("/auth/social")).data;
+    expect(Array.isArray(providers)).toBe(true);
+    for (const provider of providers) expect(typeof provider.code).toBe("string");
   });
 });
 

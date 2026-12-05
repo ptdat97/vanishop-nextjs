@@ -12,6 +12,7 @@ import {
   type VariantProduct,
 } from "lib/catalog/variants";
 import { AddToCart } from "components/cart/add-to-cart";
+import { useMemberPrices } from "./member-prices";
 import { PriceRange, VariantPrice } from "./price";
 
 type Money = { amount: number; currency: string; formatted: string };
@@ -21,6 +22,7 @@ type PdpVariant = VariantProduct["variants"][number] & {
 };
 
 export type PdpProduct = Omit<VariantProduct, "variants" | "media"> & {
+  id: number;
   name: string | null;
   price: { min: Money; max: Money; compare_at: Money | null; discount_percent: number | null } | null;
   price_hidden: boolean;
@@ -42,6 +44,11 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
   const gallery = useMemo(() => galleryFor(product.media.gallery, variant), [product.media.gallery, variant]);
   const [active, setActive] = useState(0);
   const shown = gallery[Math.min(active, gallery.length - 1)];
+  // Trang sản phẩm cache chung; giá thành viên (G33) hỏi sau khi trang hiện. Khoảng giá chỉ cần khi cửa hàng ẩn giá.
+  const variantIds = useMemo(() => product.variants.map((v) => v.id), [product.variants]);
+  const member = useMemberPrices(variantIds, product.price_hidden ? [product.id] : []);
+  const memberVariantPrice = variant ? member?.prices[String(variant.id)] : undefined;
+  const memberRange = member?.products[String(product.id)];
 
   function choose(option: string, valueId: number) {
     const next = selectValue(product, selection, option, valueId);
@@ -93,8 +100,16 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
 
       <div className="grid content-start gap-5">
         <h1 className="text-2xl font-semibold">{product.name}</h1>
-        {product.price_hidden ? (
-          <PriceRange price={null} hidden />
+        {memberVariantPrice ? (
+          <div className="grid gap-1" data-member-price>
+            <p className="flex items-baseline gap-3 text-2xl font-semibold">
+              <span>{memberVariantPrice.formatted}</span>
+              {variant?.price ? <s className="text-base font-normal text-neutral-400">{variant.price.amount.formatted}</s> : null}
+            </p>
+            <p className="text-xs text-emerald-700">Giá thành viên{member?.group ? ` (${member.group})` : ""}</p>
+          </div>
+        ) : product.price_hidden ? (
+          <PriceRange price={memberRange ?? null} hidden={!memberRange} size="lg" />
         ) : variant ? (
           <VariantPrice price={variant.price} />
         ) : (
@@ -145,7 +160,9 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
 
         <AddToCart
           variantId={variant?.id ?? null}
-          disabledReason={product.price_hidden ? "Đăng nhập để mua" : variant === null ? "Chọn đủ tuỳ chọn" : !canBuy ? "Hết hàng" : null}
+          disabledReason={
+            product.price_hidden && !member ? "Đăng nhập để mua" : variant === null ? "Chọn đủ tuỳ chọn" : !canBuy ? "Hết hàng" : null
+          }
         />
       </div>
     </div>

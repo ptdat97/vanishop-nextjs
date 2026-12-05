@@ -34,3 +34,5 @@ Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_
 - Không có logic nghiệp vụ: giá, tồn kho, khuyến mãi và phí giao đều lấy từ API.
 - **Không vòng qua gap.** Khi API thiếu, ghi vào `docs/api-gaps.md`, đánh dấu `GAP-G#` trong code và test (`it.fails`), rồi đề xuất sửa Core.
 - Không sửa tay `api/` hay `lib/vanishop/generated/`; chạy `npm run api:sync`.
+
+Đăng nhập mạng xã hội: thêm origin của Next vào `VANI_AUTH_REDIRECT_URIS` của VaniShop (callback `<storefront>/tai-khoan/dang-nhap/mxh/{provider}`). Rate limit: đặt cùng một khoá ≥ 32 ký tự ở VaniShop `VANI_STOREFRONT_KEYS` và Next `VANISHOP_STOREFRONT_KEY` — request của chính máy chủ Next tính theo khoá thay vì IP máy chủ (G23).

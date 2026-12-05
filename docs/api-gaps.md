@@ -214,7 +214,8 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G23 — Rate limit chung 240/phút/IP tính cả request SSR của máy chủ Next
 
-- Mức / Trạng thái / Giai đoạn: major / Open / N6 (vận hành)
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.162, vanishop `092be63d`; plugin `48a7f3b1`)** / N6 (vận hành)
+- Đã sửa: header `X-Vani-Storefront-Key` khớp `VANI_STOREFRONT_KEYS` → hạn mức `VANI_RATE_STOREFRONT_TRUSTED` (mặc định 3000/phút) theo khoá. Next gửi `VANISHOP_STOREFRONT_KEY` chỉ với request không thay mặt khách (không IP khách, không token); request của khách vẫn tính theo IP khách. Plugin khai 429 cho mọi thao tác (kiểm bằng `assertRoutesDocumented`). Giới hạn riêng từng route (tạo giỏ, đăng nhập…) vẫn theo IP — test ghi dữ liệu chạy liên tiếp vẫn có thể chạm.
 - Thực tế: mọi route Storefront API có `throttle:storefront-api` (`RateLimits::perMinuteByIp`, `VANI_RATE_STOREFRONT_API` mặc định 240). BFF chuyển IP khách cho thao tác ghi, nhưng trang dựng phía server và dùng cache chung (catalog, trang chủ) gọi API không gắn với khách nào → tính vào IP máy chủ Next. Khi chạy test hợp đồng liên tiếp đã gặp 429 trên cả GET `/store`.
 - Đề xuất: khoá máy chủ tin cậy cho storefront ngoài (vd. header `X-Vani-Storefront-Key` khớp cấu hình) → hạn mức riêng hoặc theo `X-Forwarded-For` của khách; hoặc tài liệu hoá việc nâng `VANI_RATE_STOREFRONT_API` cho IP máy chủ Next.
 - Workaround tạm: không. Cache của Next (`revalidate` 60s) giảm số lần gọi; `tests/contract` gộp thao tác để ít tạo giỏ.
@@ -271,7 +272,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 ### G30 — Đăng nhập OTP (plugin PhoneOtpLogin) không gộp giỏ vãng lai
 
 - Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.161 / Extension API 1.73.0, vanishop `57560bc6`; plugin vani.phone-otp-login 1.0.5 `fd71a247`)** / N3
-- Đã sửa: contract `#[PluginApi]` `Modules\Customer\Contracts\CustomerApiSignIn` (Core `/auth/*` dùng chung); `otp/verify` nhận `cart_id` + `X-Vani-Cart-Token`, trả `meta.cart_id`; giỏ sai → `404 cart.not_found` (Core `/auth/login`, `/auth/register*` cũng khai 404 này). Next gửi giỏ vãng lai rồi bỏ cookie `vs_cart` như đăng nhập email; bỏ thông báo "giỏ không được gộp".
+- Đã sửa: contract `#[PluginApi]` `Modules\Customer\Contracts\CustomerApiSignIn` (Core `/auth/*` dùng chung); `otp/verify` nhận `cart_id` + `X-Vani-Cart-Token`, trả `meta.cart_id`; giỏ sai → `404 cart.not_found` (Core `/auth/login`, `/auth/register*` cũng khai 404 này). Next gửi giỏ vãng lai rồi bỏ cookie `vs_cart` như đăng nhập email; bỏ thông báo "giỏ không được gộp". Core 0.5.162: giỏ được kiểm trước khi tạo phiên (`CustomerApiSignIn::assertCart`) — giỏ sai trả 404 mà không tiêu mã OTP, không sinh token (Owner duyệt 2026-12-05).
 - Thực tế: `POST /x/vani-phone-otp-login/otp/verify` chỉ nhận `{phone, code, device}`; không nhận `cart_id` + `X-Vani-Cart-Token`, không trả `meta.cart_id`. Các đường đăng nhập của Core (`/auth/login`, `/auth/register*`, `/auth/social/*/complete`) đều gộp qua `Carts::attachToCustomer`. Trang Blade của plugin gộp được vì đi qua `CustomerSignIn::signIn` (phiên web) — headless không có đường tương đương. `Carts` không phải `#[PluginApi]` (chỉ `CartKey` có), nên plugin không tự sửa được.
 - Đề xuất (Core, tăng Extension API minor): đưa một hợp đồng `#[PluginApi]` cho phản hồi phiên khách của API, ví dụ `Modules\Customer\Contracts\CustomerApiSession::respond(Request, array $session, ?string $cartId): JsonResponse` (dùng chung với `AuthController::respond`: gộp giỏ theo `cart_id` + `X-Vani-Cart-Token`, trả `meta.cart_id` theo `customer-session.json`). Plugin PhoneOtpLogin (bump patch, `requires` Extension API mới) nhận `cart_id` trong body `otp/verify` và gọi hợp đồng đó; `openapi.json` khai báo `cart_id`.
 - Workaround tạm (`GAP-G30`): Next không gửi `cart_id`; giữ cookie giỏ vãng lai `vs_cart` (không xoá) để đăng xuất vẫn thấy lại giỏ; form OTP báo trước "giỏ hiện tại không được gộp" khi giỏ vãng lai có hàng. Test `it.fails("GAP-G30 …")` trong `tests/contract/account.test.ts`.
@@ -286,14 +287,16 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G32 — `GET /auth/social` và `POST /auth/social/{provider}/start` trả schema chung `data.json`
 
-- Mức / Trạng thái / Giai đoạn: minor / **Open — chờ Owner** / N3
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.162, vanishop `092be63d`)** / N3
+- Đã sửa: `responses/social-providers.json` (`data[{code, label}]`), `social-start.json` (`data{url, state}`); `StorefrontApiContractTest` gọi đủ ba thao tác với nhà cung cấp giả. Next: nút đăng nhập ở `/tai-khoan/dang-nhap` (ẩn khi không có nhà cung cấp), callback `/tai-khoan/dang-nhap/mxh/{provider}` (kiểm `state` bằng cookie httpOnly, gộp giỏ).
 - Thực tế: hai thao tác duy nhất của Storefront API v1 trả `responses/data.json` (`data: object|array`, không mô tả phần tử). Client không biết phần tử nhà cung cấp có gì (mã, tên hiển thị, biểu tượng?) và URL chuyển hướng của `start` nằm ở khoá nào; type sinh ra là `Record<string, unknown> | unknown[]`. `/auth/social/{provider}/complete` thì đã có `customer-session.json`.
 - Đề xuất: schema riêng `responses/social-providers.json` (`data[]: {code, label, …}`) và `responses/social-start.json` (`data: {redirect_url, state?}`); `StorefrontApiContractTest` kiểm `GET /auth/social` ở chế độ đóng (demo đang trả `[]` nên cần một provider giả trong test).
 - Workaround tạm: không — Next chưa làm nút đăng nhập mạng xã hội (demo đóng băng, không có nhà cung cấp). Làm khi G32 đóng.
 
 ### G33 — `GET /me/prices` không mô tả giá trị của map `prices` / `products`
 
-- Mức / Trạng thái / Giai đoạn: major / **Open — chờ Owner** / N3
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.162, vanishop `092be63d`)** / N3
+- Đã sửa: `member-prices.json` khai `additionalProperties` (biến thể → tiền, sản phẩm → khoảng giá như thẻ); `api.md` có dòng `/me/prices`; contract test với nhóm giá. Next: BFF `/api/account/prices`, trang sản phẩm hiện giá thành viên của biến thể, lưới sản phẩm điền khoảng giá khi cửa hàng ẩn giá.
 - Thực tế: `responses/member-prices.json` chỉ nói `prices`, `products` là "map theo khoá (id hoặc mã)" — không có `additionalProperties`, không rõ khoá là id variant hay SKU, giá trị là money `{amount, currency, formatted}` hay khoảng giá `{min, max}`. `docs/06-api/api.md` không có dòng `/me/prices`; không nói khi nào client cần gọi (trang danh mục/PDP cache công khai rồi cá nhân hoá?) và `/products` gửi Bearer đã trả giá thành viên hay chưa.
 - Đề xuất: `prices.additionalProperties` = money (khoá = variant id), `products.additionalProperties` = khoảng giá theo schema `price` của thẻ sản phẩm (khoá = product id); thêm dòng `/me/prices` vào api.md (mục đích, quan hệ với `/products` + Bearer, `group`); `StorefrontApiContractTest` gọi với khách có nhóm giá ở chế độ đóng.
 - Workaround tạm: không — Next chưa hiện giá thành viên. Làm khi G33 đóng.

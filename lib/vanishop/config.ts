@@ -25,3 +25,12 @@ export function contractCheck(): ContractCheck {
   if (process.env.NODE_ENV === "test") return "strict";
   return process.env.NODE_ENV === "production" ? "off" : "warn";
 }
+
+/**
+ * Khoá storefront tin cậy (`X-Vani-Storefront-Key`, một khoá trong `VANI_STOREFRONT_KEYS` của VaniShop — G23, Core 0.5.162):
+ * request của chính máy chủ Next (dựng trang, dữ liệu cache chung) dùng hạn mức theo khoá thay vì theo IP máy chủ.
+ * Bí mật phía server; không đặt → tính theo IP như cũ.
+ */
+export function storefrontKey(): string | null {
+  return process.env.VANISHOP_STOREFRONT_KEY || null;
+}
