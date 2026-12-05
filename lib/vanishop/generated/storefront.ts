@@ -1652,6 +1652,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/{gateway}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return URL của cổng thanh toán (storefront ngoài)
+         * @description Khi đặt VANI_STOREFRONT_URL (0.5.164, G1), `PaymentData::$returnUrl` gửi cổng là endpoint này: trình duyệt khách quay về đây sau khi trả tiền ở cổng. VaniShop đọc tham số trả về qua `HandlesReturn` của cổng rồi chuyển hướng 302 về trang đơn của storefront `<VANI_STOREFRONT_URL>/don-hang/{order}?thanh-toan=paid|pending|failed`; không xác định được giao dịch → `<VANI_STOREFRONT_URL>/?thanh-toan=unknown`. Không ghi nhận thanh toán (chỉ callback/IPN đã xác minh mới ghi) — storefront đọc trạng thái qua GET /orders/{order}. Không phải endpoint cho client gọi bằng fetch.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Mã cổng thanh toán (plugin). */
+                    gateway: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Chuyển về trang đơn (hoặc trang chủ) của storefront, query `thanh-toan`. */
+                302: {
+                    headers: {
+                        Location?: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/{payment}": {
         parameters: {
             query?: never;

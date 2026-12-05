@@ -3,6 +3,7 @@
  * Ca `it.fails("GAP-G#…")` mô tả hành vi đúng theo tài liệu mà API chưa đạt: khi VaniShop sửa, ca đó đỏ → đóng gap.
  */
 import { storefrontApi, unwrap } from "lib/vanishop/client";
+import { storefrontOrigin } from "lib/vanishop/config";
 import { describe, expect, it } from "vitest";
 import { raw } from "../support/raw";
 
@@ -53,10 +54,11 @@ describe("GET /menus/{location}", () => {
     expect((body as { error: { message: string } }).error.message).not.toMatch(/could not be found/i);
   });
 
-  it.fails("GAP-G8: link nội bộ trả dạng đường dẫn (client headless không phải bỏ host VaniShop)", async () => {
+  it("G8, G36 (đóng ở Core 0.5.164): link nội bộ theo origin của storefront (VANI_STOREFRONT_URL = STOREFRONT_URL)", async () => {
     const menu = unwrap(await api.GET("/menus/{location}", { params: { path: { location: "header" } } }));
-    const urls = menu.data.map((item) => item.url).filter((url): url is string => typeof url === "string");
-    expect(urls.length).toBeGreaterThan(0);
+    const urls = menu.data.map((item) => item.url).filter((url): url is string => typeof url === "string" && url !== "");
+    // Link tới route storefront: tuyệt đối trên origin của Next; link Admin nhập tay dạng đường dẫn giữ nguyên.
+    expect(urls.filter((url) => url.startsWith(`${storefrontOrigin()}/`)).length).toBeGreaterThan(0);
     for (const url of urls) expect(url.startsWith(process.env.VANISHOP_URL!)).toBe(false);
   });
 });

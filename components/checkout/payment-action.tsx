@@ -4,25 +4,29 @@ import { PaymentRetry } from "./payment-retry";
 /**
  * Việc khách cần làm để thanh toán (`payment.action`): none / qr / instructions / redirect; thanh toán lại khi
  * `retryable` và lần trước hỏng hoặc chưa khởi tạo được (như trang Blade).
- * GAP-G1: `redirect` đưa khách sang cổng thanh toán, cổng trả khách về route Laravel (Blade) chứ không về storefront
- * này — chưa hỗ trợ, chờ Owner quyết.
+ * `redirect`: khách sang cổng; cổng trả về endpoint Storefront API của VaniShop, VaniShop chuyển về `/don-hang/{id}?thanh-toan=…`
+ * của storefront này (G1, Core 0.5.164).
  */
 export function PaymentAction({ payment, orderNumber }: { payment: Payment; orderNumber: string }) {
   if (payment.status === "paid") {
     return <p className="rounded bg-emerald-50 px-4 py-2 text-sm text-emerald-800">Đã nhận thanh toán.</p>;
   }
   const action = payment.action;
-  if (payment.retryable && action?.type !== "redirect" && (payment.status === "failed" || !action)) {
+  if (payment.retryable && (payment.status === "failed" || !action)) {
     return <PaymentRetry orderId={payment.order.id} failed={payment.status === "failed"} error={payment.error ?? null} />;
   }
   if (!action || action.type === "none") return null;
 
   if (action.type === "redirect") {
+    if (!action.url?.startsWith("https://")) return null;
     return (
-      <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-4 text-sm" data-gap="G1">
-        Phương thức này cần chuyển sang cổng thanh toán, storefront này chưa hỗ trợ (GAP-G1). Vui lòng liên hệ cửa hàng để thanh toán đơn{" "}
-        {orderNumber}.
-      </p>
+      <section className="grid gap-3 rounded border p-4 text-sm">
+        <h2 className="font-semibold">Thanh toán {payment.amount?.formatted}</h2>
+        <p className="text-neutral-600">Bạn sẽ được chuyển sang trang của cổng thanh toán, xong sẽ quay lại đơn {orderNumber}.</p>
+        <a href={action.url} className="justify-self-start rounded-full bg-black px-6 py-2.5 text-white">
+          Đến cổng thanh toán
+        </a>
+      </section>
     );
   }
 

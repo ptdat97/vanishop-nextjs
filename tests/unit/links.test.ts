@@ -1,11 +1,15 @@
 import { isExternalHref, toStorefrontHref } from "lib/vanishop/links";
 import { describe, expect, it } from "vitest";
 
-const origin = "http://vanishop.test";
+const origin = "https://shop.example.test";
 
 describe("toStorefrontHref", () => {
-  it("bỏ origin của VaniShop, giữ path + query + hash", () => {
-    expect(toStorefrontHref("http://vanishop.test/danh-muc/nu?sort=newest#top", origin)).toBe("/danh-muc/nu?sort=newest#top");
+  it("bỏ origin của storefront (VANI_STOREFRONT_URL = STOREFRONT_URL, G36), giữ path + query + hash", () => {
+    expect(toStorefrontHref("https://shop.example.test/danh-muc/nu?sort=newest#top", origin)).toBe("/danh-muc/nu?sort=newest#top");
+  });
+
+  it("host VaniShop không phải link nội bộ (không đoán ngược URL Blade)", () => {
+    expect(toStorefrontHref("http://vanishop.test/danh-muc/nu", origin)).toBe("http://vanishop.test/danh-muc/nu");
   });
 
   it("giữ nguyên link ngoài và đường dẫn tương đối", () => {

@@ -21,11 +21,12 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G1 — Return URL cổng thanh toán cố định về Laravel
 
-- Mức / Trạng thái / Giai đoạn: blocker / Open / N2
+- Mức / Trạng thái / Giai đoạn: blocker / **Closed (Core 0.5.164, vanishop `6add8c86`) — Owner chọn "Return qua API rồi về Next"** / N2
 - Endpoint / tính năng: `POST /checkout/{cart}/orders` → `payment.action.type = redirect`
 - Thực tế: `PaymentData::$returnUrl` = `route('…payments return', gateway)` (`modules/Payment/Application/PaymentRecords.php:105`), khách trở về trang Blade.
 - Đề xuất: nhận `return_url` trong body đặt hàng hoặc thanh toán lại, kiểm theo allowlist origin trong cấu hình; hoặc thêm cấu hình URL storefront ngoài.
 - Bổ sung (2026-12-05, Owner: bật headless thì tắt Blade): route trả về `storefront.payment.return` là route web của storefront Blade → khi tắt Blade, cổng chuyển hướng không có nơi quay về. Return URL phải về trang đơn của Next (`<storefront>/don-hang/{id}`), Core vẫn chỉ ghi nhận thanh toán qua callback/IPN. Xem G35, G36.
+- Đã sửa: có `VANI_STOREFRONT_URL` thì `PaymentData::$returnUrl` = `GET /api/storefront/v1/payments/{gateway}/return` (host VaniShop): Core đọc tham số qua `HandlesReturn` rồi 302 về `<storefront>/don-hang/{order}?thanh-toan=paid|pending|failed` (không xác định → `/?thanh-toan=unknown`). Không cần token trên URL: khách quay về cùng trình duyệt, token xem đơn đã nằm trong cookie httpOnly. Next: đặt hàng với cổng `redirect` → sang thẳng cổng; trang đơn có nút "Đến cổng thanh toán" và thông báo theo `thanh-toan` (`app/don-hang/[id]/page.tsx`, `components/checkout/payment-action.tsx`). Bằng chứng: `StorefrontApiContractTest`, `PaymentFlowTest` (G1).
 
 ### G2 — Hook-slot Blade chưa chắc có dữ liệu tương đương trên API
 
@@ -75,13 +76,14 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G8 — Link trong response là URL tuyệt đối theo host của VaniShop
 
-- Mức / Trạng thái / Giai đoạn: minor / Open / N0
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.164, vanishop `6add8c86`) — đóng cùng G36** / N0
 - Endpoint: `GET /menus/{location}` (`url`), có thể cả `search/suggestions`, `pages/home`, `store.theme.settings.*_url`
 - Thực tế: `"url": "http://vanishop.test/danh-muc/nu"`. Client headless chạy ở origin khác phải tự bỏ host.
 - Bằng chứng: `tests/contract/shell.test.ts` (`it.fails GAP-G8`)
 - Đề xuất: link nội bộ trả dạng đường dẫn (`/danh-muc/nu`), hoặc thêm `path` bên cạnh `url`.
 - Workaround tạm: `lib/vanishop/links.ts#toStorefrontHref` bỏ origin của VaniShop. Đây là trình bày, không phải logic nghiệp vụ.
 - Bổ sung (2026-12-05): cùng gốc với G36 — URL khách nhận do Core/plugin tạo đều theo host VaniShop. Sửa G36 bằng URL storefront cấu hình được thì `url` trong API trỏ đúng Next, G8 đóng theo.
+- Đã sửa (G36): `url` là URL tuyệt đối trên `VANI_STOREFRONT_URL` (= `STOREFRONT_URL` của Next). `toStorefrontHref` nay chỉ bỏ origin của chính Next; host VaniShop coi là link ngoài (không đoán ngược URL Blade). Contract test `shell.test.ts` (G8, G36) thay `it.fails`.
 
 ### G9 — OpenAPI chỉ mô tả response, thiếu phía request
 
@@ -316,15 +318,16 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G35 — Core chưa có chế độ headless (tắt storefront Blade)
 
-- Mức / Trạng thái / Giai đoạn: blocker (vận hành headless) / **Open — chờ Owner** / N6
+- Mức / Trạng thái / Giai đoạn: blocker (vận hành headless) / **Closed (Core 0.5.164, vanishop `6add8c86`) — Owner duyệt "Thêm chế độ headless"** / N6
 - Bối cảnh: Owner 2026-12-05 — mọi tính năng của `vanishop-nextjs` nằm trong Next, không chuyển về Blade, vì bật headless sẽ tắt Blade.
 - Thực tế: không có cấu hình nào tắt storefront Blade (`grep headless` trong `config/` và `modules/` chỉ thấy chú thích). Route web của storefront (`/san-pham`, `/tai-khoan`, `/thanh-toan`, `/p/<plugin>/…`, `/payments/{code}/return`, `/tai-khoan/huy-nhan-tin/…`) luôn bật. Các mặc định "trống → trang Blade" (`VANI_CUSTOMER_VERIFY_URL`, `RESET_URL`, `VERIFY_EMAIL_URL`, `UNSUBSCRIBE_URL`) sẽ thành link chết khi tắt Blade mà quên cấu hình.
 - Đề xuất: cấu hình `VANI_STOREFRONT_MODE=native|headless` (mặc định `native`). `headless`: không đăng ký route web của storefront và trang plugin (`storefrontPages`, `accountRoutes`); Admin, Storefront API, Integration API, callback/IPN, webhook giữ nguyên. Bắt buộc có URL storefront (G36) — `vani:security:check`/health báo lỗi nếu thiếu. Sitemap/robots của Blade tắt theo (G5).
 - Workaround tạm: không.
+- Đã sửa: `VANI_STOREFRONT_MODE=headless` → mọi route web `storefront.*` (Core, trang plugin, form, sitemap, robots, `/_vani/*`) trả 404. Khác đề xuất một điểm: route vẫn **đăng ký** (chỉ chặn khi request tới) vì Core cần tên route để sinh URL trên origin của Next (G36). `vani:security:check` báo lỗi khi thiếu/sai URL; `/health` → `storefront: degraded`. Dev local đã bật `headless` + `VANI_STOREFRONT_URL=http://localhost:3000` (`vanishop/.env`). Sitemap/robots cho Next vẫn là G5.
 
 ### G36 — URL khách nhận do Core/plugin tạo luôn trỏ về trang Blade
 
-- Mức / Trạng thái / Giai đoạn: major / **Open — chờ Owner** / N6
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.164, vanishop `6add8c86`) — Owner chọn `VANI_STOREFRONT_URL`** / N6
 - Thực tế: `LocalizedUrls::route('storefront.*')` / `vani_route()` sinh URL tuyệt đối theo host VaniShop, dùng cho:
   - Trường `url` trong Storefront API: menu, `search/suggestions` (`url`, `search_url`), link type (sản phẩm, danh mục, bộ sưu tập, thương hiệu), CMS (`ContentPresenter`, `Navigation`), Lookbook (G8).
   - Email của plugin: `vani.abandoned-cart` `cart_url` (`CartReminder`), `vani.wishlist` `product_url` (`WishlistAlerts`) — không cấu hình được.
@@ -332,3 +335,5 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
   - Trả về từ cổng thanh toán (G1).
 - Đề xuất: `VANI_STOREFRONT_URL` = origin của storefront công khai. Đặt thì mọi URL storefront tuyệt đối (`LocalizedUrls::route('storefront.*')`, `vani_route()`) dùng origin này — Next dùng cùng scheme URL với Blade (PLAN D2) nên đường dẫn khớp; các `VANI_CUSTOMER_*_URL` mặc định theo đó (`<storefront>/tai-khoan/dang-ky/xac-minh/{token}`…, `<storefront>/huy-nhan-tin/{token}`). Return URL cổng thanh toán (G1) về `<storefront>/don-hang/{id}` kèm token đơn qua cơ chế riêng (không lộ token trên URL lâu dài — cần thiết kế ở G1). Trường `url` của API vẫn tuyệt đối nhưng đúng host Next → G8 đóng.
 - Workaround tạm: không (Next chỉ bỏ origin VaniShop cho link trong API — G8).
+- Đã sửa: `VANI_STOREFRONT_URL` → URL tuyệt đối của mọi route `storefront.*` (Core và plugin, cả email, sitemap, chuyển hướng) dùng origin của Next, cùng đường dẫn (`Shared\Support\StorefrontOrigin`, qua `URL::formatHostUsing`, nên plugin không phải sửa). Email xác minh/đặt lại mật khẩu/xác minh email đi theo route, không cần đặt từng `VANI_CUSTOMER_*_URL`; huỷ nhận tin mặc định `<storefront>/huy-nhan-tin/{token}`. Return URL cổng: G1. Bằng chứng: `StorefrontHeadlessTest`.
+- Việc của Next (không phải gap): phục vụ đủ các đường dẫn Blade mà link có thể trỏ tới. Còn thiếu: `/tra-cuu-don` (N4), `/yeu-thich` (wishlist vãng lai), trang plugin `/tin-tuc`, `/tin-tuc/{slug}`, `/trang/{slug}`, `/lookbook`, `/lookbook/{slug}`, `/combo`, `/uu-dai` (N5). Menu demo đã có link `/lookbook`, `/tin-tuc` → 404 trên Next đến N5.

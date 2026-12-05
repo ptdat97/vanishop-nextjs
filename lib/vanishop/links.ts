@@ -1,12 +1,13 @@
-import { vanishopOrigin } from "./config";
+import { storefrontOrigin } from "./config";
 
 /**
- * Chuyển link do API trả về thành đường dẫn của storefront này.
+ * Chuyển link do API trả về thành đường dẫn của storefront này (link `next/link` nội bộ).
  *
- * Next.js dùng cùng scheme URL với Blade (PLAN D2), nên chỉ cần bỏ origin của VaniShop. Link ngoài (khác origin) giữ nguyên.
- * GAP-G8: API trả URL tuyệt đối theo host của VaniShop (`http://vanishop.test/danh-muc/...`), headless phải tự bỏ origin.
+ * VaniShop đặt `VANI_STOREFRONT_URL` = `STOREFRONT_URL` của Next (G36, Core 0.5.164): URL storefront trong API là URL tuyệt
+ * đối trên origin của chính Next, cùng sơ đồ đường dẫn với Blade (PLAN D2) → bỏ origin. Origin khác (kể cả host VaniShop —
+ * nghĩa là VaniShop chưa cấu hình) giữ nguyên như link ngoài.
  */
-export function toStorefrontHref(url: string | null | undefined, origin: string = vanishopOrigin()): string | null {
+export function toStorefrontHref(url: string | null | undefined, origin: string = storefrontOrigin()): string | null {
   if (!url) return null;
   if (url.startsWith("/") && !url.startsWith("//")) return url;
 

@@ -25,17 +25,21 @@ export async function quoteCheckout(input: CheckoutInput): Promise<{ ok: true; q
   }
 }
 
-/** Đặt hàng; thành công → trang đơn (`/don-hang/{id}`, cùng URL với Blade). */
+/**
+ * Đặt hàng; thành công → trang đơn (`/don-hang/{id}`, cùng URL với Blade). Cổng `redirect` → sang thẳng cổng; cổng trả khách
+ * về VaniShop, VaniShop chuyển lại `/don-hang/{id}?thanh-toan=…` (G1).
+ */
 export async function submitOrder(input: CheckoutInput, idempotencyKey: string): Promise<CheckoutFailure> {
-  let orderId: string;
+  let target: string;
   try {
     const placed = await placeOrder(input, idempotencyKey);
     if (!placed) return { ok: false, code: "cart.not_found", message: "Giỏ hàng không còn.", issues: [] };
-    orderId = placed.order.id;
+    const action = placed.order.payment?.action;
+    target = action?.type === "redirect" && action.url?.startsWith("https://") ? action.url : `/don-hang/${placed.order.id}?moi=1`;
   } catch (error) {
     return failure(error);
   }
-  redirect(`/don-hang/${orderId}?moi=1`);
+  redirect(target);
 }
 
 /** Thanh toán lại từ trang đơn. Trang đơn tải lại để hiện `payment.action` mới (QR, hướng dẫn). */
