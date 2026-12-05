@@ -1,7 +1,12 @@
 "use client";
 
+import { applyVouchers } from "app/actions/cart";
 import { quoteCheckout, submitOrder, type CheckoutIssue } from "app/actions/checkout";
 import { VoucherWallet } from "components/cart/voucher-wallet";
+import { ChevronDownIcon, ChevronLeftIcon, ShoppingBagIcon } from "@heroicons/react/24/outline";
+import clsx from "clsx";
+import { notifyCartChanged } from "lib/cart-events";
+import Link from "next/link";
 import { ExtraFields, type ExtraValues } from "./extra-fields";
 import type { CheckoutInput, Division, Quote } from "lib/vanishop/checkout";
 import type { Wallet } from "lib/vanishop/coupons";
@@ -36,6 +41,9 @@ const EMPTY: Form = {
 const newKey = () => crypto.randomUUID();
 
 /**
+ * Thanh toán một trang (bố cục như checkout Blade 0.5.173): trái là form, phải là tóm tắt đơn trên nền nhạt (ảnh + số
+ * lượng + phân loại từ `quote.lines`, mã giảm giá, các số tiền); điện thoại thu gọn tóm tắt sau nút ở đầu trang.
+ *
  * Form thanh toán khách vãng lai. Mỗi thay đổi địa chỉ/phương thức gọi lại quote (server tính). Đặt hàng gửi
  * `expected_total` = tổng khách đang thấy và `Idempotency-Key` giữ nguyên khi gửi lại sau lỗi mạng; lỗi nghiệp vụ
  * (đã có câu trả lời) thì đổi key cho lần sau.
@@ -65,6 +73,11 @@ export function CheckoutForm({
   // Tăng khi mã giảm giá của giỏ đổi (ví voucher) để quote lại.
   const [voucherRevision, setVoucherRevision] = useState(0);
   const [extra, setExtra] = useState<ExtraValues>({});
+  const [codes, setCodes] = useState(voucherCodes);
+  // Ví voucher làm mới trang (router.refresh) → mã của giỏ đến lại qua props.
+  const serverCodes = voucherCodes.join("\n");
+  useEffect(() => setCodes(serverCodes ? serverCodes.split("\n") : []), [serverCodes]);
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const set = <K extends keyof Form>(field: K, value: Form[K]) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -140,197 +153,380 @@ export function CheckoutForm({
       }
     });
 
-  const field = "w-full rounded border px-3 py-2";
+  const field =
+    "w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black disabled:bg-neutral-100";
+
+  const vouchersChanged = (next: string[]) => {
+    setCodes(next);
+    setVoucherRevision((r) => r + 1);
+  };
+
+  const summary = (
+    <OrderSummary
+      quote={current}
+      codes={codes}
+      onCodes={vouchersChanged}
+      wallet={wallet ? <VoucherWallet wallet={wallet} codes={codes} onApplied={() => setVoucherRevision((r) => r + 1)} /> : null}
+    />
+  );
 
   return (
     <form
-      className="grid gap-8 md:grid-cols-[1fr_340px]"
+      className="grid min-h-[calc(100vh-4.5rem)] lg:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
-      <div className="grid content-start gap-4">
-        <fieldset className="grid gap-3">
-          <legend className="mb-2 font-semibold">Người nhận</legend>
-          <Field label="Họ tên" error={issueFor("full_name")}>
-            <input
-              className={field}
-              required
-              maxLength={120}
-              value={form.full_name}
-              onChange={(e) => set("full_name", e.target.value)}
-              autoComplete="name"
-            />
-          </Field>
-          <Field label="Số điện thoại" error={issueFor("phone")}>
-            <input
-              className={field}
-              required
-              maxLength={20}
-              type="tel"
-              value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
-              autoComplete="tel"
-            />
-          </Field>
-          <Field label="Email (không bắt buộc)" error={issueFor("email")}>
-            <input
-              className={field}
-              maxLength={190}
-              type="email"
-              value={form.email}
-              onChange={(e) => set("email", e.target.value)}
-              autoComplete="email"
-            />
-          </Field>
-        </fieldset>
+      <button
+        type="button"
+        className="flex items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-100 px-4 py-4 text-sm lg:hidden"
+        aria-expanded={summaryOpen}
+        aria-controls="checkout-summary"
+        onClick={() => setSummaryOpen((open) => !open)}
+      >
+        <span className="flex items-center gap-2 font-medium">
+          <ShoppingBagIcon className="size-4" aria-hidden />
+          {summaryOpen ? "Ẩn tóm tắt đơn hàng" : "Hiện tóm tắt đơn hàng"}
+          <ChevronDownIcon className={clsx("size-4 transition-transform", summaryOpen && "rotate-180")} aria-hidden />
+        </span>
+        <span className="text-base font-semibold">{current.total.formatted}</span>
+      </button>
 
-        <fieldset className="grid gap-3">
-          <legend className="mb-2 font-semibold">Địa chỉ giao hàng</legend>
-          <Field label="Tỉnh/Thành phố" error={issueFor("province_code")}>
-            <select
-              className={field}
-              required
-              value={form.province_code}
-              onChange={(e) => setForm((f) => ({ ...f, province_code: e.target.value, ward_code: "" }))}
-            >
-              <option value="">Chọn tỉnh/thành</option>
-              {provinces.map((p) => (
-                <option key={p.code} value={p.code}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Phường/Xã" error={issueFor("ward_code")}>
-            <select
-              className={field}
-              required
-              value={form.ward_code}
-              onChange={(e) => set("ward_code", e.target.value)}
-              disabled={!wards.length}
-            >
-              <option value="">Chọn phường/xã</option>
-              {wards.map((w) => (
-                <option key={w.code} value={w.code}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Số nhà, đường" error={issueFor("street_line")}>
-            <input
-              className={field}
-              required
-              maxLength={255}
-              value={form.street_line}
-              onChange={(e) => set("street_line", e.target.value)}
-              autoComplete="street-address"
-            />
-          </Field>
-        </fieldset>
-
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 font-semibold">Giao hàng</legend>
-          {current.shipping_options.length === 0 ? <p className="text-sm text-neutral-500">Chọn địa chỉ để xem cách giao.</p> : null}
-          {current.shipping_options.map((option) => (
-            <label key={option.code} className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="shipping_method"
-                value={option.code}
-                checked={form.shipping_method === option.code}
-                onChange={() => set("shipping_method", option.code)}
-              />
-              <span className="flex-1">{option.label}</span>
-              <span>{option.fee.formatted}</span>
-            </label>
-          ))}
-          {issueFor("shipping_method") ? <p className="text-sm text-red-600">{issueFor("shipping_method")}</p> : null}
-        </fieldset>
-
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 font-semibold">Thanh toán</legend>
-          {current.payment_methods.map((method) => (
-            <label key={method.code} className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="payment_method"
-                value={method.code}
-                checked={form.payment_method === method.code}
-                onChange={() => set("payment_method", method.code)}
-              />
-              {method.label}
-            </label>
-          ))}
-          {issueFor("payment_method") ? <p className="text-sm text-red-600">{issueFor("payment_method")}</p> : null}
-        </fieldset>
-
-        <ExtraFields
-          fields={current.extra_fields}
-          values={extra}
-          onChange={(f, value) => setExtra((all) => ({ ...all, [f.plugin]: { ...all[f.plugin], [f.key]: value } }))}
-          errorFor={(name) => issues.find((i) => i.field === name)?.message}
-        />
-
-        <Field label="Ghi chú" error={issueFor("note")}>
-          <textarea className={field} maxLength={500} value={form.note} onChange={(e) => set("note", e.target.value)} />
-        </Field>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.marketing_email} onChange={(e) => set("marketing_email", e.target.checked)} />
-          Nhận email ưu đãi
-        </label>
+      <div
+        id="checkout-summary"
+        className={clsx(
+          "border-b border-neutral-200 bg-neutral-100 lg:col-start-2 lg:row-start-1 lg:block lg:border-b-0 lg:border-l",
+          !summaryOpen && "hidden",
+        )}
+      >
+        <div className="px-4 py-6 lg:sticky lg:top-0 lg:max-w-[30rem] lg:px-10 lg:py-12">{summary}</div>
       </div>
 
-      <aside className="grid content-start gap-3 rounded-lg border p-4 text-sm">
-        <ul className="grid gap-2">
-          {current.lines.map((line) => (
-            <li key={line.variant_id} className="flex justify-between gap-2">
-              <span>
-                {line.name} × {line.quantity}
+      <div className="bg-white lg:col-start-1 lg:row-start-1">
+        <div className="ml-auto grid w-full max-w-[36rem] content-start gap-8 px-4 py-6 lg:px-10 lg:py-12">
+          <fieldset className="grid gap-3">
+            <legend className="mb-3 text-xl font-semibold">Liên hệ</legend>
+            <Field label="Họ tên" error={issueFor("full_name")}>
+              <input
+                className={field}
+                required
+                maxLength={120}
+                value={form.full_name}
+                onChange={(e) => set("full_name", e.target.value)}
+                autoComplete="name"
+              />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Số điện thoại" error={issueFor("phone")}>
+                <input
+                  className={field}
+                  required
+                  maxLength={20}
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => set("phone", e.target.value)}
+                  autoComplete="tel"
+                />
+              </Field>
+              <Field label="Email (không bắt buộc)" error={issueFor("email")}>
+                <input
+                  className={field}
+                  maxLength={190}
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => set("email", e.target.value)}
+                  autoComplete="email"
+                />
+              </Field>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={form.marketing_email} onChange={(e) => set("marketing_email", e.target.checked)} />
+              Nhận ưu đãi và tin mới qua email
+            </label>
+          </fieldset>
+
+          <fieldset className="grid gap-3">
+            <legend className="mb-3 text-xl font-semibold">Địa chỉ nhận hàng</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Tỉnh/Thành phố" error={issueFor("province_code")}>
+                <select
+                  className={field}
+                  required
+                  value={form.province_code}
+                  onChange={(e) => setForm((f) => ({ ...f, province_code: e.target.value, ward_code: "" }))}
+                >
+                  <option value="">Chọn tỉnh/thành</option>
+                  {provinces.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Phường/Xã" error={issueFor("ward_code")}>
+                <select
+                  className={field}
+                  required
+                  value={form.ward_code}
+                  onChange={(e) => set("ward_code", e.target.value)}
+                  disabled={!wards.length}
+                >
+                  <option value="">Chọn phường/xã</option>
+                  {wards.map((w) => (
+                    <option key={w.code} value={w.code}>
+                      {w.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <Field label="Số nhà, đường" error={issueFor("street_line")}>
+              <input
+                className={field}
+                required
+                maxLength={255}
+                value={form.street_line}
+                onChange={(e) => set("street_line", e.target.value)}
+                autoComplete="street-address"
+              />
+            </Field>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-3 text-xl font-semibold">Phương thức vận chuyển</legend>
+            {current.shipping_options.length === 0 ? (
+              <p className="rounded-md bg-neutral-100 p-4 text-sm text-neutral-600">Nhập địa chỉ để xem cách giao.</p>
+            ) : (
+              <Choices>
+                {current.shipping_options.map((option) => (
+                  <Choice key={option.code} checked={form.shipping_method === option.code}>
+                    <input
+                      type="radio"
+                      name="shipping_method"
+                      value={option.code}
+                      checked={form.shipping_method === option.code}
+                      onChange={() => set("shipping_method", option.code)}
+                      className="accent-black"
+                    />
+                    <span className="flex-1">{option.label}</span>
+                    <span className="font-medium">{option.fee.formatted}</span>
+                  </Choice>
+                ))}
+              </Choices>
+            )}
+            {issueFor("shipping_method") ? <p className="mt-2 text-sm text-red-600">{issueFor("shipping_method")}</p> : null}
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-1 text-xl font-semibold">Thanh toán</legend>
+            <p className="mb-3 text-sm text-neutral-500">Mọi giao dịch đều được bảo mật.</p>
+            <Choices>
+              {current.payment_methods.map((method) => (
+                <Choice key={method.code} checked={form.payment_method === method.code}>
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    value={method.code}
+                    checked={form.payment_method === method.code}
+                    onChange={() => set("payment_method", method.code)}
+                    className="accent-black"
+                  />
+                  <span className="flex-1">{method.label}</span>
+                </Choice>
+              ))}
+            </Choices>
+            {issueFor("payment_method") ? <p className="mt-2 text-sm text-red-600">{issueFor("payment_method")}</p> : null}
+          </fieldset>
+
+          <ExtraFields
+            fields={current.extra_fields}
+            values={extra}
+            onChange={(f, value) => setExtra((all) => ({ ...all, [f.plugin]: { ...all[f.plugin], [f.key]: value } }))}
+            errorFor={(name) => issues.find((i) => i.field === name)?.message}
+          />
+
+          <Field label="Ghi chú" error={issueFor("note")}>
+            <textarea className={field} rows={2} maxLength={500} value={form.note} onChange={(e) => set("note", e.target.value)} />
+          </Field>
+
+          {current.rejected_vouchers.length ? (
+            <p className="text-sm text-amber-700">Mã không dùng được: {current.rejected_vouchers.map((v) => v.code).join(", ")}</p>
+          ) : null}
+          {message ? (
+            <p role="alert" className="text-sm text-red-600">
+              {message}
+            </p>
+          ) : null}
+
+          <div className="flex flex-col-reverse items-center gap-4 border-t border-neutral-200 pt-6 sm:flex-row sm:justify-between">
+            <Link href="/gio-hang" className="flex items-center gap-1 text-sm hover:underline">
+              <ChevronLeftIcon className="size-4" aria-hidden />
+              Quay lại giỏ hàng
+            </Link>
+            <button
+              type="submit"
+              disabled={pending || !current.cart_ready}
+              className="w-full rounded-md bg-black px-8 py-4 font-medium text-white hover:bg-neutral-800 disabled:opacity-50 sm:w-auto"
+            >
+              {pending ? "Đang đặt hàng…" : "Đặt hàng"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+/** Tóm tắt đơn: dòng (ảnh + huy hiệu số lượng + phân loại), mã giảm giá của giỏ, ví voucher, các số tiền. */
+function OrderSummary({
+  quote,
+  codes,
+  onCodes,
+  wallet,
+}: {
+  quote: Quote;
+  codes: string[];
+  onCodes: (codes: string[]) => void;
+  wallet: React.ReactNode;
+}) {
+  const [code, setCode] = useState("");
+  const [voucherMessage, setVoucherMessage] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  // Ô mã nằm trong form đặt hàng: Enter/nút "Áp dụng" chỉ áp mã, không đặt hàng.
+  const apply = (next: string[]) =>
+    start(async () => {
+      const result = await applyVouchers(next);
+      if (!result.ok) {
+        setVoucherMessage(result.message);
+        return;
+      }
+      notifyCartChanged(result.itemCount);
+      const rejected = result.rejected ?? [];
+      setVoucherMessage(rejected.length ? rejected.map((r) => `${r.code}: ${r.reason}`).join("; ") : null);
+      onCodes(next.filter((c) => !rejected.some((r) => r.code === c)));
+      setCode("");
+    });
+
+  return (
+    <section className="grid gap-5 text-sm" aria-label="Tóm tắt đơn hàng">
+      <ul className="grid gap-4">
+        {quote.lines.map((line) => (
+          <li key={line.variant_id} className="flex items-center gap-4">
+            <span className="relative shrink-0">
+              {line.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={line.image_url}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-16 rounded-lg border border-neutral-200 bg-white object-cover"
+                />
+              ) : (
+                <span className="block size-16 rounded-lg border border-neutral-200 bg-white" aria-hidden />
+              )}
+              <span
+                className="absolute -top-2 -right-2 min-w-5 rounded-full bg-neutral-600 px-1.5 text-center text-xs leading-5 font-medium text-white"
+                aria-label={`Số lượng ${line.quantity}`}
+              >
+                {line.quantity}
               </span>
-              <span>{line.total.formatted}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="grid grid-cols-2 gap-1 border-t pt-3">
-          <dt>Tạm tính</dt>
-          <dd className="text-right">{current.subtotal.formatted}</dd>
-          {current.adjustments.map((a) => (
-            <Row key={`${a.type}:${a.code}`} label={a.label} value={a.amount.formatted} />
-          ))}
-          <dt>Phí giao</dt>
-          <dd className="text-right">{current.shipping_fee?.formatted ?? "—"}</dd>
-          <dt className="font-semibold">Tổng</dt>
-          <dd className="text-right font-semibold" data-total={current.total.amount}>
-            {current.total.formatted}
-          </dd>
-        </dl>
-        {wallet ? <VoucherWallet wallet={wallet} codes={voucherCodes} onApplied={() => setVoucherRevision((r) => r + 1)} /> : null}
-        {current.rejected_vouchers.length ? (
-          <p className="text-amber-700">Mã không dùng được: {current.rejected_vouchers.map((v) => v.code).join(", ")}</p>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{line.name}</span>
+              {line.variant_label ? <span className="block text-xs text-neutral-500">{line.variant_label}</span> : null}
+            </span>
+            <span className="shrink-0">{line.total.formatted}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="grid gap-2 border-t border-neutral-200 pt-5">
+        <div className="flex gap-3">
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              if (code.trim()) apply([...codes, code]);
+            }}
+            placeholder="Mã giảm giá"
+            aria-label="Mã giảm giá"
+            maxLength={64}
+            className="min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-3 py-2.5 outline-none focus:border-black focus:ring-1 focus:ring-black"
+          />
+          <button
+            type="button"
+            disabled={!code.trim() || pending}
+            onClick={() => apply([...codes, code])}
+            className="rounded-md border border-neutral-300 bg-white px-4 font-medium disabled:opacity-50"
+          >
+            Áp dụng
+          </button>
+        </div>
+        {codes.length ? (
+          <ul className="flex flex-wrap gap-2">
+            {codes.map((applied) => (
+              <li key={applied} className="flex items-center gap-1 rounded bg-neutral-200 px-2 py-1 text-xs font-medium">
+                {applied}
+                <button type="button" aria-label={`Bỏ mã ${applied}`} onClick={() => apply(codes.filter((c) => c !== applied))}>
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
         ) : null}
-        {message ? (
-          <p role="alert" className="text-red-600">
-            {message}
+        {voucherMessage ? (
+          <p role="alert" className="text-amber-700">
+            {voucherMessage}
           </p>
         ) : null}
-        <button
-          type="submit"
-          disabled={pending || !current.cart_ready}
-          className="rounded-full bg-black px-6 py-3 text-white disabled:opacity-50"
-        >
-          {pending ? "Đang đặt hàng…" : "Đặt hàng"}
-        </button>
-      </aside>
-    </form>
+        {wallet}
+      </div>
+
+      <dl className="grid grid-cols-[1fr_auto] gap-2 border-t border-neutral-200 pt-5">
+        <dt>Tạm tính</dt>
+        <dd className="text-right">{quote.subtotal.formatted}</dd>
+        {quote.adjustments.map((a) => (
+          <Row key={`${a.type}:${a.code}`} label={a.label} value={a.amount.formatted} />
+        ))}
+        <dt>Phí giao</dt>
+        <dd className="text-right">{quote.shipping_fee?.formatted ?? "Nhập địa chỉ"}</dd>
+        <dt className="pt-3 text-lg font-semibold">Tổng</dt>
+        <dd className="flex items-baseline justify-end gap-2 pt-3">
+          <span className="text-xs text-neutral-500">{quote.total.currency}</span>
+          <span className="text-lg font-semibold" data-total={quote.total.amount}>
+            {quote.total.formatted}
+          </span>
+        </dd>
+      </dl>
+    </section>
+  );
+}
+
+function Choices({ children }: { children: React.ReactNode }) {
+  return <div className="overflow-hidden rounded-md border border-neutral-300 bg-white">{children}</div>;
+}
+
+function Choice({ checked, children }: { checked: boolean; children: React.ReactNode }) {
+  return (
+    <label
+      className={clsx(
+        "flex min-h-14 cursor-pointer items-center gap-3 border-neutral-300 px-4 py-3 text-sm [&+&]:border-t",
+        checked && "relative bg-neutral-50 outline outline-1 -outline-offset-1 outline-black",
+      )}
+    >
+      {children}
+    </label>
   );
 }
 
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
-    <label className="grid gap-1 text-sm">
+    <label className="grid gap-1 text-sm text-neutral-600">
       {label}
       {children}
       {error ? <span className="text-red-600">{error}</span> : null}

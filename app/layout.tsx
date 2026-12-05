@@ -1,5 +1,6 @@
 import { Footer } from "components/layout/footer";
 import { Navbar } from "components/layout/navbar";
+import { SiteChrome } from "components/layout/site-chrome";
 import { GeistSans } from "geist/font/sans";
 import { storefrontOrigin } from "lib/vanishop/config";
 import { getStore } from "lib/vanishop/store";
@@ -23,9 +24,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={store.locale.current} className={GeistSans.variable}>
       <body className="bg-neutral-50 text-black selection:bg-teal-300">
-        <Navbar store={store} />
+        <SiteChrome>
+          <Navbar store={store} />
+        </SiteChrome>
         <main>{children}</main>
-        <Footer store={store} />
+        <SiteChrome>
+          <Footer store={store} />
+        </SiteChrome>
         <TrackingScripts />
       </body>
     </html>

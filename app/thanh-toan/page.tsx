@@ -1,3 +1,4 @@
+import { ShoppingBagIcon } from "@heroicons/react/24/outline";
 import { CheckoutForm } from "components/checkout/checkout-form";
 import { TrackEvent } from "components/tracking/track-event";
 import { trackingOf } from "lib/catalog/tracking-data";
@@ -24,8 +25,18 @@ export default async function CheckoutPage() {
   const wallet = pluginSettings(store, COUPON_CODE_PLUGIN) ? await getWallet() : null;
   const me = await getMe();
   return (
-    <div className="mx-auto max-w-screen-lg px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold">Thanh toán</h1>
+    <div className="bg-white">
+      <header className="border-b border-neutral-200">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 lg:px-10">
+          <Link href="/" className="text-xl font-semibold tracking-tight">
+            {store.name}
+          </Link>
+          <Link href="/gio-hang" aria-label="Quay lại giỏ hàng" title="Quay lại giỏ hàng" className="p-2">
+            <ShoppingBagIcon className="size-5" aria-hidden />
+          </Link>
+        </div>
+      </header>
+      <h1 className="sr-only">Thanh toán</h1>
       <TrackEvent name="begin_checkout" data={trackingOf(cart)?.begin_checkout} />
       {store.guest_checkout || me ? (
         <CheckoutForm
@@ -36,7 +47,7 @@ export default async function CheckoutPage() {
           contact={me ? { full_name: me.full_name ?? "", phone: me.phone ?? "", email: me.email ?? "" } : null}
         />
       ) : (
-        <p>
+        <p className="mx-auto max-w-xl px-4 py-16 text-center">
           Cửa hàng yêu cầu đăng nhập để đặt hàng.{" "}
           <Link href="/tai-khoan/dang-nhap?quay-lai=/thanh-toan" className="underline">
             Đăng nhập

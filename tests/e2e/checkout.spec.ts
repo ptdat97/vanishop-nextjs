@@ -41,7 +41,16 @@ test("thêm vào giỏ, dùng mã từ ví voucher, sang thanh toán", async ({ 
 
   await page.getByRole("link", { name: "Thanh toán" }).click();
   await expect(page).toHaveURL(/\/thanh-toan$/);
-  await expect(page.getByRole("heading", { name: "Thanh toán" })).toBeVisible();
+  // Checkout một trang: đầu trang tối giản (không menu site), tóm tắt có ảnh/số lượng.
+  await expect(page.getByRole("heading", { name: "Thanh toán" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Đặt hàng" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Tóm tắt đơn hàng" })
+      .getByLabel(/^Số lượng \d+$/)
+      .first(),
+  ).toBeVisible();
+  await expect(page.locator("footer")).toHaveCount(0);
 });
 
 test.describe(() => {

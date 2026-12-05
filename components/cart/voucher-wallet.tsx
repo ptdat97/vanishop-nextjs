@@ -72,7 +72,9 @@ export function VoucherWallet({ wallet, codes, onApplied }: { wallet: Wallet; co
             ) : null}
             {voucher.message ? <p className="text-xs text-amber-700">{voucher.message}</p> : null}
             {voucher.expires_at ? (
-              <p className="text-xs text-neutral-500">HSD: {new Date(voucher.expires_at).toLocaleDateString("vi-VN")}</p>
+              <p className="text-xs text-neutral-500">
+                HSD: {voucher.expires_at /* GAP-G43: chuỗi hiển thị sẵn của cửa hàng, không phải ISO-8601 */}
+              </p>
             ) : null}
           </li>
         ))}

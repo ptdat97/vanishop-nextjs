@@ -398,3 +398,19 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Bối cảnh: G20 đã công bố cấu hình công khai của `vani.tracking-pixels` qua `GET /store` (mã Meta/GA4/GTM, cách hỏi đồng ý).
 - Thực tế: dữ liệu sự kiện (`view_item`, `view_item_list`, `search`, `begin_checkout`, `purchase` với `event_id` khớp sự kiện server) do `Payloads` của plugin dựng trong slot Blade; script đồng ý cookie, tải mã và ánh xạ tên sự kiện Meta là script inline trong `head.blade.php`. Storefront ngoài phải viết lại cả hai → hai nguồn sự thật.
 - Đề xuất: plugin trả dữ liệu sự kiện qua `StorefrontEnricher` (`extensions.vani.tracking-pixels.events` trên sản phẩm, thẻ sản phẩm/danh sách, giỏ, đơn) và tách script inline thành asset tĩnh của plugin (`tracking.js`) để Blade và storefront ngoài dùng chung.
+
+### G42 — Dòng báo giá checkout không có ảnh và phân loại
+
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.173, vanishop `92dad8b2`)** / N2
+- Quyết định: Owner chọn thêm vào quote (2026-12-05), khi làm lại trang thanh toán theo bố cục checkout một trang kiểu Shopify cho cả Blade và Next.
+- Endpoint: `POST /checkout/{cart}/quote`
+- Thực tế (Core 0.5.172): `lines[]` chỉ có `name`, `sku`, số lượng, tiền. Tóm tắt đơn kiểu Shopify cần ảnh + phân loại: Next lấy được từ giỏ, còn Blade chỉ nhận `$quote` — đưa riêng dữ liệu giỏ vào view là hai nguồn (trái AF3).
+- Đã sửa: `lines[]` thêm `variant_label` và `image_url` (như dòng giỏ) từ `CheckoutPresenter` dùng chung Blade/API; `BladeApiParityTest` đối chiếu với dòng giỏ. Next: `components/checkout/checkout-form.tsx` (`OrderSummary`), `tests/contract/cart-checkout.test.ts` (G42).
+
+### G43 — `expires_at` của `vani.coupon-code` là chuỗi hiển thị, không phải thời điểm ISO-8601
+
+- Mức / Trạng thái / Giai đoạn: minor / **Open** / N2
+- Endpoint: `GET /x/vani-coupon-code/carts/{cart}/wallet`, `GET /x/vani-coupon-code/mine`, `GET /x/vani-coupon-code/products/{product}`
+- Thực tế: `CouponPresenter` trả `expires_at` = `StoreClock::format(...)` (vd. `31/12/2026 23:59`, định dạng hiển thị của cửa hàng). Schema chỉ ghi `string|null`, không có `format`. Quy ước API (`docs/06-api/api.md`, plugin-system §10b) là thời điểm theo ISO-8601 giờ cửa hàng (`StoreClock::iso()`), như `payment.expires_at`. Client parse thành `Date` → "Invalid Date" (thấy ở tóm tắt checkout mới, 2026-12-05).
+- Đề xuất: `expires_at` theo ISO-8601 (`format: date-time`), thêm `expires_label` (chuỗi hiển thị) cho view Blade và client cần câu sẵn — hoặc giữ chuỗi và đổi tên/ghi rõ trong schema. Chờ Owner duyệt.
+- Workaround tạm: Next in nguyên chuỗi như Blade (`// GAP-G43` ở `components/cart/voucher-wallet.tsx`, `app/tai-khoan/ma-giam-gia/page.tsx`).

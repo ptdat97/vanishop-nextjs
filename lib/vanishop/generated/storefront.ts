@@ -4068,6 +4068,10 @@ export interface components {
                 variant_id: number;
                 sku?: string;
                 name?: string;
+                /** @description Phân loại của SKU, các giá trị tuỳ chọn nối " / " (vd. "Be / XL"); rỗng khi không có (0.5.173). */
+                variant_label?: string;
+                /** @description Ảnh của SKU như dòng giỏ (0.5.173). */
+                image_url?: string | null;
                 quantity: number;
                 unit_price?: {
                     amount: number;

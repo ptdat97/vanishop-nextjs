@@ -100,6 +100,11 @@ describe("giỏ vãng lai", () => {
       }),
     ).data;
     expect(quote.cart_ready).toBe(true);
+    // G42 (Core 0.5.173): dòng báo giá có ảnh + phân loại như dòng giỏ, cho tóm tắt đơn.
+    for (const line of quote.lines) {
+      expect(typeof line.variant_label).toBe("string");
+      expect(line).toHaveProperty("image_url");
+    }
     expect(quote.shipping_options.length).toBeGreaterThan(0);
     expect(quote.payment_methods.length).toBeGreaterThan(0);
   });

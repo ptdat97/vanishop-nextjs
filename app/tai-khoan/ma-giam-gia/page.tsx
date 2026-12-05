@@ -45,7 +45,9 @@ function VoucherList({ title, items, empty, muted = false }: { title: string; it
                 </ul>
               ) : null}
               <p className="text-xs text-neutral-500">
-                {voucher.expires_at ? `HSD: ${new Date(voucher.expires_at).toLocaleDateString("vi-VN")}` : "Không giới hạn thời gian"}
+                {voucher.expires_at
+                  ? `HSD: ${voucher.expires_at}` /* GAP-G43: chuỗi hiển thị sẵn, không phải ISO-8601 */
+                  : "Không giới hạn thời gian"}
                 {voucher.remaining !== null ? ` · Còn ${voucher.remaining} lượt` : ""}
               </p>
             </li>
