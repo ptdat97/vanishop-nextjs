@@ -15,6 +15,8 @@ npm run dev                     # http://localhost:3000
 
 Triển khai: BFF gọi VaniShop thay trình duyệt và chuyển IP/trình duyệt của khách qua `X-Forwarded-For`, `User-Agent`. Thêm IP máy chủ Next vào `VANI_TRUSTED_PROXIES` của VaniShop, nếu không mọi khách dùng chung hạn mức rate limit (giỏ, checkout) và lượt xem bị gộp. Next phải đứng sau proxy đặt `X-Forwarded-For` đáng tin.
 
+Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_CUSTOMER_VERIFY_URL=<storefront>/tai-khoan/dang-ky/xac-minh/{token}`, `VANI_CUSTOMER_RESET_URL=<storefront>/tai-khoan/dat-lai-mat-khau/{token}`, `VANI_CUSTOMER_VERIFY_EMAIL_URL=<storefront>/tai-khoan/xac-minh-email/{token}`.
+
 ## Lệnh
 
 | Lệnh                    | Việc                                                                                                                                                           |

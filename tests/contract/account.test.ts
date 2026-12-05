@@ -1,0 +1,138 @@
+/**
+ * Tài khoản khách: đăng ký → hồ sơ, địa chỉ, nhận tin, gộp giỏ khi đăng nhập, đơn, xuất dữ liệu, đăng xuất, xoá
+ * tài khoản. Tạo khách thật trong VaniShop (xoá ở cuối) → chỉ chạy khi `VANISHOP_CONTRACT_WRITE=1`.
+ */
+import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
+import { contract } from "lib/vanishop/contract";
+import type { paths as CouponPaths } from "lib/vanishop/generated/plugins/CouponCode";
+import { VaniApiError } from "lib/vanishop/errors";
+import { describe, expect, it } from "vitest";
+
+const guest = storefrontApi();
+
+async function buyableVariant(): Promise<number> {
+  const list = unwrap(await guest.GET("/products", { params: { query: { per_page: 30 } } })).data;
+  for (const card of list.filter((p) => p.in_stock && !p.price_hidden)) {
+    const product = unwrap(await guest.GET("/products/{slug}", { params: { path: { slug: card.slug } } })).data;
+    const variant = product.variants.find((v) => v.is_active && v.availability === "in_stock" && v.price);
+    if (variant && product.purchase.is_purchasable) return variant.id;
+  }
+  throw new Error("dữ liệu demo cần ít nhất một SKU còn hàng");
+}
+
+async function status(promise: Promise<unknown>): Promise<string> {
+  const error = await promise.then(() => null).catch((e: unknown) => e);
+  return error instanceof VaniApiError ? `${error.status} ${error.code}` : "ok";
+}
+
+describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách (ghi dữ liệu thật)", () => {
+  it("đăng ký, hồ sơ, địa chỉ, nhận tin, gộp giỏ, đơn, xuất dữ liệu, đăng xuất, xoá tài khoản", async () => {
+    const stamp = Date.now().toString().slice(-8);
+    const email = `nextjs-contract-${stamp}@example.test`;
+    const password = `mk-${stamp}-abc`;
+    const registered = unwrap(
+      await guest.POST("/auth/register", {
+        body: { full_name: "Khách Hợp Đồng", email, phone: `09${stamp}`, password, password_confirmation: password, device: "contract" },
+      }),
+    );
+    // Demo tự chấp nhận đăng ký; cửa hàng bắt xác minh trả 202 (không có meta) → không kiểm tiếp được.
+    expect("meta" in registered).toBe(true);
+    const first = (registered as { meta: { token: string } }).meta.token;
+    let me = storefrontApi({ customerToken: first });
+
+    const profile = unwrap(await me.PATCH("/me", { body: { full_name: "Khách Đã Sửa", gender: "female" } })).data;
+    expect(profile.full_name).toBe("Khách Đã Sửa");
+
+    const province = unwrap(await guest.GET("/address/provinces")).data[0]!;
+    const ward = unwrap(await guest.GET("/address/provinces/{province}/wards", { params: { path: { province: province.code } } })).data[0]!;
+    const address = unwrap(
+      await me.POST("/me/addresses", {
+        body: {
+          full_name: "Người Nhận",
+          phone: "0912345678",
+          province_code: province.code,
+          ward_code: ward.code,
+          street_line: "1 Đường Thử",
+        },
+      }),
+    ).data;
+    expect(address.province_name).toBe(province.name);
+    const edited = unwrap(
+      await me.PATCH("/me/addresses/{address}", { params: { path: { address: address.id } }, body: { is_default: true } }),
+    ).data;
+    expect(edited.is_default).toBe(true);
+    unwrap(await me.DELETE("/me/addresses/{address}", { params: { path: { address: address.id } } }));
+    expect(unwrap(await me.GET("/me/addresses")).data).toEqual([]);
+
+    const consents = unwrap(await me.PUT("/me/consents", { body: { channel: "email", purpose: "marketing", granted: true } })).data;
+    expect(consents.find((c) => c.channel === "email")?.granted).toBe(true);
+
+    // Đăng xuất: token cũ hết hiệu lực.
+    unwrap(await me.POST("/auth/logout", {}));
+    expect(await status(me.GET("/me").then(unwrap))).toBe("401 customer.unauthenticated");
+
+    // Giỏ vãng lai gộp vào tài khoản khi đăng nhập.
+    const created = unwrap(await guest.POST("/carts", {}));
+    const cartApi = storefrontApi({ cartToken: created.meta.token });
+    const variant = await buyableVariant();
+    unwrap(
+      await cartApi.POST("/carts/{cart}/lines", {
+        params: { path: { cart: created.data.id } },
+        body: { variant_id: variant, quantity: 1 },
+      }),
+    );
+    const session = unwrap(await cartApi.POST("/auth/login", { body: { email, password, device: "contract", cart_id: created.data.id } }));
+    me = storefrontApi({ customerToken: session.meta.token });
+    const cart = unwrap(await me.GET("/me/cart")).data;
+    expect(cart.lines.map((l) => l.variant_id)).toContain(variant);
+
+    const orders = unwrap(await me.GET("/me/orders", { params: { query: { page: 1, per_page: 10 } } }));
+    expect(orders.meta.total).toBe(0);
+    expect(unwrap(await me.GET("/me/export"))).toBeTruthy();
+
+    const check = unwrap(await me.GET("/me/delete")).data;
+    expect(check.deletable).toBe(true);
+    unwrap(await me.POST("/me/delete", { body: { password } }));
+    expect(await status(me.GET("/me").then(unwrap))).toBe("401 customer.unauthenticated");
+  });
+
+  it.fails("GAP-G28, GAP-G29: ví voucher nhận Bearer; phản hồi đăng nhập có gộp giỏ khớp schema đóng", async () => {
+    const stamp = Date.now().toString().slice(-8);
+    const email = `nextjs-gap-${stamp}@example.test`;
+    const password = `mk-${stamp}-abc`;
+    unwrap(
+      await guest.POST("/auth/register", {
+        body: { full_name: "Khách Gap", email, phone: `07${stamp}`, password, password_confirmation: password },
+      }),
+    );
+    const created = unwrap(await guest.POST("/carts", {}));
+    const raw = await fetch(`${process.env.VANISHOP_URL ?? "http://vanishop.test"}/api/storefront/v1/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Vani-Cart-Token": created.meta.token },
+      body: JSON.stringify({ email, password, cart_id: created.data.id }),
+    });
+    const session = (await raw.json()) as { meta: { token: string } };
+    const me = storefrontApi({ customerToken: session.meta.token });
+    try {
+      const login = contract().validate("POST", "/api/storefront/v1/auth/login", raw.status, session);
+      const cart = unwrap(await me.GET("/me/cart")).data;
+      const wallet = await status(
+        pluginApi<CouponPaths>("/x/vani-coupon-code", { customerToken: session.meta.token })
+          .GET("/carts/{cart}/wallet", { params: { path: { cart: cart.id } } })
+          .then(unwrap),
+      );
+      expect({ wallet, undocumented: login.status === "valid" ? (login.undocumented ?? []) : ["invalid"] }).toEqual({
+        wallet: "ok",
+        undocumented: [],
+      });
+    } finally {
+      unwrap(await me.POST("/me/delete", { body: { password } }));
+    }
+  });
+
+  it("đăng nhập sai → 401 customer.invalid_credentials", async () => {
+    expect(
+      await status(guest.POST("/auth/login", { body: { email: "khong-co@example.test", password: "sai-mat-khau" } }).then(unwrap)),
+    ).toBe("401 customer.invalid_credentials");
+  });
+});

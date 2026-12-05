@@ -2,7 +2,9 @@ import { CheckoutForm } from "components/checkout/checkout-form";
 import { getCart } from "lib/vanishop/cart";
 import { getProvinces, quote } from "lib/vanishop/checkout";
 import { COUPON_CODE_PLUGIN, getWallet } from "lib/vanishop/coupons";
+import { getMe } from "lib/vanishop/account";
 import { getStore, pluginSettings } from "lib/vanishop/store";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -18,14 +20,25 @@ export default async function CheckoutPage() {
   const [provinces, initial, store] = await Promise.all([getProvinces(), quote({}), getStore()]);
   if (!initial) redirect("/gio-hang");
   const wallet = pluginSettings(store, COUPON_CODE_PLUGIN) ? await getWallet() : null;
+  const me = await getMe();
   return (
     <div className="mx-auto max-w-screen-lg px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold">Thanh toán</h1>
-      {store.guest_checkout ? (
-        <CheckoutForm provinces={provinces} initialQuote={initial} wallet={wallet} voucherCodes={cart.voucher_codes} />
+      {store.guest_checkout || me ? (
+        <CheckoutForm
+          provinces={provinces}
+          initialQuote={initial}
+          wallet={wallet}
+          voucherCodes={cart.voucher_codes}
+          contact={me ? { full_name: me.full_name ?? "", phone: me.phone ?? "", email: me.email ?? "" } : null}
+        />
       ) : (
-        // Cửa hàng bắt đăng nhập mới được đặt: đăng nhập ở N3.
-        <p>Cửa hàng yêu cầu đăng nhập để đặt hàng.</p>
+        <p>
+          Cửa hàng yêu cầu đăng nhập để đặt hàng.{" "}
+          <Link href="/tai-khoan/dang-nhap?quay-lai=/thanh-toan" className="underline">
+            Đăng nhập
+          </Link>
+        </p>
       )}
     </div>
   );

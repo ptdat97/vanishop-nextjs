@@ -242,3 +242,24 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Thực tế: `GET /x/vani-coupon-code/carts/{cart}/wallet` trả `data[].discount` = `{amount, currency, formatted}` đúng quy ước tiền, nhưng `custom/plugin/CouponCode/schemas/wallet.json` chỉ khai `amount`, `formatted`. Lớp kiểm hợp đồng của Next báo `$.data[].discount.currency` không có trong schema (cùng loại G17, nhưng `StorefrontApiContractTest` chế độ đóng chưa áp cho API của plugin).
 - Đề xuất: thêm `currency` (bắt buộc) vào schema của plugin; cân nhắc cho helper `StorefrontApiContract` của plugin dùng chế độ đóng.
 - Workaround tạm: không cần — Next chỉ hiện `formatted`.
+
+### G27 — `GET /me/delete` → `blockers[]` không mô tả phần tử
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N3
+- Thực tế: `responses/deletion.json` khai `blockers: {type: array}` không có `items`; VaniShop trả `{type, reference, label}` (`CustomerRejected::deletionBlocked`). Client không biết dạng phần tử nếu chỉ đọc hợp đồng.
+- Đề xuất: thêm `items` `{type, reference, label}` (bắt buộc) vào schema; cùng dạng cho `details.blockers` của lỗi `customer.deletion_blocked`.
+- Workaround tạm: `app/tai-khoan/xoa/page.tsx#blockerLabel` đọc `label` nếu có (`// GAP-G27`).
+
+### G28 — Ví voucher (plugin CouponCode) không nhận khách đăng nhập
+
+- Mức / Trạng thái / Giai đoạn: major / Open / N3
+- Thực tế: `GET /x/vani-coupon-code/carts/{cart}/wallet` với giỏ của khách đăng nhập (`/me/cart`) + `Authorization: Bearer` → `404 cart.not_found`, trong khi `GET /carts/{cart}` cùng Bearer trả giỏ. Route của plugin thiếu middleware `vani.customer:optional` nên `CartService` không thấy khách là chủ giỏ. Mã 404 cũng chưa khai trong `openapi.json` của plugin. Hệ quả: khách đăng nhập trên storefront ngoài không thấy ví voucher (gồm mã riêng của mình).
+- Đề xuất: thêm `vani.customer:optional` cho route `wallet`; khai 404 trong `openapi.json`. Cân nhắc kiểm tra kiến trúc: route Storefront API của plugin nhận `carts/{cart}` phải có `vani.customer:optional`.
+- Workaround tạm: `lib/vanishop/coupons.ts#getWallet` không gọi ví khi đã đăng nhập (`// GAP-G28`).
+
+### G29 — `POST /auth/login` trả `meta.cart_id` mà schema không mô tả
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N3
+- Thực tế: đăng nhập kèm `cart_id` (gộp giỏ) trả thêm `meta.cart_id`; `responses/customer-session.json` không có trường này (lớp kiểm hợp đồng của Next cảnh báo). Có thể cả `/auth/register`, `/auth/register/verify`, `/auth/register/verify-otp`.
+- Đề xuất: thêm `meta.cart_id` (`string|null`: giỏ của khách sau khi gộp) vào schema; `StorefrontApiContractTest` gọi đăng nhập có `cart_id` để chế độ đóng bắt được.
+- Workaround tạm: không cần — Next đọc giỏ qua `GET /me/cart`.

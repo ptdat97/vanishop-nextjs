@@ -45,14 +45,17 @@ export function CheckoutForm({
   initialQuote,
   wallet,
   voucherCodes,
+  contact,
 }: {
   provinces: Division[];
   initialQuote: Quote;
   /** Ví voucher của plugin `vani.coupon-code` khi đang bật. */
   wallet: Wallet | null;
   voucherCodes: string[];
+  /** Khách đăng nhập: điền sẵn người nhận từ hồ sơ. */
+  contact: { full_name: string; phone: string; email: string } | null;
 }) {
-  const [form, setForm] = useState<Form>(EMPTY);
+  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...contact }));
   const [wards, setWards] = useState<Division[]>([]);
   const [current, setQuote] = useState<Quote>(initialQuote);
   const [issues, setIssues] = useState<CheckoutIssue[]>([]);

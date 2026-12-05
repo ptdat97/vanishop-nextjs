@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { clientOf, storefrontApi, unwrap } from "./client";
 import { VaniApiError } from "./errors";
+import { customerToken } from "./session";
 import type { paths } from "./generated/storefront";
 
 export type Cart = paths["/carts/{cart}"]["get"]["responses"]["200"]["content"]["application/json"]["data"];
@@ -12,22 +13,41 @@ export type CartLine = Cart["lines"][number];
 const CART_COOKIE = "vs_cart";
 const CART_MAX_AGE = 60 * 60 * 24 * 30;
 
-type CartRef = { id: string; token: string };
+/** `token` = token giỏ vãng lai; null = giỏ của khách đăng nhập (nhận diện bằng Bearer). */
+type CartRef = { id: string; token: string | null };
 
 /** Giỏ vãng lai: id (ULID) + token (ADR-022) trong cookie httpOnly — trình duyệt không thấy token. */
-async function cartRef(): Promise<CartRef | null> {
+export async function guestCartRef(): Promise<{ id: string; token: string } | null> {
   const raw = (await cookies()).get(CART_COOKIE)?.value;
   const [id, token] = raw?.split(".") ?? [];
   return id && token && /^[0-9A-Z]{26}$/.test(id) ? { id, token } : null;
 }
 
 async function api(token?: string | null) {
-  return storefrontApi({ cartToken: token, client: clientOf(await headers()) });
+  return storefrontApi({ cartToken: token, customerToken: await customerToken(), client: clientOf(await headers()) });
+}
+
+/** Giỏ đang mở của khách đăng nhập (`GET /me/cart`, VaniShop tạo khi chưa có). Token hết hạn/thu hồi → null. */
+const customerCart = cache(async (): Promise<Cart | null> => {
+  if (!(await customerToken())) return null;
+  try {
+    return unwrap(await (await api()).GET("/me/cart")).data;
+  } catch (error) {
+    if (error instanceof VaniApiError && error.status === 401) return null;
+    throw error;
+  }
+});
+
+async function cartRef(): Promise<CartRef | null> {
+  const mine = await customerCart();
+  return mine ? { id: mine.id, token: null } : guestCartRef();
 }
 
 /** Giỏ hiện tại khi đọc trang (RSC). Giỏ mất/hết hạn → null; cookie cũ được thay ở lần ghi kế tiếp. */
 export const getCart = cache(async (): Promise<Cart | null> => {
-  const ref = await cartRef();
+  const mine = await customerCart();
+  if (mine) return mine;
+  const ref = await guestCartRef();
   if (!ref) return null;
   try {
     return unwrap(await (await api(ref.token)).GET("/carts/{cart}", { params: { path: { cart: ref.id } } })).data;
@@ -37,10 +57,10 @@ export const getCart = cache(async (): Promise<Cart | null> => {
   }
 });
 
-/** Giỏ để ghi (server action): có thì dùng, không thì tạo mới và ghi cookie. */
+/** Giỏ để ghi (server action): khách đăng nhập dùng giỏ của tài khoản; vãng lai có thì dùng, không thì tạo mới và ghi cookie. */
 async function writableCart(): Promise<CartRef> {
   const ref = await cartRef();
-  if (ref && (await getCart()) !== null) return ref;
+  if (ref && (ref.token === null || (await getCart()) !== null)) return ref;
   const created = unwrap(await (await api()).POST("/carts", {}));
   const next = { id: created.data.id, token: created.meta.token };
   (await cookies()).set(CART_COOKIE, `${next.id}.${next.token}`, {

@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { currentCartRef } from "./cart";
 import { clientOf, pluginApi, unwrap } from "./client";
+import { customerToken } from "./session";
 import type { paths } from "./generated/plugins/CouponCode";
 
 /** Plugin `vani.coupon-code`: ví voucher của giỏ (mã công khai + mã riêng, mỗi mã tính thử trên giỏ). */
@@ -15,6 +16,12 @@ export type WalletVoucher = Wallet["data"][number];
 export async function getWallet(): Promise<Wallet | null> {
   const ref = await currentCartRef();
   if (!ref) return null;
-  const api = pluginApi<paths>("/x/vani-coupon-code", { cartToken: ref.token, client: clientOf(await headers()) });
+  // GAP-G28: route ví của plugin không nhận Bearer (thiếu `vani.customer:optional`) → 404 với giỏ của khách đăng nhập.
+  if (ref.token === null) return null;
+  const api = pluginApi<paths>("/x/vani-coupon-code", {
+    cartToken: ref.token,
+    customerToken: await customerToken(),
+    client: clientOf(await headers()),
+  });
   return unwrap(await api.GET("/carts/{cart}/wallet", { params: { path: { cart: ref.id } } }));
 }

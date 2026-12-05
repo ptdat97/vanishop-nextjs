@@ -1,4 +1,4 @@
-import { UserIcon } from "@heroicons/react/24/outline";
+import { AccountButton } from "components/account/account-button";
 import { CartButton } from "components/cart/cart-button";
 import { messagesFor } from "lib/messages";
 import { getMenu, themeSettings, type Store } from "lib/vanishop/store";
@@ -65,13 +65,7 @@ export async function Navbar({ store }: { store: Store }) {
           </div>
           <div className="flex justify-end gap-2 md:w-1/3">
             {/* Tài khoản: N3 (cùng URL với Blade). */}
-            <Link
-              href="/tai-khoan"
-              aria-label={t.account}
-              className="flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200"
-            >
-              <UserIcon className="h-4" />
-            </Link>
+            <AccountButton />
             <CartButton label={t.cart} />
           </div>
         </div>
