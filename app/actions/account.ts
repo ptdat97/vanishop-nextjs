@@ -87,19 +87,6 @@ export async function defaultAddressAction(id: number): Promise<FormResult> {
   return run(() => account.updateAddress(id, { is_default: true }), "/tai-khoan/dia-chi", "Đã đặt làm mặc định.");
 }
 
-export async function cancelOrderAction(_: FormResult | null, form: FormData): Promise<FormResult> {
-  const id = text(form, "order");
-  return run(
-    () =>
-      account.cancelOrder(id, {
-        reason_code: (nullable(form, "reason_code") as "changed_mind" | "ordered_by_mistake" | "delivery_timing" | "other" | null) ?? null,
-        reason: nullable(form, "reason"),
-      }),
-    `/tai-khoan/don-hang/${id}`,
-    "Đã huỷ đơn.",
-  );
-}
-
 export async function sendDeletionCodeAction(): Promise<FormResult> {
   try {
     const sent = await account.sendDeletionCode();

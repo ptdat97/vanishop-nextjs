@@ -1234,6 +1234,7 @@ export interface paths {
                         "application/json": components["schemas"]["order"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 429: components["responses"]["RateLimited"];
             };
@@ -1282,6 +1283,7 @@ export interface paths {
                         "application/json": components["schemas"]["order"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
@@ -1337,6 +1339,7 @@ export interface paths {
                         "application/json": components["schemas"]["order"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
@@ -1392,12 +1395,63 @@ export interface paths {
                         "application/json": components["schemas"]["payment"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
                 429: components["responses"]["RateLimited"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order}/returns/form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dữ liệu form đổi/trả
+         * @description 0.5.165 (G37): dòng còn đổi/trả được kèm lựa chọn đổi size/màu cùng mẫu (còn hàng hay không), lý do đổi trả đang bật, hạn — cùng dữ liệu form trên trang đơn Blade. `data: null` khi không còn gì đổi/trả được. Quyền như GET /orders/{order}.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path: {
+                    /** @description Id công khai của đơn (ULID). */
+                    order: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Dữ liệu form. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["return-form"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1476,6 +1530,7 @@ export interface paths {
                         "application/json": components["schemas"]["order"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
@@ -1526,6 +1581,7 @@ export interface paths {
                         "application/json": components["schemas"]["order"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 429: components["responses"]["RateLimited"];
@@ -1581,6 +1637,7 @@ export interface paths {
                         "application/json": components["schemas"]["order"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
@@ -1640,6 +1697,7 @@ export interface paths {
                         "application/json": components["schemas"]["order"];
                     };
                 };
+                401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
                 422: components["responses"]["ValidationFailed"];
@@ -1666,7 +1724,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
                 path: {
                     /** @description Mã cổng thanh toán (plugin). */
                     gateway: string;
@@ -1675,7 +1738,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Chuyển về trang đơn (hoặc trang chủ) của storefront, query `thanh-toan`. */
+                /** @description Chuyển về trang đơn (hoặc trang chủ) của storefront, query `thanh-toan`. Thân rỗng. */
                 302: {
                     headers: {
                         Location?: string;
@@ -4162,6 +4225,8 @@ export interface components {
                 id: string;
                 number: string;
                 status: string;
+                /** @description Nhãn trạng thái theo ngôn ngữ của request (0.5.165, G37). */
+                status_label: string;
                 reason_code?: string | null;
                 /** @description Nhãn lý do theo ngôn ngữ của request (`reason_code` ∈ `vanishop.returns.reasons`). */
                 reason?: string | null;
@@ -4224,6 +4289,37 @@ export interface components {
         /** Khoản thanh toán */
         payment: {
             data: components["schemas"]["payment.v1"];
+        };
+        /** GET /orders/{order}/returns/form */
+        "return-form": {
+            /** @description Dữ liệu form đổi/trả (cùng trang đơn Blade); null khi không còn dòng nào đổi/trả được. */
+            data: {
+                /** @description Dòng còn đổi/trả được. */
+                lines: {
+                    /** @description order_line_id — gửi ở `lines[].order_line_id` của POST /orders/{order}/returns. */
+                    id: number;
+                    name: string;
+                    /** @description Nhãn biến thể đã mua (vd. "Đỏ / M"). */
+                    variant: string;
+                    image_url: string | null;
+                    /** @description Số lượng còn đổi/trả được. */
+                    returnable: number;
+                    /** @description Biến thể đang bán cùng mẫu để đổi size/màu (`exchange_variant_id`); rỗng = không đổi được, chỉ trả. */
+                    exchange_options: {
+                        variant_id: number;
+                        label: string;
+                        /** @description Còn hàng. */
+                        available: boolean;
+                    }[];
+                }[];
+                /** @description Lý do đổi/trả đang bật (Admin → Đổi trả → Lý do đổi trả), theo thứ tự, nhãn theo ngôn ngữ request. */
+                reasons: {
+                    code: string;
+                    label: string;
+                }[];
+                /** @description Hạn đổi/trả ISO-8601 theo múi giờ cửa hàng; null khi chưa có. */
+                deadline: string | null;
+            } | null;
         };
         /** Khách hàng */
         "customer.v1": {

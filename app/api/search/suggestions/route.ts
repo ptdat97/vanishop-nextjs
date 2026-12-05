@@ -3,7 +3,7 @@ import { VaniApiError } from "lib/vanishop/errors";
 import { toStorefrontHref } from "lib/vanishop/links";
 import { NextResponse } from "next/server";
 
-/** BFF cho gợi ý tìm kiếm. Link trả về là đường dẫn của storefront (GAP-G8: API trả URL tuyệt đối của VaniShop). */
+/** BFF cho gợi ý tìm kiếm. Link trả về là đường dẫn của storefront (API trả URL tuyệt đối trên origin của Next — G36). */
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return NextResponse.json({ data: { products: [], categories: [], brands: [] } });

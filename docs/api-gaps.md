@@ -337,3 +337,22 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Workaround tạm: không (Next chỉ bỏ origin VaniShop cho link trong API — G8).
 - Đã sửa: `VANI_STOREFRONT_URL` → URL tuyệt đối của mọi route `storefront.*` (Core và plugin, cả email, sitemap, chuyển hướng) dùng origin của Next, cùng đường dẫn (`Shared\Support\StorefrontOrigin`, qua `URL::formatHostUsing`, nên plugin không phải sửa). Email xác minh/đặt lại mật khẩu/xác minh email đi theo route, không cần đặt từng `VANI_CUSTOMER_*_URL`; huỷ nhận tin mặc định `<storefront>/huy-nhan-tin/{token}`. Return URL cổng: G1. Bằng chứng: `StorefrontHeadlessTest`.
 - Việc của Next (không phải gap): phục vụ đủ các đường dẫn Blade mà link có thể trỏ tới. Còn thiếu: `/tra-cuu-don` (N4), `/yeu-thich` (wishlist vãng lai), trang plugin `/tin-tuc`, `/tin-tuc/{slug}`, `/trang/{slug}`, `/lookbook`, `/lookbook/{slug}`, `/combo`, `/uu-dai` (N5). Menu demo đã có link `/lookbook`, `/tin-tuc` → 404 trên Next đến N5.
+
+### G37 — Thiếu dữ liệu form đổi/trả (lý do, lựa chọn đổi size/màu) và nhãn trạng thái yêu cầu
+
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.165, vanishop `70f51983`) — Owner chọn endpoint form riêng** / N4
+- Endpoint / tính năng: `POST /orders/{order}/returns` cần `reason_code` ("mã lý do đang bật — Admin → Đổi trả → Lý do đổi trả") và `exchange_variant_id` (đổi size/màu cùng mẫu).
+- Thực tế: trang đơn Blade dựng form bằng `Storefront\Application\ReturnFormPresenter`: danh mục lý do theo ngôn ngữ (`Returns::reasons()`), mỗi dòng còn trả được kèm `exchange_options[{variant_id, label, available}]` (biến thể đang bán cùng mẫu, còn hàng hay không), hạn đổi trả. API chỉ có `order.returnable{lines: id → số lượng, deadline}`:
+  - Không có danh sách lý do → client không gửi được `reason_code` hợp lệ (danh mục do Admin sửa, không đoán được).
+  - Dòng đơn chỉ có `variant_id`, không có sản phẩm/slug → không dựng được lựa chọn đổi hàng.
+  - `returns[].status` chỉ có mã (`requested`, `approved`…); Blade dịch bằng `storefront::messages.return_statuses.*`, API không có nhãn (khác `order.status` có `{code, label}`).
+  - Phụ: lý do huỷ đơn (`reason_code` enum cố định trong OpenAPI) không có nhãn; Next đang tự đặt nhãn trong `lib/vanishop/account.ts` (enum là hợp đồng nên chấp nhận được, nhưng lệch nhãn với Blade).
+- Đề xuất: `GET /orders/{order}/returns/form` (cùng quyền với `GET /orders/{order}`; `me` dùng Bearer) trả đúng dữ liệu của `ReturnFormPresenter` — `data: {lines[{id, name, variant, image_url, returnable, exchange_options[{variant_id, label, available}]}], reasons[{code, label}], deadline}` hoặc `data: null` khi không còn gì trả được; thêm `returns[].status_label` (tuỳ chọn, theo ngôn ngữ request). Blade và API dùng chung presenter (AF2).
+- Workaround tạm: không.
+- Đã sửa: `GET /orders/{order}/returns/form` (cùng `ReturnFormPresenter` với Blade) và `returns[].status_label`. Next: `components/order/after-sale.tsx` (form đổi/trả, thẻ yêu cầu, huỷ/báo đã gửi/thêm ảnh). Nhãn lý do huỷ vẫn đặt ở Next (`CANCEL_REASONS`, enum cố định) — chấp nhận.
+
+### G38 — `/orders/{order}*` chỉ nhận token đơn, OpenAPI khai cả Bearer
+
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.165, vanishop `70f51983`) — Owner chọn "nhận Bearer chủ đơn"** / N4
+- Thực tế: xem/huỷ đơn, đổi/trả, xác nhận đã nhận, thanh toán lại chỉ kiểm `X-Vani-Order-Token` (`CustomerOrderService::authorized`), dù OpenAPI khai `security` gồm `customerBearer`. Khách đăng nhập trên thiết bị không có cookie token đơn không làm được sau bán qua API; trang đơn Blade cho phép qua phiên (`showForCustomer`).
+- Đã sửa: mọi `/orders/{order}*` nhận token đơn **hoặc** khách đăng nhập là chủ đơn (Bearer / phiên cùng nguồn); khai `401`. Next: `orderApi()` gửi token đơn nếu có, không thì Bearer; trang `/don-hang/{id}` mở được bằng phiên đăng nhập, trang tài khoản dùng chung khối sau bán. Bằng chứng: `tests/contract/after-sale.test.ts` (G38), `CustomerCartCheckoutTest` (G38).

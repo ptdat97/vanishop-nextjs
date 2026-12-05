@@ -3,6 +3,8 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { cartApi, forgetCart } from "./cart";
+import { VaniApiError } from "./errors";
+import { customerToken } from "./session";
 import { cached, clientOf, storefrontApi, unwrap } from "./client";
 import type { components, paths } from "./generated/storefront";
 
@@ -83,12 +85,27 @@ export async function placeOrder(
   return { order: result.data, droppedVouchers: result.meta.dropped_vouchers };
 }
 
-/** Đơn đã đặt trên trình duyệt này (token trong cookie); không có quyền → null. Đơn có `payment` mới nhất (Core 0.5.157). */
-export async function getOrder(id: string): Promise<Order | null> {
+/**
+ * Client cho `/orders/{id}*`: token xem đơn trong cookie (đơn đặt trên trình duyệt này), không có thì Bearer của khách
+ * đăng nhập là chủ đơn (G38, Core 0.5.165). Không có cả hai → null.
+ */
+export async function orderApi(id: string) {
   const access = (await orderAccess())[id];
-  if (!access) return null;
-  const api = storefrontApi({ orderToken: access.t, client: clientOf(await headers()) });
-  return unwrap(await api.GET("/orders/{order}", { params: { path: { order: id } } })).data;
+  const customer = access ? null : await customerToken();
+  if (!access && !customer) return null;
+  return storefrontApi({ orderToken: access?.t ?? null, customerToken: customer, client: clientOf(await headers()) });
+}
+
+/** Đơn của trình duyệt này hoặc của khách đăng nhập; không có quyền → null. Đơn có `payment` mới nhất (Core 0.5.157). */
+export async function getOrder(id: string): Promise<Order | null> {
+  const api = await orderApi(id);
+  if (!api) return null;
+  try {
+    return unwrap(await api.GET("/orders/{order}", { params: { path: { order: id } } })).data;
+  } catch (error) {
+    if (error instanceof VaniApiError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 /**
@@ -96,8 +113,7 @@ export async function getOrder(id: string): Promise<Order | null> {
  * xem đơn → null.
  */
 export async function retryPayment(id: string): Promise<Payment | null> {
-  const access = (await orderAccess())[id];
-  if (!access) return null;
-  const api = storefrontApi({ orderToken: access.t, client: clientOf(await headers()) });
+  const api = await orderApi(id);
+  if (!api) return null;
   return unwrap(await api.POST("/orders/{order}/payment/retry", { params: { path: { order: id } }, body: {} })).data;
 }

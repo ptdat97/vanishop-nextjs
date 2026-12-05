@@ -8,6 +8,8 @@ const config: NextConfig = {
     // Ảnh do VaniShop phục vụ (media đã xử lý, /cache/media/...).
     remotePatterns: [{ protocol: vanishop.protocol.replace(":", "") as "http" | "https", hostname: vanishop.hostname }],
   },
+  // Ảnh đổi/trả gửi qua server action (N4): tối đa 5 ảnh × 5 MB theo VaniShop, cộng phần form.
+  experimental: { serverActions: { bodySizeLimit: "26mb" } },
   // Thư mục template/ giữ mã template gốc để port dần (N1–N2), không build.
   outputFileTracingExcludes: { "*": ["template/**"] },
 };

@@ -1,6 +1,8 @@
 import { PaymentAction } from "components/checkout/payment-action";
+import { AfterSale } from "components/order/after-sale";
 import { OrderSummary } from "components/order/order-summary";
 import { getOrder } from "lib/vanishop/checkout";
+import { getReturnForm } from "lib/vanishop/orders";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -18,7 +20,7 @@ const PAYMENT_RETURN: Record<string, { ok: boolean; text: string }> = {
   failed: { ok: false, text: "Thanh toán chưa thành công. Bạn có thể thanh toán lại bên dưới." },
 };
 
-/** Đơn vừa đặt / đã đặt trên trình duyệt này (token xem đơn trong cookie httpOnly). */
+/** Đơn đặt trên trình duyệt này (token xem đơn trong cookie httpOnly) hoặc của khách đăng nhập (G38); sau bán (N4). */
 export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!/^[0-9A-Z]{26}$/.test(id)) notFound();
@@ -50,6 +52,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       {order.payment ? <PaymentAction payment={order.payment} orderNumber={order.number} /> : null}
 
       <OrderSummary order={order} />
+      <AfterSale order={order} returnForm={await getReturnForm(order.id)} />
     </div>
   );
 }

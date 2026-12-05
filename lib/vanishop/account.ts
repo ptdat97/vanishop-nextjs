@@ -21,16 +21,16 @@ export type AddressInput = NonNullable<paths["/me/addresses"]["post"]["requestBo
 export type Consents = Json<"/me/consents", "get", 200>["data"];
 export type OrderPage = Json<"/me/orders", "get", 200>;
 export type AccountOrder = Json<"/me/orders/{order}", "get", 200>["data"];
-export type CancelInput = NonNullable<paths["/me/orders/{order}/cancel"]["post"]["requestBody"]>["content"]["application/json"];
 export type DeletionCheck = Json<"/me/delete", "get", 200>["data"];
 
 /** Lý do huỷ khách chọn được (enum đóng của `CustomerOrderCancellation`). */
-export const CANCEL_REASONS: Record<string, string> = {
+/** Nhãn lý do huỷ (enum cố định trong OpenAPI; API không trả nhãn — xem G37 phần phụ). */
+export const CANCEL_REASONS = {
   changed_mind: "Tôi đổi ý",
   ordered_by_mistake: "Tôi đặt nhầm",
   delivery_timing: "Thời gian giao hàng không phù hợp",
   other: "Lý do khác",
-};
+} as const satisfies Record<string, string>;
 
 async function meApi() {
   const token = await customerToken();
@@ -104,10 +104,6 @@ export async function getAccountOrder(id: string): Promise<AccountOrder | null> 
     if (error instanceof VaniApiError && error.status === 404) return null;
     throw error;
   }
-}
-
-export async function cancelOrder(id: string, input: CancelInput): Promise<AccountOrder> {
-  return unwrap(await (await meApi()).POST("/me/orders/{order}/cancel", { params: { path: { order: id } }, body: input })).data;
 }
 
 /** Dữ liệu cá nhân (JSON) để khách tải về. */

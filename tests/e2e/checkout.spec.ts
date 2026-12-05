@@ -72,5 +72,20 @@ test.describe(() => {
 
     await page.goto(page.url().replace("?moi=1", ""));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(number ?? "");
+
+    // Sau bán (N4): tra cứu bằng số đơn + SĐT, rồi huỷ đơn trên trang đơn.
+    const orderUrl = page.url();
+    await page.goto("/tra-cuu-don");
+    await page.getByLabel("Số đơn").fill((number ?? "").replace("Đơn ", ""));
+    await page.getByLabel("Số điện thoại đặt hàng").fill("0912345678");
+    await page.getByRole("button", { name: "Tra cứu" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: number ?? "" })).toBeVisible();
+
+    await page.goto(orderUrl);
+    await page.getByLabel("Lý do").selectOption("changed_mind");
+    await page.getByRole("button", { name: "Huỷ đơn" }).click();
+    // Huỷ xong trang làm mới: khối huỷ không còn, trạng thái đơn đổi.
+    await expect(page.getByText(/^Đã huỷ · /)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Huỷ đơn" })).toHaveCount(0);
   });
 });
