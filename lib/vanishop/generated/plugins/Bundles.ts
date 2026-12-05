@@ -62,6 +62,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "block.bundle": components["schemas"]["bundle-2"];
         /**
          * Thẻ sản phẩm
          * @description Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`.
@@ -114,42 +115,44 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        bundles: {
-            data: {
-                id: number;
-                slug: string;
-                name: string;
-                description: string;
-                image_url: string | null;
-                discount_percent: number;
-                items: {
-                    product: components["schemas"]["product-card.v1"];
-                    quantity: number;
-                    variants: {
-                        id: number;
-                        label: string;
-                        available: boolean;
-                    }[];
+        /** Combo */
+        bundle: {
+            id: number;
+            slug: string;
+            name: string;
+            description: string;
+            image_url: string | null;
+            discount_percent: number;
+            items: {
+                product: components["schemas"]["product-card.v1"];
+                quantity: number;
+                variants: {
+                    id: number;
+                    label: string;
                     available: boolean;
-                    selected_variant_id: number | null;
                 }[];
                 available: boolean;
-                total: {
-                    amount: number;
-                    currency: string;
-                    formatted: string;
-                } | null;
-                compare_at: {
-                    amount: number;
-                    currency: string;
-                    formatted: string;
-                } | null;
-                saving: {
-                    amount: number;
-                    currency: string;
-                    formatted: string;
-                } | null;
+                selected_variant_id: number | null;
             }[];
+            available: boolean;
+            total: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            } | null;
+            compare_at: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            } | null;
+            saving: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            } | null;
+        };
+        bundles: {
+            data: components["schemas"]["bundle"][];
             meta: {
                 page: number;
                 per_page: number;
@@ -169,6 +172,16 @@ export interface components {
                 /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
                 correlation_id?: string | null;
             };
+        };
+        /**
+         * Khối trang chủ bundle
+         * @description Một combo (`GET /pages/home`, G15). `bundle` null khi combo không còn.
+         */
+        "bundle-2": {
+            title: string;
+            bundle: components["schemas"]["bundle"] | null;
+            /** @description Script chọn biến thể của theme Blade; client headless không cần. */
+            scriptSrc: string;
         };
     };
     responses: never;

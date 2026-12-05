@@ -1,79 +1,45 @@
-import type { ProductCard } from "./catalog";
+import type { components as Core } from "./generated/storefront";
+import type { components as Bundles } from "./generated/plugins/Bundles";
+import type { components as Cms } from "./generated/plugins/Cms";
+import type { components as Lookbook } from "./generated/plugins/Lookbook";
+import type { components as PricingCampaign } from "./generated/plugins/PricingCampaign";
+import type { components as Extras } from "./generated/plugins/StorefrontExtras";
 
 /**
- * Dữ liệu khối trang chủ theo loại.
- *
- * GAP-G15: schema `pages/home` chỉ ghi `data: object` — dữ liệu từng loại khối (Core và plugin) không có schema. Kiểu
- * dưới đây ghi theo response thật của VaniShop 0.5.154; khi Core công bố schema theo loại khối thì sinh từ spec.
+ * Khối trang chủ (`GET /pages/home`) theo loại, sinh từ spec (G15 đóng ở Core 0.5.172): khối Core từ
+ * `components.schemas["block.<type>"]` của OpenAPI Core, khối plugin từ `openapi.json` của plugin. Loại không có ở đây
+ * (plugin mới) thì bỏ qua.
  */
-export type HomeBlock =
-  | { type: "product_grid"; data: { title?: string | null; products: ProductCard[] } }
-  | { type: "extras_bestsellers"; data: { title?: string | null; products: ProductCard[] } }
-  | { type: "extras_product_tabs"; data: { title?: string | null; tabs: { label: string; products: ProductCard[] }[] } }
-  | {
-      type: "extras_slideshow";
-      data: {
-        slides: {
-          image: string;
-          srcset?: string | null;
-          title?: string | null;
-          text?: string | null;
-          link?: string | null;
-          label?: string | null;
-        }[];
-      };
-    }
-  | { type: "extras_features"; data: { items: { icon?: string | null; title?: string | null; text?: string | null }[] } }
-  | {
-      type: "extras_banner_grid";
-      data: {
-        layout?: number;
-        cells: {
-          image: string;
-          srcset?: string | null;
-          title?: string | null;
-          link?: string | null;
-          href?: string | null;
-          wide?: boolean;
-        }[];
-      };
-    }
-  | {
-      type: "lookbook_latest";
-      data: {
-        title?: string | null;
-        lookbooks: { slug: string; name: string; cover_url?: string | null; url: string; images_count?: number }[];
-      };
-    }
-  | {
-      type: "cms_latest_posts";
-      data: {
-        title?: string | null;
-        posts: {
-          slug: string;
-          title: string;
-          excerpt?: string | null;
-          cover_url?: string | null;
-          cover_srcset?: string | null;
-          url: string;
-          published_date?: string | null;
-        }[];
-      };
-    };
+type Schemas = Core["schemas"] & Bundles["schemas"] & Cms["schemas"] & Lookbook["schemas"] & PricingCampaign["schemas"] & Extras["schemas"];
+type BlockKey<K> = K extends `block.${infer T}` ? T : never;
 
-export type UnknownBlock = { type: string; data: Record<string, unknown> };
-
-const KNOWN = new Set<string>([
+export const BLOCK_TYPES = [
+  "hero",
   "product_grid",
+  "brand_grid",
+  "rich_text",
+  "cms_latest_posts",
+  "lookbook_latest",
+  "pricing_campaign",
+  "bundle",
+  "extras_banner_grid",
   "extras_bestsellers",
+  "extras_category_grid",
+  "extras_featured_collection",
+  "extras_features",
+  "extras_markdown",
   "extras_product_tabs",
   "extras_slideshow",
-  "extras_features",
-  "extras_banner_grid",
-  "lookbook_latest",
-  "cms_latest_posts",
-]);
+  "extras_video_hero",
+] as const satisfies readonly BlockKey<keyof Schemas>[];
 
-export function isKnownBlock(block: UnknownBlock): block is UnknownBlock & HomeBlock {
-  return KNOWN.has(block.type);
+export type BlockType = (typeof BLOCK_TYPES)[number];
+export type HomeBlock = { [T in BlockType]: { type: T; data: Schemas[`block.${T}`] } }[BlockType];
+export type BlockOf<T extends BlockType> = Extract<HomeBlock, { type: T }>;
+export type UnknownBlock = NonNullable<Core["schemas"]["home"]["data"]>[number];
+
+const known = new Set<string>(BLOCK_TYPES);
+
+export function isKnownBlock(block: UnknownBlock): block is HomeBlock {
+  return known.has(block.type);
 }

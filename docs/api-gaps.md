@@ -152,13 +152,14 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G15 — Dữ liệu khối trang chủ không có schema theo loại khối
 
-- Mức / Trạng thái / Giai đoạn: major / **Approved 2026-12-05 — chờ sửa Core** / N1
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.172, vanishop `f1049002` + plugin `9ec7f2bc`)** / N1
+- Đã sửa: khối Core có `schemas/storefront/blocks/<type>.v1.json` (`components.schemas["block.<type>"]`); 5 plugin công bố `block.<type>` trong `openapi.json` (`vani.storefront-extras` thêm `openapi.json` không route). `home.json` dùng `oneOf` theo `type`, nhánh mặc định cho khối không phải của Core. `StorefrontBlockContract` kiểm dữ liệu khối khớp schema; luật G14 quét cả `responses/` và `blocks/`. Next: `lib/vanishop/blocks.ts` sinh kiểu từ spec (`BLOCK_TYPES`), `Contract` kiểm `data` từng khối theo schema loại khối (cả khối plugin), trang chủ dựng đủ 17 loại khối (thêm hero, rich_text, brand_grid, markdown, lưới danh mục, bộ sưu tập nổi bật, video, chiến dịch, combo).
 - Quyết định: Owner chọn schema theo loại khối: `schemas/storefront/blocks/<type>.v1.json`, khối của plugin khai báo trong `openapi.json` của plugin, `home.json` dùng `oneOf` theo `type` và có nhánh mặc định, luật G14 quét thêm `responses/`.
 - Endpoint: `GET /pages/home`
 - Thực tế: `responses/home.json` ghi `data[].data: { type: object }`. Dữ liệu của 8 loại khối đang dùng (`product_grid`, `extras_*`…) và khối do plugin thêm không có schema. Luật G14 không bắt được vì chỉ quét `schemas/storefront/*.json`, không quét `responses/`.
 - Hệ quả: client headless phải đoán cấu trúc từng khối theo response thật; loại khối mới hay đổi trường sẽ vỡ âm thầm.
 - Đề xuất: mỗi loại khối công bố JSON Schema (`schemas/storefront/blocks/<type>.v1.json`, plugin trong `openapi.json` của plugin). `home.json` dùng `oneOf` theo `type` và có nhánh mặc định cho khối lạ. Mở rộng luật G14 sang `responses/`.
-- Workaround tạm: `lib/vanishop/blocks.ts` (`// GAP-G15`), khối không nhận ra thì bỏ qua.
+- Workaround tạm (đã gỡ): `lib/vanishop/blocks.ts` (`// GAP-G15`), khối không nhận ra thì bỏ qua.
 
 ### G16 — API trả 404 cho slug cũ và sản phẩm ngừng bán; Blade trả 301 và 410
 

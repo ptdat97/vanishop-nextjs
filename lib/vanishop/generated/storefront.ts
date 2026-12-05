@@ -3307,6 +3307,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "block.hero": components["schemas"]["hero.v1"];
+        "block.product_grid": components["schemas"]["product_grid.v1"];
+        "block.brand_grid": components["schemas"]["brand_grid.v1"];
+        "block.rich_text": components["schemas"]["rich_text.v1"];
         /** @description Đầu vào checkout dùng chung cho `quote` và đặt hàng (CheckoutRequestForm). Mã giảm giá lấy từ giỏ (`PUT /carts/{cart}/vouchers`). */
         CheckoutInput: {
             contact?: {
@@ -3436,28 +3440,147 @@ export interface components {
                 };
             };
         };
+        /** Mục menu */
+        "menu-item.v1": {
+            label: string;
+            url: string | null;
+            badge: string | null;
+            image_url: string | null;
+            /** @description Mục con, cùng hình dạng. */
+            children: components["schemas"]["menu-item.v1"][];
+        };
         /** GET /menus/{location} */
         menu: {
-            data: {
-                label: string;
-                url: string | null;
-                badge: string | null;
-                image_url: string | null;
-                /** @description Mục con, cùng hình dạng. */
-                children: unknown[];
-            }[];
+            data: components["schemas"]["menu-item.v1"][];
             meta: {
                 location: string;
                 published: boolean;
             };
         };
+        /**
+         * Khối hero
+         * @description Ảnh lớn đầu trang (Core). Chuỗi rỗng khi chưa nhập; khoá camelCase giữ như dữ liệu view của theme (v1 không đổi tên).
+         */
+        "hero.v1": {
+            title: string;
+            subtitle: string;
+            /** @description URL ảnh rộng 1600px; rỗng khi chưa chọn ảnh. */
+            imageUrl: string;
+            imageSrcset: string;
+            linkLabel: string;
+            /** @description Chỉ đường dẫn nội bộ (`/…`) hoặc http(s); giá trị khác thành chuỗi rỗng. */
+            linkUrl: string;
+        };
+        /**
+         * Thẻ sản phẩm
+         * @description Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`.
+         */
+        "product-card.v1": {
+            id: number;
+            slug: string;
+            locales?: string[];
+            product_code: string;
+            name: string | null;
+            brand: {
+                id: number;
+                slug: string;
+                name: string;
+            } | null;
+            image_url: string | null;
+            image_srcset?: string | null;
+            colors: {
+                code: string;
+                name?: string | null;
+                hex?: string | null;
+                family: string;
+                image_url?: string | null;
+            }[];
+            /** @description Khoảng giá của sản phẩm; null khi chưa có giá hoặc giá bị ẩn với người xem (`price_hidden`). */
+            price: {
+                min: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                max: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                compare_at: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                discount_percent: number | null;
+                /** @description Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá. */
+                price_list_codes?: string[];
+            } | null;
+            price_hidden: boolean;
+            in_stock: boolean;
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * Khối product_grid
+         * @description Lưới sản phẩm theo bộ lọc (Core).
+         */
+        "product_grid.v1": {
+            title: string;
+            products: components["schemas"]["product-card.v1"][];
+        };
+        /**
+         * Khối brand_grid
+         * @description Lưới thương hiệu đang hiện, theo thứ tự hiển thị (Core).
+         */
+        "brand_grid.v1": {
+            title: string;
+            brands: {
+                id: number;
+                code: string;
+                slug: string;
+                name: string;
+                description: string | null;
+                logo_url: string | null;
+                logo_srcset?: string;
+            }[];
+        };
+        /**
+         * Khối rich_text
+         * @description Văn bản (Core).
+         */
+        "rich_text.v1": {
+            title: string;
+            /** @description HTML an toàn do Core dựng từ nội dung đã nhập. */
+            bodyHtml: string;
+        };
         /** GET /pages/home */
         home: {
-            /** @description null khi chưa cấu hình trang chủ. */
-            data: {
+            /** @description null khi chưa cấu hình trang chủ. Mỗi phần tử khớp đúng một nhánh theo `type`: khối Core có schema `schemas/storefront/blocks/<type>.v1.json`; khối plugin theo nhánh mặc định (G15). */
+            data: ({
+                /** @constant */
+                type: "hero";
+                data: components["schemas"]["hero.v1"];
+            } | {
+                /** @constant */
+                type: "product_grid";
+                data: components["schemas"]["product_grid.v1"];
+            } | {
+                /** @constant */
+                type: "brand_grid";
+                data: components["schemas"]["brand_grid.v1"];
+            } | {
+                /** @constant */
+                type: "rich_text";
+                data: components["schemas"]["rich_text.v1"];
+            } | {
                 type: string;
-                data: Record<string, unknown>;
-            }[] | null;
+                data: {
+                    [key: string]: unknown;
+                };
+            })[] | null;
             meta: {
                 configured: boolean;
             };
@@ -3557,58 +3680,6 @@ export interface components {
                 image_srcset: string;
                 /** @description SEO của trang (0.5.166). */
                 seo: components["schemas"]["seo.v1"];
-            };
-        };
-        /**
-         * Thẻ sản phẩm
-         * @description Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`.
-         */
-        "product-card.v1": {
-            id: number;
-            slug: string;
-            locales?: string[];
-            product_code: string;
-            name: string | null;
-            brand: {
-                id: number;
-                slug: string;
-                name: string;
-            } | null;
-            image_url: string | null;
-            image_srcset?: string | null;
-            colors: {
-                code: string;
-                name?: string | null;
-                hex?: string | null;
-                family: string;
-                image_url?: string | null;
-            }[];
-            /** @description Khoảng giá của sản phẩm; null khi chưa có giá hoặc giá bị ẩn với người xem (`price_hidden`). */
-            price: {
-                min: {
-                    amount: number;
-                    currency: string;
-                    formatted: string;
-                };
-                max: {
-                    amount: number;
-                    currency: string;
-                    formatted: string;
-                };
-                compare_at: {
-                    amount: number;
-                    currency: string;
-                    formatted: string;
-                } | null;
-                discount_percent: number | null;
-                /** @description Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá. */
-                price_list_codes?: string[];
-            } | null;
-            price_hidden: boolean;
-            in_stock: boolean;
-            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
-            extensions?: {
-                [key: string]: unknown;
             };
         };
         /** meta của danh sách sản phẩm */
@@ -4631,9 +4702,67 @@ export interface components {
                  * @description ISO-8601 theo múi giờ cửa hàng; null khi chưa có.
                  */
                 exported_at: string | null;
-                profile: Record<string, unknown>;
-                addresses: unknown[];
-                orders: unknown[];
+                profile: {
+                    /** @description public_id của khách. */
+                    id: string;
+                    phone: string | null;
+                    email: string | null;
+                    full_name: string | null;
+                    birth_date: string | null;
+                    gender: string | null;
+                    registered: boolean;
+                    has_password: boolean;
+                    preferred_locale: string | null;
+                    email_verified: boolean;
+                    /** Format: date-time */
+                    registered_at: string | null;
+                    /** Format: date-time */
+                    created_at: string | null;
+                };
+                /** @description Sổ địa chỉ, như `GET /me/addresses`. */
+                addresses: components["schemas"]["address.v1"][];
+                /** @description Đơn của khách (tối đa 1000, mới nhất trước); số tiền là số nguyên theo `currency`. */
+                orders: {
+                    number: string;
+                    /** Format: date-time */
+                    placed_at: string;
+                    /** @description Trạng thái hiển thị cho khách. */
+                    status: string;
+                    total: number;
+                    currency: string;
+                    shipping_address: {
+                        [key: string]: string;
+                    };
+                    lines: {
+                        id: number;
+                        variant_id: number | null;
+                        sku: string;
+                        name: string;
+                        brand_name?: string | null;
+                        variant_options?: {
+                            code?: string;
+                            name?: string;
+                            type?: string;
+                            value?: string;
+                        }[];
+                        variant_label?: string;
+                        image_url?: string | null;
+                        quantity: number;
+                        cancelled_quantity?: number;
+                        unit_amount?: number;
+                        compare_at_amount?: number | null;
+                        discount_amount?: number;
+                        total_amount: number;
+                        tax_rate_bp?: number | null;
+                        tax_amount?: number;
+                        /** @description Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`. */
+                        options?: {
+                            [key: string]: {
+                                [key: string]: string | number | boolean | null;
+                            };
+                        } | unknown[];
+                    }[];
+                }[];
                 /** @description Đồng ý nhận tin hiện tại theo kênh và mục đích. */
                 consents?: {
                     channel: string;

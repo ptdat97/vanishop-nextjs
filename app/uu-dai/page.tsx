@@ -1,5 +1,4 @@
-import { Countdown } from "components/content/countdown";
-import { ProductGrid } from "components/product/product-card";
+import { CampaignSection } from "components/content/campaign-section";
 import { getCampaigns, type CampaignQuery } from "lib/vanishop/content";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -62,38 +61,11 @@ export default async function CampaignsPage({ searchParams }: Props) {
         </nav>
       </div>
       {campaigns.length === 0 ? <p className="text-neutral-600">Hiện chưa có chương trình ưu đãi.</p> : null}
-      {campaigns.map((campaign) => {
-        const until = campaign.running ? campaign.ends_at : campaign.starts_at;
-        return (
-          <section key={campaign.id} className="mb-12 grid gap-4" data-campaign={campaign.id}>
-            {campaign.banner_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={campaign.banner_url} alt="" loading="lazy" className="w-full rounded-lg object-cover" />
-            ) : null}
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-2xl font-medium" style={campaign.accent_color ? { color: campaign.accent_color } : undefined}>
-                {campaign.label}
-              </h2>
-              {campaign.show_countdown && until ? (
-                <p className="text-sm">
-                  {campaign.running ? "Kết thúc sau " : "Bắt đầu sau "}
-                  <Countdown at={until} />
-                </p>
-              ) : null}
-            </div>
-            {campaign.show_stock && campaign.limit ? (
-              <p className="text-sm text-neutral-600">
-                Còn {campaign.remaining}/{campaign.limit} suất
-              </p>
-            ) : null}
-            {/* HTML an toàn do plugin dựng sẵn (G40 đóng ở vani.pricing-campaign 0.1.15) — cùng chuỗi trang Ưu đãi Blade. */}
-            {campaign.content_html ? (
-              <div className="prose prose-sm max-w-none text-neutral-600" dangerouslySetInnerHTML={{ __html: campaign.content_html }} />
-            ) : null}
-            {campaign.products.length ? <ProductGrid products={campaign.products} /> : null}
-          </section>
-        );
-      })}
+      {campaigns.map((campaign) => (
+        <div key={campaign.id} className="mb-12">
+          <CampaignSection campaign={campaign} />
+        </div>
+      ))}
     </div>
   );
 }

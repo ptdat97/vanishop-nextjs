@@ -1,6 +1,6 @@
 {
-  "core_version": "0.5.171",
-  "commit": "676c4d55",
+  "core_version": "0.5.172",
+  "commit": "9ec7f2bc",
   "dirty": false,
   "plugins": [
     "Bundles",
@@ -9,6 +9,7 @@
     "Lookbook",
     "PhoneOtpLogin",
     "PricingCampaign",
+    "StorefrontExtras",
     "TrackingPixels",
     "Wishlist"
   ]

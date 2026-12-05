@@ -1,5 +1,6 @@
 import { ProductGrid } from "components/product/product-card";
 import { SUGGESTED } from "lib/catalog/screens";
+import { isKnownBlock, type BlockOf } from "lib/vanishop/blocks";
 import { getCategories, listProducts, type Category } from "lib/vanishop/catalog";
 import { cached, storefrontApi, unwrap } from "lib/vanishop/client";
 import type { Metadata } from "next";
@@ -19,16 +20,14 @@ export default async function CategoriesPage() {
       .then(unwrap),
     listProducts({ per_page: SUGGESTED }),
   ]);
-  // GAP-G15: dữ liệu khối không có schema theo loại — `hero` đọc theo response thật (imageUrl, imageSrcset).
-  const hero = (home.data ?? []).find((block) => block.type === "hero")?.data as
-    { imageUrl?: string | null; imageSrcset?: string | null } | undefined;
+  const hero = (home.data ?? []).filter(isKnownBlock).find((block): block is BlockOf<"hero"> => block.type === "hero")?.data;
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8">
       {hero?.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={hero.imageUrl}
-          srcSet={hero.imageSrcset ?? undefined}
+          srcSet={hero.imageSrcset || undefined}
           sizes="100vw"
           alt=""
           className="max-h-72 w-full rounded-lg object-cover"

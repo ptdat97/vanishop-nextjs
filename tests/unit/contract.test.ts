@@ -28,6 +28,21 @@ describe("Contract", () => {
     expect(result).toEqual({ status: "valid", operation: "GET /api/storefront/v1/menus/{location}" });
   });
 
+  it("kiểm dữ liệu khối trang chủ theo schema của loại khối, cả khối plugin (G15)", () => {
+    const home = (block: unknown) =>
+      contract.validate("GET", "/api/storefront/v1/pages/home", 200, { data: [block], meta: { configured: true } });
+    expect(contract.blockSchema("hero")).toMatch(/blocks\/hero\.v1\.json$/);
+    expect(contract.blockSchema("extras_markdown")).toMatch(/StorefrontExtras\/schemas\/blocks\/extras_markdown\.json$/);
+    expect(home({ type: "extras_markdown", data: { title: "", html: "<p>a</p>" } }).status).toBe("valid");
+    expect(home({ type: "extras_markdown", data: { title: "" } }).status).toBe("invalid");
+    expect(home({ type: "hero", data: { title: "Thiếu trường" } }).status).toBe("invalid");
+    expect(home({ type: "vani_khoi_moi", data: { anything: 1 } }).status).toBe("valid");
+    expect(home({ type: "extras_markdown", data: { title: "", html: "", extra: 1 } })).toMatchObject({
+      status: "valid",
+      undocumented: ["$.data[0](extras_markdown).data.extra"],
+    });
+  });
+
   it("báo mã trạng thái không khai báo", () => {
     expect(contract.validate("GET", "/api/storefront/v1/store", 418, {}).status).toBe("invalid");
   });

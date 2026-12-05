@@ -2,7 +2,9 @@
  * N0 — vỏ cửa hàng: /store, /menus/{location}, /pages/home, định dạng lỗi.
  * Ca `it.fails("GAP-G#…")` mô tả hành vi đúng theo tài liệu mà API chưa đạt: khi VaniShop sửa, ca đó đỏ → đóng gap.
  */
+import { BLOCK_TYPES } from "lib/vanishop/blocks";
 import { storefrontApi, unwrap } from "lib/vanishop/client";
+import { contract } from "lib/vanishop/contract";
 import { storefrontOrigin } from "lib/vanishop/config";
 import { THEME_SETTING_KEYS } from "lib/vanishop/store";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -83,8 +85,12 @@ describe("GET /menus/{location}", () => {
 });
 
 describe("GET /pages/home", () => {
-  it("trả danh sách khối khớp schema", async () => {
+  it("trả danh sách khối khớp schema (khối plugin kiểm theo schema plugin công bố — G15)", async () => {
     const home = unwrap(await api.GET("/pages/home"));
     expect(home.data === null || Array.isArray(home.data)).toBe(true);
+  });
+
+  it("mọi loại khối Next dựng có schema do Core hoặc plugin công bố (G15, đóng ở Core 0.5.172)", () => {
+    for (const type of BLOCK_TYPES) expect(contract().blockSchema(type), type).toBeDefined();
   });
 });

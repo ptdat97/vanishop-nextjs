@@ -33,6 +33,8 @@ export class Contract {
   private readonly ajv: Ajv2020;
   private readonly operations: Operation[] = [];
   private readonly compiled = new Map<string, ValidateFunction>();
+  /** Schema dữ liệu khối trang chủ theo loại (`components.schemas["block.<type>"]` của Core và plugin, G15): type → URL file. */
+  private readonly blocks = new Map<string, string>();
 
   constructor(private readonly apiDir: string) {
     this.ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -84,11 +86,28 @@ export class Contract {
     }
 
     const validator = this.validator(resolved.key, resolved.schema);
-    if (validator(body)) {
-      const undocumented = this.undocumented(resolved.schema, body);
-      return undocumented.length ? { status: "valid", operation: label, undocumented } : { status: "valid", operation: label };
+    if (!validator(body)) return { status: "invalid", operation: label, errors: formatErrors(validator.errors) };
+    const undocumented = this.undocumented(resolved.schema, body);
+    if (operation.template.endsWith("/pages/home") && status === 200) {
+      // Khối plugin đi nhánh mặc định của home.json; kiểm `data` theo schema loại khối mà plugin công bố.
+      const errors: string[] = [];
+      for (const [index, block] of homeBlocks(body).entries()) {
+        const file = this.blocks.get(block.type);
+        if (!file) continue;
+        const schema = { $ref: file };
+        const check = this.validator(file, schema);
+        if (!check(block.data)) errors.push(...formatErrors(check.errors).map((error) => `$.data[${index}](${block.type}).data${error}`));
+        else
+          undocumented.push(...this.undocumented(schema, block.data).map((path) => `$.data[${index}](${block.type}).data${path.slice(1)}`));
+      }
+      if (errors.length) return { status: "invalid", operation: label, errors };
     }
-    return { status: "invalid", operation: label, errors: formatErrors(validator.errors) };
+    return undocumented.length ? { status: "valid", operation: label, undocumented } : { status: "valid", operation: label };
+  }
+
+  /** URL file schema của loại khối trang chủ; undefined khi không có spec nào công bố. */
+  blockSchema(type: string): string | undefined {
+    return this.blocks.get(type);
   }
 
   /**
@@ -126,6 +145,12 @@ export class Contract {
 
   private addSpec(file: string): void {
     const spec = readJson(file);
+    const schemas = ((spec.components as JsonObject | undefined)?.schemas ?? {}) as Record<string, { $ref?: string }>;
+    for (const [name, schema] of Object.entries(schemas)) {
+      if (name.startsWith("block.") && typeof schema.$ref === "string" && !schema.$ref.startsWith("#")) {
+        this.blocks.set(name.slice("block.".length), pathToFileURL(resolve(dirname(file), schema.$ref)).href);
+      }
+    }
     const server = ((spec.servers as { url?: string }[] | undefined)?.[0]?.url ?? "").replace(/\/+$/, "");
     const paths = (spec.paths ?? {}) as Record<string, JsonObject>;
     for (const [template, item] of Object.entries(paths)) {
@@ -212,6 +237,11 @@ function formatErrors(errors: ErrorObject[] | null | undefined): string[] {
   return (errors ?? [])
     .slice(0, 20)
     .map((e) => `${e.instancePath || "/"} ${e.message ?? ""}${e.params ? ` ${JSON.stringify(e.params)}` : ""}`);
+}
+
+function homeBlocks(body: unknown): { type: string; data: unknown }[] {
+  const data = (body as { data?: unknown } | null)?.data;
+  return Array.isArray(data) ? (data as { type: string; data: unknown }[]) : [];
 }
 
 function readJson(file: string): JsonObject {

@@ -113,6 +113,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "block.pricing_campaign": components["schemas"]["pricing_campaign"];
         /**
          * Thẻ sản phẩm
          * @description Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`.
@@ -165,27 +166,29 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** Chiến dịch giá */
+        campaign: {
+            id: number;
+            label: string;
+            badge: string;
+            badge_style: string;
+            accent_color: string | null;
+            content: string;
+            /** @description `content` (markdown) đã chuyển sang HTML an toàn để in (bỏ HTML thô, chặn link không an toàn), như trang Ưu đãi Blade; null khi không có nội dung (0.1.15, G40). */
+            content_html: string | null;
+            banner_url: string | null;
+            running: boolean;
+            starts_at: string | null;
+            ends_at: string;
+            show_countdown: boolean;
+            show_stock: boolean;
+            limit: number | null;
+            sold: number;
+            remaining: number | null;
+            products: components["schemas"]["product-card.v1"][];
+        };
         campaigns: {
-            data: {
-                id: number;
-                label: string;
-                badge: string;
-                badge_style: string;
-                accent_color: string | null;
-                content: string;
-                /** @description `content` (markdown) đã chuyển sang HTML an toàn để in (bỏ HTML thô, chặn link không an toàn), như trang Ưu đãi Blade; null khi không có nội dung (0.1.15, G40). */
-                content_html: string | null;
-                banner_url: string | null;
-                running: boolean;
-                starts_at: string | null;
-                ends_at: string;
-                show_countdown: boolean;
-                show_stock: boolean;
-                limit: number | null;
-                sold: number;
-                remaining: number | null;
-                products: components["schemas"]["product-card.v1"][];
-            }[];
+            data: components["schemas"]["campaign"][];
         };
         /**
          * Lỗi API (v1)
@@ -223,6 +226,16 @@ export interface components {
                 badge_class: string;
                 expected_price: string | null;
             } | null;
+        };
+        /**
+         * Khối trang chủ pricing_campaign
+         * @description Một chiến dịch giá (`GET /pages/home`, G15). `campaign` null khi chiến dịch đã chọn không còn chạy/sắp chạy.
+         */
+        pricing_campaign: {
+            title: string;
+            campaign: components["schemas"]["campaign"] | null;
+            /** @description Script đếm ngược của theme Blade; client headless không cần. */
+            scriptSrc: string;
         };
     };
     responses: never;

@@ -109,15 +109,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "block.lookbook_latest": components["schemas"]["lookbook_latest"];
+        /** Lookbook (tóm tắt) */
+        "lookbook-summary": {
+            slug: string;
+            name: string;
+            cover_url: string | null;
+            url: string;
+            images_count: number;
+        };
         /** GET /lookbooks */
         lookbooks: {
-            data: {
-                slug: string;
-                name: string;
-                cover_url: string | null;
-                url: string;
-                images_count: number;
-            }[];
+            data: components["schemas"]["lookbook-summary"][];
             meta: {
                 page: number;
                 per_page: number;
@@ -165,6 +168,14 @@ export interface components {
                 } | null;
                 url: string;
             };
+        };
+        /**
+         * Khối trang chủ lookbook_latest
+         * @description Lookbook mới nhất (`GET /pages/home`, G15).
+         */
+        lookbook_latest: {
+            title: string;
+            lookbooks: components["schemas"]["lookbook-summary"][];
         };
     };
     responses: never;

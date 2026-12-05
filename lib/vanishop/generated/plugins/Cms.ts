@@ -269,6 +269,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "block.cms_latest_posts": components["schemas"]["cms_latest_posts"];
         /** GET /pages/{slug} */
         page: {
             data: {
@@ -326,33 +327,35 @@ export interface components {
                 mobile: string | null;
             } | null;
         };
+        /** Bài viết (tóm tắt) */
+        "post-summary": {
+            slug: string;
+            title: string;
+            excerpt?: string | null;
+            cover_url?: string | null;
+            cover_srcset?: string | null;
+            cover_width?: number | null;
+            cover_height?: number | null;
+            url: string;
+            /**
+             * Format: date-time
+             * @description ISO-8601 theo múi giờ cửa hàng.
+             */
+            published_at: string | null;
+            /** @description Ngày hiển thị theo định dạng cửa hàng (tiện cho client đơn giản). */
+            published_date?: string | null;
+            category: {
+                slug: string;
+                name: string;
+                description?: string | null;
+                url: string;
+                meta_title?: string | null;
+                meta_description?: string | null;
+            } | null;
+        };
         /** GET /posts */
         posts: {
-            data: {
-                slug: string;
-                title: string;
-                excerpt?: string | null;
-                cover_url?: string | null;
-                cover_srcset?: string | null;
-                cover_width?: number | null;
-                cover_height?: number | null;
-                url: string;
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 theo múi giờ cửa hàng.
-                 */
-                published_at: string | null;
-                /** @description Ngày hiển thị theo định dạng cửa hàng (tiện cho client đơn giản). */
-                published_date?: string | null;
-                category: {
-                    slug: string;
-                    name: string;
-                    description?: string | null;
-                    url: string;
-                    meta_title?: string | null;
-                    meta_description?: string | null;
-                } | null;
-            }[];
+            data: components["schemas"]["post-summary"][];
             meta: {
                 page: number;
                 per_page: number;
@@ -442,6 +445,14 @@ export interface components {
                 meta_description?: string | null;
                 products: components["schemas"]["product-card.v1"][];
             };
+        };
+        /**
+         * Khối trang chủ cms_latest_posts
+         * @description Bài viết mới nhất (`GET /pages/home`, G15).
+         */
+        cms_latest_posts: {
+            title: string;
+            posts: components["schemas"]["post-summary"][];
         };
     };
     responses: never;
