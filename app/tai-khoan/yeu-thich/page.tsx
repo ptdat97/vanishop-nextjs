@@ -1,4 +1,5 @@
 import { AccountNav, pluginPageEnabled } from "components/account/nav";
+import { WishlistMerge } from "components/account/wishlist-merge";
 import { WishlistRemove } from "components/account/wishlist-remove";
 import { ProductCard } from "components/product/product-card";
 import { requireMe } from "lib/vanishop/account";
@@ -17,6 +18,7 @@ export default async function WishlistPage() {
   return (
     <div data-plugin={WISHLIST_PLUGIN}>
       <AccountNav />
+      <WishlistMerge />
       <h1 className="mb-4 text-2xl font-semibold">Sản phẩm yêu thích</h1>
       {items.length ? (
         <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">

@@ -1,0 +1,97 @@
+import "server-only";
+
+import { cache } from "react";
+import { cached, pluginApi, unwrap } from "./client";
+import { VaniApiError } from "./errors";
+import type { paths as Bundles } from "./generated/plugins/Bundles";
+import type { paths as Cms } from "./generated/plugins/Cms";
+import type { paths as Lookbook } from "./generated/plugins/Lookbook";
+import type { paths as PricingCampaign } from "./generated/plugins/PricingCampaign";
+
+/**
+ * Plugin nội dung (N5): CMS (trang, bài viết), Lookbook, Combo (Bundles), Ưu đãi (PricingCampaign). Đọc công khai, cache
+ * theo tag như catalog. Plugin tắt → VaniShop trả 404 cho `/x/<plugin>` → hàm trả null, trang gọi `notFound()`.
+ */
+export const CMS_PLUGIN = "vani.cms";
+export const LOOKBOOK_PLUGIN = "vani.lookbook";
+export const BUNDLES_PLUGIN = "vani.bundles";
+export const CAMPAIGN_PLUGIN = "vani.pricing-campaign";
+
+type Json<P, K extends keyof P, M extends string> =
+  P[K] extends Record<M, { responses: { 200: { content: { "application/json": infer R } } } }> ? R : never;
+
+export type PostList = Json<Cms, "/posts", "get">;
+export type Post = Json<Cms, "/posts/{slug}", "get">["data"];
+export type PostCategory = Json<Cms, "/categories", "get">["data"][number];
+export type CmsPage = Json<Cms, "/pages/{slug}", "get">["data"];
+export type LookbookList = Json<Lookbook, "/lookbooks", "get">;
+export type LookbookDetail = Json<Lookbook, "/lookbooks/{slug}", "get">["data"];
+export type BundleList = Json<Bundles, "/bundles", "get">;
+export type Bundle = BundleList["data"][number];
+export type Campaign = Json<PricingCampaign, "/campaigns", "get">["data"][number];
+
+/** 404 (không có / plugin tắt) → null; lỗi khác ném tiếp. */
+async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
+  try {
+    return await load();
+  } catch (error) {
+    if (error instanceof VaniApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+const cms = () => pluginApi<Cms>("/x/vani-cms");
+const lookbook = () => pluginApi<Lookbook>("/x/vani-lookbook");
+
+export const getPosts = cache((page: number, category?: string) =>
+  orNull(async () =>
+    unwrap(
+      await cms().GET("/posts", {
+        params: { query: { page, ...(category ? { category } : {}) } },
+        fetch: cached(["cms", "cms:posts"]),
+      }),
+    ),
+  ),
+);
+
+export const getPostCategories = cache(() =>
+  orNull(async () => unwrap(await cms().GET("/categories", { fetch: cached(["cms", "cms:categories"]) })).data),
+);
+
+export const getPost = cache((slug: string) =>
+  orNull(
+    async () => unwrap(await cms().GET("/posts/{slug}", { params: { path: { slug } }, fetch: cached(["cms", `cms:post:${slug}`]) })).data,
+  ),
+);
+
+export const getCmsPage = cache((slug: string) =>
+  orNull(
+    async () => unwrap(await cms().GET("/pages/{slug}", { params: { path: { slug } }, fetch: cached(["cms", `cms:page:${slug}`]) })).data,
+  ),
+);
+
+export const getLookbooks = cache((page: number) =>
+  orNull(async () => unwrap(await lookbook().GET("/lookbooks", { params: { query: { page } }, fetch: cached(["lookbook"]) }))),
+);
+
+export const getLookbook = cache((slug: string) =>
+  orNull(
+    async () =>
+      unwrap(await lookbook().GET("/lookbooks/{slug}", { params: { path: { slug } }, fetch: cached(["lookbook", `lookbook:${slug}`]) }))
+        .data,
+  ),
+);
+
+export const getBundles = cache((page: number) =>
+  orNull(async () =>
+    unwrap(await pluginApi<Bundles>("/x/vani-bundles").GET("/bundles", { params: { query: { page } }, fetch: cached(["bundles"]) })),
+  ),
+);
+
+/** Ưu đãi: số suất còn lại đổi liên tục → cache ngắn. */
+export const getCampaigns = cache(() =>
+  orNull(
+    async () =>
+      unwrap(await pluginApi<PricingCampaign>("/x/vani-pricing-campaign").GET("/campaigns", { fetch: cached(["campaigns"], 15) })).data,
+  ),
+);

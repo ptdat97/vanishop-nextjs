@@ -45,3 +45,8 @@ export async function setWishlisted(productId: number, wanted: boolean): Promise
       : unwrap(await client.DELETE("/items/{product}", { params: { path: { product: productId } } })).data.ids,
   );
 }
+
+/** Gộp danh sách vãng lai (localStorage) vào tài khoản sau khi đăng nhập; trả danh sách mới (null khi chưa đăng nhập). */
+export async function mergeWishlist(productIds: number[]): Promise<number[] | null> {
+  return signedIn(async (client) => unwrap(await client.POST("/items/merge", { body: { product_ids: productIds } })).data.ids);
+}

@@ -336,7 +336,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Đề xuất: `VANI_STOREFRONT_URL` = origin của storefront công khai. Đặt thì mọi URL storefront tuyệt đối (`LocalizedUrls::route('storefront.*')`, `vani_route()`) dùng origin này — Next dùng cùng scheme URL với Blade (PLAN D2) nên đường dẫn khớp; các `VANI_CUSTOMER_*_URL` mặc định theo đó (`<storefront>/tai-khoan/dang-ky/xac-minh/{token}`…, `<storefront>/huy-nhan-tin/{token}`). Return URL cổng thanh toán (G1) về `<storefront>/don-hang/{id}` kèm token đơn qua cơ chế riêng (không lộ token trên URL lâu dài — cần thiết kế ở G1). Trường `url` của API vẫn tuyệt đối nhưng đúng host Next → G8 đóng.
 - Workaround tạm: không (Next chỉ bỏ origin VaniShop cho link trong API — G8).
 - Đã sửa: `VANI_STOREFRONT_URL` → URL tuyệt đối của mọi route `storefront.*` (Core và plugin, cả email, sitemap, chuyển hướng) dùng origin của Next, cùng đường dẫn (`Shared\Support\StorefrontOrigin`, qua `URL::formatHostUsing`, nên plugin không phải sửa). Email xác minh/đặt lại mật khẩu/xác minh email đi theo route, không cần đặt từng `VANI_CUSTOMER_*_URL`; huỷ nhận tin mặc định `<storefront>/huy-nhan-tin/{token}`. Return URL cổng: G1. Bằng chứng: `StorefrontHeadlessTest`.
-- Việc của Next (không phải gap): phục vụ đủ các đường dẫn Blade mà link có thể trỏ tới. Còn thiếu: `/tra-cuu-don` (N4), `/yeu-thich` (wishlist vãng lai), trang plugin `/tin-tuc`, `/tin-tuc/{slug}`, `/trang/{slug}`, `/lookbook`, `/lookbook/{slug}`, `/combo`, `/uu-dai` (N5). Menu demo đã có link `/lookbook`, `/tin-tuc` → 404 trên Next đến N5.
+- Việc của Next (không phải gap): phục vụ đủ các đường dẫn Blade mà link có thể trỏ tới. Đã đủ (2026-12-05): `/tra-cuu-don` (N4), `/yeu-thich` (wishlist vãng lai), trang plugin `/tin-tuc`, `/tin-tuc/{slug}`, `/trang/{slug}`, `/lookbook`, `/lookbook/{slug}`, `/combo`, `/uu-dai` (N5). Mọi link trong menu demo mở được trên Next.
 
 ### G37 — Thiếu dữ liệu form đổi/trả (lý do, lựa chọn đổi size/màu) và nhãn trạng thái yêu cầu
 
@@ -356,3 +356,21 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.165, vanishop `70f51983`) — Owner chọn "nhận Bearer chủ đơn"** / N4
 - Thực tế: xem/huỷ đơn, đổi/trả, xác nhận đã nhận, thanh toán lại chỉ kiểm `X-Vani-Order-Token` (`CustomerOrderService::authorized`), dù OpenAPI khai `security` gồm `customerBearer`. Khách đăng nhập trên thiết bị không có cookie token đơn không làm được sau bán qua API; trang đơn Blade cho phép qua phiên (`showForCustomer`).
 - Đã sửa: mọi `/orders/{order}*` nhận token đơn **hoặc** khách đăng nhập là chủ đơn (Bearer / phiên cùng nguồn); khai `401`. Next: `orderApi()` gửi token đơn nếu có, không thì Bearer; trang `/don-hang/{id}` mở được bằng phiên đăng nhập, trang tài khoản dùng chung khối sau bán. Bằng chứng: `tests/contract/after-sale.test.ts` (G38), `CustomerCartCheckoutTest` (G38).
+
+### G39 — Không thêm được cả combo vào giỏ trong một lệnh
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N5
+- Endpoint / tính năng: trang combo (plugin `vani.bundles`) — chọn phân loại từng món rồi "Thêm cả combo vào giỏ".
+- Thực tế: Blade gửi `items[]` tới `POST /gio-hang` → `Carts::addLines` (cả bộ một lần: một món lỗi thì không món nào vào giỏ). Storefront API `POST /carts/{cart}/lines` chỉ nhận một `variant_id`; dù dùng chung `CartLineRequest`, phần `items` không có trên API (OpenAPI cũng không khai).
+- Bằng chứng: `tests/contract/content.test.ts` (`it.fails GAP-G39`).
+- Đề xuất: `POST /carts/{cart}/lines` nhận thêm `items[{variant_id, quantity}]` (tối đa như Blade) → `Carts::addLines`, lỗi theo ô `items.N.*`; hoặc endpoint riêng `POST /carts/{cart}/lines/batch`. Cùng FormRequest, cùng service với Blade (AF1, L45).
+- Workaround tạm: `app/actions/cart.ts#addBundle` thêm lần lượt từng món (`GAP-G39`) — món sau lỗi thì các món trước đã vào giỏ.
+
+### G40 — Nội dung chiến dịch ưu đãi chỉ có markdown thô
+
+- Mức / Trạng thái / Giai đoạn: minor / Open / N5
+- Endpoint: `GET /x/vani-pricing-campaign/campaigns` → `content`.
+- Thực tế: `content` là markdown; Blade tự chuyển trong view (`Str::markdown`, bỏ HTML thô). Lookbook trả sẵn `description_html`, CMS trả `html`. Client phải tự có bộ chuyển markdown an toàn (Next chưa có — thêm thư viện cần duyệt) và có thể ra kết quả khác Blade.
+- Bằng chứng: `tests/contract/content.test.ts` (`it.fails GAP-G40`).
+- Đề xuất: plugin trả thêm `content_html` (cùng cách chuyển với Blade), Blade in trường đó — một nguồn (AF3). Tăng version plugin, cập nhật openapi.json + schema.
+- Workaround tạm: `app/uu-dai/page.tsx` in `content` dạng chữ thường (`GAP-G40`).

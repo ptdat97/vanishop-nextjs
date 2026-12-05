@@ -1,57 +1,70 @@
 "use client";
 
-import { setWishlistedAction } from "app/actions/account";
+import { mergeWishlistAction, setWishlistedAction } from "app/actions/account";
+import { readLocalWishlist, toggleWishlist, writeLocalWishlist } from "lib/catalog/wishlist-local";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
+type State = { signedIn: boolean; ids: number[] };
+
 /**
- * Nút tim của plugin `vani.wishlist` (chỉ hiện khi plugin bật). Trang sản phẩm cache chung nên trạng thái hỏi sau qua BFF;
- * khách chưa đăng nhập → link đăng nhập rồi quay lại.
+ * Nút tim của plugin `vani.wishlist` (chỉ hiện khi plugin bật), như wishlist.js của Blade: khách vãng lai lưu trong
+ * trình duyệt; đã đăng nhập thì lưu ở VaniShop, lần đầu gộp danh sách của trình duyệt rồi xoá bản cục bộ. Trang sản phẩm
+ * cache chung nên trạng thái hỏi sau qua BFF.
  */
 export function WishlistButton({ productId }: { productId: number }) {
-  const pathname = usePathname();
-  const [ids, setIds] = useState<number[] | null | undefined>(undefined);
+  const [state, setState] = useState<State | undefined>(undefined);
   const [pending, start] = useTransition();
+
   useEffect(() => {
     let alive = true;
     fetch("/api/account/wishlist", { cache: "no-store" })
       .then((response) => (response.ok ? (response.json() as Promise<{ ids: number[] | null }>) : { ids: null }))
-      .then((body) => alive && setIds(body.ids))
-      .catch(() => alive && setIds(null));
+      .catch(() => ({ ids: null }))
+      .then(async ({ ids }) => {
+        const local = readLocalWishlist();
+        if (ids === null) return { signedIn: false, ids: local };
+        if (local.length === 0) return { signedIn: true, ids };
+        const merged = await mergeWishlistAction(local).catch(() => ({ ids: null }));
+        if (merged.ids === null) return { signedIn: true, ids };
+        writeLocalWishlist([]);
+        return { signedIn: true, ids: merged.ids };
+      })
+      .then((next) => alive && setState(next));
     return () => {
       alive = false;
     };
   }, []);
 
-  if (ids === undefined) return null;
-  if (ids === null) {
-    return (
-      <Link
-        href={`/tai-khoan/dang-nhap?quay-lai=${encodeURIComponent(pathname)}`}
-        className="text-sm underline"
-        data-plugin="vani.wishlist"
-      >
-        Đăng nhập để lưu yêu thích
-      </Link>
-    );
-  }
-  const saved = ids.includes(productId);
+  if (state === undefined) return null;
+  const saved = state.ids.includes(productId);
   return (
-    <button
-      type="button"
-      disabled={pending}
-      aria-pressed={saved}
-      onClick={() =>
-        start(async () => {
-          const result = await setWishlistedAction(productId, !saved);
-          setIds(result.ids);
-        })
-      }
-      className="justify-self-start rounded-full border px-4 py-2 text-sm disabled:opacity-50"
-      data-plugin="vani.wishlist"
-    >
-      {saved ? "♥ Đã yêu thích" : "♡ Yêu thích"}
-    </button>
+    <div className="grid justify-items-start gap-1" data-plugin="vani.wishlist">
+      <button
+        type="button"
+        disabled={pending}
+        aria-pressed={saved}
+        onClick={() =>
+          start(async () => {
+            if (!state.signedIn) {
+              const ids = toggleWishlist(readLocalWishlist(), productId, !saved);
+              writeLocalWishlist(ids);
+              setState({ signedIn: false, ids });
+              return;
+            }
+            const result = await setWishlistedAction(productId, !saved);
+            setState(result.ids === null ? { signedIn: false, ids: readLocalWishlist() } : { signedIn: true, ids: result.ids });
+          })
+        }
+        className="rounded-full border px-4 py-2 text-sm disabled:opacity-50"
+      >
+        {saved ? "♥ Đã yêu thích" : "♡ Yêu thích"}
+      </button>
+      {!state.signedIn && saved ? (
+        <Link href="/yeu-thich" className="text-xs text-neutral-500 underline">
+          Xem danh sách yêu thích
+        </Link>
+      ) : null}
+    </div>
   );
 }

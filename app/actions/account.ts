@@ -3,7 +3,7 @@
 import { formFailure, type FormResult } from "lib/action-result";
 import * as account from "lib/vanishop/account";
 import { endSession } from "lib/vanishop/session";
-import { setWishlisted } from "lib/vanishop/wishlist";
+import { mergeWishlist, setWishlisted } from "lib/vanishop/wishlist";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -110,6 +110,13 @@ export async function deleteAccountAction(_: FormResult | null, form: FormData):
 }
 
 /** Nút tim / nút bỏ khỏi danh sách yêu thích (plugin `vani.wishlist`). `ids` null = chưa đăng nhập. */
+/** Gộp danh sách yêu thích của trình duyệt sau khi đăng nhập (như wishlist.js của Blade). */
+export async function mergeWishlistAction(productIds: number[]): Promise<{ ids: number[] | null }> {
+  const ids = await mergeWishlist(productIds.filter((id) => Number.isInteger(id) && id > 0).slice(0, 100));
+  revalidatePath("/tai-khoan/yeu-thich");
+  return { ids };
+}
+
 export async function setWishlistedAction(productId: number, wanted: boolean): Promise<{ ids: number[] | null }> {
   const ids = await setWishlisted(productId, wanted);
   revalidatePath("/tai-khoan/yeu-thich");
