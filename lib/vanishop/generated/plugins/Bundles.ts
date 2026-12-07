@@ -150,6 +150,8 @@ export interface components {
                 currency: string;
                 formatted: string;
             } | null;
+            /** @description Sanitized HTML when the description contains formatting. */
+            description_html?: string;
         };
         bundles: {
             data: components["schemas"]["bundle"][];

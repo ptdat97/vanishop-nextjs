@@ -5,7 +5,7 @@ import { cache } from "react";
 import { cartApi, forgetCart } from "./cart";
 import { VaniApiError } from "./errors";
 import { customerToken } from "./session";
-import { cached, clientOf, storefrontApi, unwrap } from "./client";
+import { cached, clientOf, storefrontApi, unwrap, type RequestContext } from "./client";
 import type { components, paths } from "./generated/storefront";
 
 export type CheckoutInput = components["schemas"]["CheckoutInput"];
@@ -48,11 +48,10 @@ export const getProvinces = cache(
   async (): Promise<Division[]> => unwrap(await storefrontApi().GET("/address/provinces", { fetch: cached(["address"], 86400) })).data,
 );
 
-export async function getWards(province: string): Promise<Division[]> {
+export async function getWards(province: string, client: NonNullable<RequestContext["client"]>): Promise<Division[]> {
   return unwrap(
-    await storefrontApi().GET("/address/provinces/{province}/wards", {
+    await storefrontApi({ client }).GET("/address/provinces/{province}/wards", {
       params: { path: { province } },
-      fetch: cached(["address", `wards:${province}`], 86400),
     }),
   ).data;
 }

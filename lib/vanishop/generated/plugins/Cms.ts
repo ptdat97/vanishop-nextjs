@@ -309,6 +309,8 @@ export interface components {
                 url: string;
                 meta_title?: string | null;
                 meta_description?: string | null;
+                /** @description Sanitized HTML when the description contains formatting. */
+                description_html?: string;
             }[];
         };
         /** GET /category-banners/{category} */
@@ -351,6 +353,8 @@ export interface components {
                 url: string;
                 meta_title?: string | null;
                 meta_description?: string | null;
+                /** @description Sanitized HTML when the description contains formatting. */
+                description_html?: string;
             } | null;
         };
         /** GET /posts */
@@ -439,6 +443,8 @@ export interface components {
                     url: string;
                     meta_title?: string | null;
                     meta_description?: string | null;
+                    /** @description Sanitized HTML when the description contains formatting. */
+                    description_html?: string;
                 } | null;
                 html: string;
                 meta_title?: string | null;

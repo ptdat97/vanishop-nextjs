@@ -173,8 +173,9 @@ export interface components {
             badge: string;
             badge_style: string;
             accent_color: string | null;
+            /** @description Markdown đã lưu từ trước hoặc văn bản thuần của nội dung soạn bằng editor. */
             content: string;
-            /** @description `content` (markdown) đã chuyển sang HTML an toàn để in (bỏ HTML thô, chặn link không an toàn), như trang Ưu đãi Blade; null khi không có nội dung (0.1.15, G40). */
+            /** @description HTML đã làm sạch dùng chung với trang Ưu đãi Blade. Null khi nội dung rỗng. */
             content_html: string | null;
             banner_url: string | null;
             running: boolean;

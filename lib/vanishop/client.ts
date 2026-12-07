@@ -1,4 +1,5 @@
 import "server-only";
+import { isIP } from "node:net";
 
 import createClient, { type Client, type Middleware } from "openapi-fetch";
 import { STOREFRONT_API_PREFIX, contractCheck, storefrontKey, vanishopOrigin } from "./config";
@@ -35,7 +36,7 @@ const querySerializer = { array: { style: "form", explode: true }, object: { sty
  * tính rate limit theo khoá (G23). Request thay mặt khách giữ tính theo IP khách.
  */
 function ownRequest(context: RequestContext): boolean {
-  return !context.client?.ip && !context.customerToken && !context.cartToken && !context.orderToken;
+  return !context.client && !context.customerToken && !context.cartToken && !context.orderToken;
 }
 
 /** Kênh, ngôn ngữ và token khách cho mọi request. */
@@ -43,7 +44,8 @@ function contextMiddleware(context: RequestContext): Middleware {
   const key = ownRequest(context) ? storefrontKey() : null;
   return {
     onRequest({ request }) {
-      if (key) request.headers.set("X-Vani-Storefront-Key", key);
+      request.headers.delete("X-Vani-Storefront-Key");
+      request.headers.delete("X-Forwarded-For");
       request.headers.set("Accept", "application/json");
       request.headers.set("X-Vani-Source", "web");
       if (context.locale) request.headers.set("X-Vani-Locale", context.locale);
@@ -52,7 +54,9 @@ function contextMiddleware(context: RequestContext): Middleware {
       if (context.orderToken) request.headers.set("X-Vani-Order-Token", context.orderToken);
       if (context.client?.ip) request.headers.set("X-Forwarded-For", context.client.ip);
       if (context.client?.userAgent) request.headers.set("User-Agent", context.client.userAgent);
-      return request;
+      const hasToken = ["Authorization", "X-Vani-Cart-Token", "X-Vani-Order-Token"].some((header) => request.headers.has(header));
+      if (key && !hasToken && (request.method === "GET" || request.method === "HEAD")) request.headers.set("X-Vani-Storefront-Key", key);
+      return new Request(request, { redirect: "error" });
     },
   };
 }
@@ -128,11 +132,9 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
   return result.data as T;
 }
 
-/**
- * IP/trình duyệt của khách từ request tới BFF. IP lấy từ `X-Forwarded-For` do nền tảng chạy Next đặt (phần tử đầu);
- * Next phải đứng sau proxy tin cậy, nếu không khách tự đặt được header này.
- */
+/** Chỉ tin header IP riêng do ingress của Next ghi đè và bảo vệ. */
 export function clientOf(headers: Headers): NonNullable<RequestContext["client"]> {
-  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || null;
-  return { ip, userAgent: headers.get("user-agent") };
+  const name = process.env.VANISHOP_TRUSTED_CLIENT_IP_HEADER?.trim();
+  const candidate = name && /^[a-z0-9-]+$/i.test(name) ? headers.get(name)?.trim() : undefined;
+  return { ip: candidate && isIP(candidate) ? candidate : null, userAgent: headers.get("user-agent") };
 }

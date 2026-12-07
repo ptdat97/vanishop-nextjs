@@ -413,6 +413,13 @@
                 "gallery"
             ],
             "properties": {
+                "common_image_ids": {
+                    "type": "array",
+                    "description": "IDs of product images in gallery, in display order. Variants without their own gallery reference these IDs.",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
                 "gallery": {
                     "type": "array",
                     "items": {
@@ -516,6 +523,14 @@
                 "string",
                 "null"
             ]
+        },
+        "description_html": {
+            "type": "string",
+            "description": "Optional sanitized HTML for formatted product descriptions."
+        },
+        "care_instructions_html": {
+            "type": "string",
+            "description": "Optional sanitized HTML for formatted care instructions."
         },
         "meta_title": {
             "type": [

@@ -7,7 +7,7 @@ const VIEWER_COOKIE = "vs_viewer";
 
 /**
  * BFF cho beacon lượt xem. Gửi `viewer_id` (cookie httpOnly `vs_viewer`) để VaniShop lọc trùng theo trình duyệt; VaniShop
- * chỉ tin nó khi máy chủ Next nằm trong `VANI_TRUSTED_PROXIES` (Core 0.5.170, G18), ngược lại lọc theo IP + trình duyệt
+ * chỉ tin nó khi proxy chuyên dụng của Next được VaniShop cấu hình, ngược lại lọc theo IP + trình duyệt
  * của khách (chuyển qua `X-Forwarded-For`, `User-Agent`).
  */
 export async function POST(request: Request) {

@@ -114,6 +114,7 @@ export interface components {
         extras_featured_collection: {
             title: string;
             url: string | null;
+            description_html?: string;
             description: string;
             image: {
                 url: string;

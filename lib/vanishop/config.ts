@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Cấu hình đọc từ biến môi trường. Chỉ dùng phía server (BFF): trình duyệt không bao giờ gọi thẳng VaniShop.
  */
@@ -10,13 +12,18 @@ export function vanishopOrigin(): string {
   if (!url) {
     throw new Error("Thiếu VANISHOP_URL (vd. http://vanishop.test) — xem .env.example");
   }
-  return url.replace(/\/+$/, "");
+  if (!URL.canParse(url)) throw new Error("VANISHOP_URL phải là origin HTTP(S) hợp lệ.");
+  const origin = new URL(url);
+  if (!["http:", "https:"].includes(origin.protocol) || origin.username || origin.password || origin.pathname !== "/" || origin.search || origin.hash) {
+    throw new Error("VANISHOP_URL phải là origin HTTP(S) hợp lệ.");
+  }
+  if (process.env.NODE_ENV === "production" && origin.protocol !== "https:") {
+    throw new Error("VANISHOP_URL phải dùng HTTPS trong production.");
+  }
+  return origin.origin;
 }
 
-/** Origin của chính storefront Next.js (dùng cho metadataBase, link tuyệt đối). */
-export function storefrontOrigin(): string {
-  return (process.env.STOREFRONT_URL ?? "http://localhost:3000").replace(/\/+$/, "");
-}
+export { storefrontOrigin } from "./links";
 
 /** Kiểm response theo OpenAPI/JSON Schema lúc chạy: mặc định `strict` khi test, `warn` khi dev, `off` khi production. */
 export function contractCheck(): ContractCheck {
@@ -27,7 +34,7 @@ export function contractCheck(): ContractCheck {
 }
 
 /**
- * Khoá storefront tin cậy (`X-Vani-Storefront-Key`, một khoá trong `VANI_STOREFRONT_KEYS` của VaniShop — G23, Core 0.5.162):
+ * Khoá storefront tin cậy (`X-Vani-Storefront-Key`, một khoá trong Admin VaniShop — G23, Core 0.5.162):
  * request của chính máy chủ Next (dựng trang, dữ liệu cache chung) dùng hạn mức theo khoá thay vì theo IP máy chủ.
  * Bí mật phía server; không đặt → tính theo IP như cũ.
  */

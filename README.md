@@ -35,4 +35,10 @@ Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_
 - **Không vòng qua gap.** Khi API thiếu, ghi vào `docs/api-gaps.md`, đánh dấu `GAP-G#` trong code và test (`it.fails`), rồi đề xuất sửa Core.
 - Không sửa tay `api/` hay `lib/vanishop/generated/`; chạy `npm run api:sync`.
 
-Đăng nhập mạng xã hội: thêm origin của Next vào `VANI_AUTH_REDIRECT_URIS` của VaniShop (callback `<storefront>/tai-khoan/dang-nhap/mxh/{provider}`). Rate limit: đặt cùng một khoá ≥ 32 ký tự ở VaniShop `VANI_STOREFRONT_KEYS` và Next `VANISHOP_STOREFRONT_KEY` — request của chính máy chủ Next tính theo khoá thay vì IP máy chủ (G23). Link huỷ nhận tin trong email: `VANI_CUSTOMER_UNSUBSCRIBE_URL=<storefront>/huy-nhan-tin/{token}`.
+Đăng nhập mạng xã hội: thêm origin của Next vào `VANI_AUTH_REDIRECT_URIS` của VaniShop (callback `<storefront>/tai-khoan/dang-nhap/mxh/{provider}`). Link huỷ nhận tin trong email: `VANI_CUSTOMER_UNSUBSCRIBE_URL=<storefront>/huy-nhan-tin/{token}`.
+
+### Kết nối Storefront API
+
+- Dùng origin HTTPS cho `VANISHOP_URL` trên production. Các request API giữ nguyên đích cấu hình và từ chối redirect.
+- Tạo khóa với `openssl rand -hex 32`, thêm tại VaniShop **Cài đặt → Giao diện**, rồi cấp cùng giá trị cho `VANISHOP_STOREFRONT_KEY` ở secret manager phía Next.js. Khi xoay, thêm khóa mới, deploy Next.js, xác nhận thời điểm dùng của khóa mới trong Admin rồi thu hồi khóa cũ.
+- Chỉ bật `VANISHOP_TRUSTED_CLIENT_IP_HEADER` khi ingress ghi đè header bằng đúng một IP đã xác minh và origin Next.js chỉ nhận lưu lượng từ ingress. Next.js gửi IP đó tới Laravel. Laravel cần IP/CIDR của proxy trong `VANI_TRUSTED_PROXIES`. Beacon gửi định danh trình duyệt qua proxy chuyên dụng được khai báo thêm trong `VANI_STOREFRONT_VIEWER_PROXIES`.

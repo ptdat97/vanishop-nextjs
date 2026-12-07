@@ -511,7 +511,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Sản phẩm với biến thể, giá, tồn (mức độ). */
+                /** @description Sản phẩm với biến thể, giá, mức tồn và ảnh chung nếu đã cấu hình. Hai trường HTML tùy chọn cho mô tả và hướng dẫn bảo quản giữ nguyên trường văn bản hiện tại. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -560,7 +560,7 @@ export interface paths {
         put?: never;
         /**
          * Ghi lượt xem sản phẩm (beacon)
-         * @description Miễn CSRF. viewer_id (32 ký tự hex ngẫu nhiên) dùng để lọc trùng khi gửi cùng nguồn, qua proxy trong VANI_TRUSTED_PROXIES hoặc kèm X-Vani-Storefront-Key tin cậy (BFF của storefront headless, 0.5.170). Dự phòng dùng phiên hoặc IP và trình duyệt.
+         * @description Miễn CSRF. viewer_id (32 ký tự hex ngẫu nhiên) dùng để lọc trùng khi gửi cùng nguồn có phiên hoặc qua proxy dành riêng cho BFF được khai báo trong VANI_TRUSTED_PROXIES và VANI_STOREFRONT_VIEWER_PROXIES. Dự phòng dùng phiên hoặc IP và trình duyệt.
          */
         post: {
             parameters: {
@@ -3611,6 +3611,8 @@ export interface components {
             }[];
             /** @description SEO của trang (0.5.166): chỉ có ở `GET /categories/{slug}`, không có trong cây danh mục. */
             seo?: components["schemas"]["seo.v1"];
+            /** @description Sanitized HTML when the description contains formatting. */
+            description_html?: string;
         };
         /**
          * SEO của trang
@@ -3650,6 +3652,8 @@ export interface components {
             meta_description?: string | null;
             /** @description SEO của trang (0.5.166): chỉ có ở `GET /brands/{slug}`, không có trong danh sách thương hiệu. */
             seo?: components["schemas"]["seo.v1"];
+            /** @description Sanitized HTML when the description contains formatting. */
+            description_html?: string;
         };
         /** GET /brands */
         brands: {
@@ -3680,6 +3684,8 @@ export interface components {
                 image_srcset: string;
                 /** @description SEO của trang (0.5.166). */
                 seo: components["schemas"]["seo.v1"];
+                /** @description Sanitized HTML when the description contains formatting. */
+                description_html?: string;
             };
         };
         /** meta của danh sách sản phẩm */
@@ -3843,6 +3849,8 @@ export interface components {
             }[];
             /** @description Hợp ảnh/video của mọi SKU, mỗi mục một lần (`id` = id media); `variants[].media` trỏ mục của chính SKU. */
             media: {
+                /** @description IDs of product images in gallery, in display order. Variants without their own gallery reference these IDs. */
+                common_image_ids?: number[];
                 gallery: {
                     id: number;
                     /**
@@ -3871,6 +3879,10 @@ export interface components {
             };
             description?: string | null;
             care_instructions?: string | null;
+            /** @description Optional sanitized HTML for formatted product descriptions. */
+            description_html?: string;
+            /** @description Optional sanitized HTML for formatted care instructions. */
+            care_instructions_html?: string;
             meta_title?: string | null;
             meta_description?: string | null;
             /** @description Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang). */

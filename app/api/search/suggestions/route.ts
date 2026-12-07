@@ -1,3 +1,4 @@
+import { clientOf } from "lib/vanishop/client";
 import { getSuggestions } from "lib/vanishop/catalog";
 import { VaniApiError } from "lib/vanishop/errors";
 import { toStorefrontHref } from "lib/vanishop/links";
@@ -8,7 +9,7 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return NextResponse.json({ data: { products: [], categories: [], brands: [] } });
   try {
-    const data = await getSuggestions(q.slice(0, 100));
+    const data = await getSuggestions(q.slice(0, 100), clientOf(request.headers));
     const href = (url: string) => toStorefrontHref(url) ?? "/";
     return NextResponse.json({
       data: {

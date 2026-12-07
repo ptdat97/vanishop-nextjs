@@ -1,4 +1,7 @@
-import { storefrontOrigin } from "./config";
+/** Origin của chính storefront Next.js (dùng cho metadataBase, link tuyệt đối). */
+export function storefrontOrigin(): string {
+  return (process.env.STOREFRONT_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+}
 
 /**
  * Chuyển link do API trả về thành đường dẫn của storefront này (link `next/link` nội bộ).

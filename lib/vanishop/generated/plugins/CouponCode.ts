@@ -181,6 +181,8 @@ export interface components {
                 expires_at: string | null;
                 remaining: number | null;
                 personal: boolean;
+                /** @description Sanitized HTML when the description contains formatting. */
+                description_html?: string;
             }[];
         };
         /**
@@ -214,6 +216,8 @@ export interface components {
                     formatted: string;
                 };
                 message: string | null;
+                /** @description Sanitized HTML when the description contains formatting. */
+                description_html?: string;
             }[];
             meta: {
                 best: string | null;
@@ -229,6 +233,8 @@ export interface components {
                     expires_at: string | null;
                     remaining: number | null;
                     personal: boolean;
+                    /** @description Sanitized HTML when the description contains formatting. */
+                    description_html?: string;
                 }[];
                 used: {
                     code: string;
@@ -238,6 +244,8 @@ export interface components {
                     expires_at: string | null;
                     remaining: number | null;
                     personal: boolean;
+                    /** @description Sanitized HTML when the description contains formatting. */
+                    description_html?: string;
                 }[];
                 expired: {
                     code: string;
@@ -247,6 +255,8 @@ export interface components {
                     expires_at: string | null;
                     remaining: number | null;
                     personal: boolean;
+                    /** @description Sanitized HTML when the description contains formatting. */
+                    description_html?: string;
                 }[];
             };
         };

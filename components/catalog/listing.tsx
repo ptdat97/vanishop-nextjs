@@ -1,3 +1,5 @@
+import { clientOf } from "lib/vanishop/client";
+import { headers } from "next/headers";
 import { ProductGrid } from "components/product/product-card";
 import { toListingQuery, type SearchParams } from "lib/catalog/listing-params";
 import { listProducts, type ProductQuery } from "lib/vanishop/catalog";
@@ -31,7 +33,8 @@ export async function Listing({
   searchTerm?: string;
 }) {
   const query = { ...toListingQuery(params), ...scope } as ProductQuery;
-  const [list, store] = await Promise.all([listProducts(query, locale), getStore(locale)]);
+  const client = query.q ? clientOf(await headers()) : undefined;
+  const [list, store] = await Promise.all([listProducts(query, locale, client), getStore(locale)]);
   const { meta } = list;
   // Giá bị ẩn với người xem → không sắp theo giá (giống Blade; API bỏ facet giá trong trường hợp này).
   const sortableByPrice = !store.prices.hidden;

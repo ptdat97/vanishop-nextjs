@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { cached, noStoreFetch, storefrontApi, unwrap } from "./client";
+import { cached, noStoreFetch, storefrontApi, unwrap, type RequestContext } from "./client";
 import { VaniApiError } from "./errors";
 import type { paths } from "./generated/storefront";
 
@@ -110,11 +110,11 @@ export const getProduct = cache((slug: string, locale?: string) =>
 );
 
 /** Danh sách + facet. Có `q` thì không cache (api.md §2). */
-export async function listProducts(query: ProductQuery, locale?: string): Promise<ProductList> {
-  const fetch = query.q ? noStoreFetch : cached(["products"]);
-  return unwrap(await storefrontApi({ locale }).GET("/products", { params: { query }, fetch }));
+export async function listProducts(query: ProductQuery, locale?: string, client?: RequestContext["client"]): Promise<ProductList> {
+  const fetch = query.q || client ? noStoreFetch : cached(["products"]);
+  return unwrap(await storefrontApi({ locale, client }).GET("/products", { params: { query }, fetch }));
 }
 
-export async function getSuggestions(q: string, locale?: string): Promise<Suggestions> {
-  return unwrap(await storefrontApi({ locale }).GET("/search/suggestions", { params: { query: { q, limit: 6 } } })).data;
+export async function getSuggestions(q: string, client: NonNullable<RequestContext["client"]>): Promise<Suggestions> {
+  return unwrap(await storefrontApi({ client }).GET("/search/suggestions", { params: { query: { q, limit: 6 } } })).data;
 }
