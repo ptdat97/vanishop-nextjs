@@ -2,6 +2,7 @@ import "server-only";
 import { isIP } from "node:net";
 
 import createClient, { type Client, type Middleware } from "openapi-fetch";
+import { storefrontCache } from "./cache-tags";
 import { STOREFRONT_API_PREFIX, contractCheck, storefrontKey, vanishopOrigin } from "./config";
 import { contract } from "./contract";
 import { VaniApiError } from "./errors";
@@ -116,7 +117,7 @@ export function pluginApi<P extends {}>(prefix: `/x/${string}`, context: Request
  * Không dùng cho giỏ, checkout, `me/*` hay request có token khách.
  */
 export function cached(tags: string[], revalidate = 60): (input: Request) => Promise<Response> {
-  return (input) => fetch(input, { next: { revalidate, tags } } as RequestInit);
+  return (input) => fetch(input, { next: { revalidate, tags: [storefrontCache, ...tags] } } as RequestInit);
 }
 
 /** Mặc định: không cache (giỏ, đơn, tài khoản). */

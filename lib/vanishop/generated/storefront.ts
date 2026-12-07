@@ -1,5 +1,39 @@
 // Sinh bởi `npm run api:types` từ ./api — không sửa tay.
 export interface paths {
+    "/robots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quy tắc robots.txt của storefront */
+        get: operations["storefrontRobots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sitemap công khai hoặc một phần của sitemap index */
+        get: operations["storefrontSitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/store": {
         parameters: {
             query?: never;
@@ -3338,6 +3372,20 @@ export interface components {
             /** @description Tổng tiền khách đã thấy (đơn vị nhỏ nhất); lệch tổng thật → 409 `checkout.totals_changed`. */
             expected_total?: number | null;
         };
+        /**
+         * Lỗi API (v1)
+         * @description Mọi lỗi của /api/* có cùng hình dạng. `code` ổn định để máy xử lý (vd. integration.unauthenticated, validation.failed, http.429); `message` cho người đọc, có thể đổi.
+         */
+        "error.v1": {
+            error: {
+                code: string;
+                message: string;
+                /** @description Dữ liệu kèm theo: validation.failed → danh sách {field, messages}; lỗi nghiệp vụ → khoá/giá trị liên quan. */
+                details?: Record<string, unknown> | unknown[];
+                /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
+                correlation_id?: string | null;
+            };
+        };
         /** Thông tin cửa hàng ("vỏ" trang) */
         "store.v1": {
             name: string;
@@ -3394,20 +3442,6 @@ export interface components {
         /** GET /store */
         store: {
             data: components["schemas"]["store.v1"];
-        };
-        /**
-         * Lỗi API (v1)
-         * @description Mọi lỗi của /api/* có cùng hình dạng. `code` ổn định để máy xử lý (vd. integration.unauthenticated, validation.failed, http.429); `message` cho người đọc, có thể đổi.
-         */
-        "error.v1": {
-            error: {
-                code: string;
-                message: string;
-                /** @description Dữ liệu kèm theo: validation.failed → danh sách {field, messages}; lỗi nghiệp vụ → khoá/giá trị liên quan. */
-                details?: Record<string, unknown> | unknown[];
-                /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
-                correlation_id?: string | null;
-            };
         };
         /** GET /store/theme-settings/schema */
         "theme-settings-schema": {
@@ -4953,4 +4987,64 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    storefrontRobots: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                "X-Vani-Locale"?: components["parameters"]["Locale"];
+                /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                "X-Vani-Source"?: components["parameters"]["Source"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Quy tắc crawler và URL sitemap trên origin công khai của storefront. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    storefrontSitemap: {
+        parameters: {
+            query?: {
+                /** @description Số phần trong sitemap index. Bỏ trống để lấy sitemap chính. */
+                page?: number;
+                /** @description Gửi 1 để công bố ngôn ngữ mặc định, bỏ trống để lấy mọi ngôn ngữ. */
+                default_locale_only?: 0 | 1;
+            };
+            header?: {
+                /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                "X-Vani-Locale"?: components["parameters"]["Locale"];
+                /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                "X-Vani-Source"?: components["parameters"]["Source"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tài liệu XML dùng chung với Blade. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/xml": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+}

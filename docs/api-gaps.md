@@ -58,13 +58,15 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G4 — Chưa có tín hiệu làm mới cache cho storefront ngoài
 
-- Mức / Trạng thái / Giai đoạn: major / **Approved 2026-12-05 — chờ sửa Core** / N6
+- Mức / Trạng thái / Giai đoạn: major / **Implemented (Core 0.5.178)** / N6
 - Quyết định: Owner chọn webhook revalidate: Core thêm `VANI_STOREFRONT_REVALIDATE_URL` + khoá HMAC, gửi POST có ký kèm danh sách tag qua queue khi dữ liệu công khai đổi (plugin dùng chung); Next có route nhận, kiểm chữ ký, gọi `revalidateTag`.
+- Đã triển khai `POST /api/internal/revalidate` và dùng `VANISHOP_REVALIDATE_SECRET`. Tag được xếp hàng sau khi dữ liệu ghi xong; kiểm thử với Next.js production build local. Cần xác nhận queue và cache trên staging khi deploy.
 
 ### G5 — Thiếu dữ liệu sitemap và chuyển hướng slug cho headless
 
-- Mức / Trạng thái / Giai đoạn: minor / **Approved 2026-12-05 — chờ sửa Core** / N6
+- Mức / Trạng thái / Giai đoạn: minor / **Implemented (Core 0.5.178)** / N6
 - Quyết định: Owner chọn API sitemap: Storefront API thêm `GET /sitemap` (chia trang) và `GET /robots`, dùng lại `SitemapProvider` và `SitemapFilesCache`, URL theo `VANI_STOREFRONT_URL`. Slug cũ đã có `storefront.slug_moved`.
+- Đã triển khai `/robots.txt`, `/sitemap.xml`, `/sitemap/{n}.xml` tại Next, lấy từ Storefront API. Next yêu cầu sitemap của ngôn ngữ mặc định theo các route đang hỗ trợ.
 
 ### G6 — `docs/06-api/api.md` lệch so với route thật
 
@@ -77,6 +79,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 ### G7 — Link trong email đơn hàng và thông báo
 
 - Mức / Trạng thái / Giai đoạn: cần xác minh / Open / N3
+- Rà code: mẫu thông báo đơn hàng mặc định dùng mã đơn và các biến nghiệp vụ, không sinh link xem đơn. Link xác minh/đặt lại mật khẩu dùng origin storefront nếu chưa ghi đè URL. Mẫu tùy chỉnh và các kênh thực tế vẫn cần nghiệm thu trên staging.
 
 ### G8 — Link trong response là URL tuyệt đối theo host của VaniShop
 

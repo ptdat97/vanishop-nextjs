@@ -42,3 +42,9 @@ Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_
 - Dùng origin HTTPS cho `VANISHOP_URL` trên production. Các request API giữ nguyên đích cấu hình và từ chối redirect.
 - Tạo khóa với `openssl rand -hex 32`, thêm tại VaniShop **Cài đặt → Giao diện**, rồi cấp cùng giá trị cho `VANISHOP_STOREFRONT_KEY` ở secret manager phía Next.js. Khi xoay, thêm khóa mới, deploy Next.js, xác nhận thời điểm dùng của khóa mới trong Admin rồi thu hồi khóa cũ.
 - Chỉ bật `VANISHOP_TRUSTED_CLIENT_IP_HEADER` khi ingress ghi đè header bằng đúng một IP đã xác minh và origin Next.js chỉ nhận lưu lượng từ ingress. Next.js gửi IP đó tới Laravel. Laravel cần IP/CIDR của proxy trong `VANI_TRUSTED_PROXIES`. Beacon gửi định danh trình duyệt qua proxy chuyên dụng được khai báo thêm trong `VANI_STOREFRONT_VIEWER_PROXIES`.
+
+
+### Cache và SEO headless
+
+- Cấu hình VaniShop gửi webhook đến `/api/internal/revalidate` của Next.js. Dùng bí mật HMAC riêng với `VANISHOP_REVALIDATE_SECRET`, khớp `VANI_STOREFRONT_REVALIDATE_SECRET` ở Laravel. Webhook chạy qua queue, làm mới cache dữ liệu công khai khi sửa catalog, menu hoặc nội dung.
+- `/robots.txt`, `/sitemap.xml` và các phần sitemap đọc từ Storefront API. Sitemap Next.js công bố ngôn ngữ mặc định.

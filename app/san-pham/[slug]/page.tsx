@@ -61,10 +61,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
       ) : null}
 
       <div className="mt-12 grid gap-8 md:grid-cols-2">
-        {product.description ? (
+        {(product.description_html || product.description) ? (
           <section>
             <h2 className="mb-2 text-lg font-semibold">Mô tả</h2>
-            <p className="text-sm whitespace-pre-line text-neutral-700">{product.description}</p>
+            <RichProductText html={product.description_html} text={product.description} />
           </section>
         ) : null}
         <div className="grid content-start gap-8">
@@ -78,10 +78,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
               </ul>
             </section>
           ) : null}
-          {product.care_instructions ? (
+          {(product.care_instructions_html || product.care_instructions) ? (
             <section>
               <h2 className="mb-2 text-lg font-semibold">Hướng dẫn bảo quản</h2>
-              <p className="text-sm whitespace-pre-line text-neutral-700">{product.care_instructions}</p>
+              <RichProductText html={product.care_instructions_html} text={product.care_instructions} />
             </section>
           ) : null}
         </div>
@@ -170,4 +170,14 @@ async function relatedProducts(product: ProductDetail) {
       };
     }),
   ).then((all) => all.filter((g) => g.products.length > 0));
+}
+
+
+// VaniShop's RichText contract sanitizes these fields before publishing them.
+function RichProductText({ html, text }: { html?: string; text?: string | null }) {
+  return html ? (
+    <div className="prose prose-sm max-w-none text-neutral-700" dangerouslySetInnerHTML={{ __html: html }} />
+  ) : (
+    <p className="text-sm whitespace-pre-line text-neutral-700">{text}</p>
+  );
 }
