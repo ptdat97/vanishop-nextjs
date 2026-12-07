@@ -383,6 +383,11 @@ export interface components {
             } | null;
             image_url: string | null;
             image_srcset?: string | null;
+            /** @description Ảnh tĩnh thứ hai của thẻ, ưu tiên ảnh chung theo thứ tự, sau đó đến ảnh SKU đang bán. Chỉ có khi tìm được ảnh khác ảnh bìa. */
+            hover_image?: {
+                url: string;
+                srcset?: string | null;
+            };
             colors: {
                 code: string;
                 name?: string | null;

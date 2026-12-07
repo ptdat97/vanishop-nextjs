@@ -5,19 +5,34 @@ import { PriceRange } from "./price";
 
 /** Thẻ sản phẩm (`product-card.v1`). Ảnh dùng srcset của VaniShop (media đã xử lý), không qua tối ưu ảnh của Next. */
 export function ProductCard({ product, priority = false }: { product: Card; priority?: boolean }) {
+  const hoverImage = product.image_url ? product.hover_image : undefined;
+  const sizes = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
   return (
-    <Link href={`/san-pham/${product.slug}`} prefetch={false} className="group block">
-      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-neutral-100">
+    <Link href={`/san-pham/${product.slug}`} prefetch={false} className="vani-product-card block" data-vani-product={product.slug}>
+      <div className="vani-product-card-media relative aspect-[2/3] overflow-hidden bg-neutral-100">
         {product.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={product.image_url ?? undefined}
             srcSet={product.image_srcset ?? undefined}
-            sizes="(min-width: 1024px) 25vw, 50vw"
+            sizes={sizes}
             alt={product.name ?? ""}
             loading={priority ? "eager" : "lazy"}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
+        ) : null}
+        {hoverImage ? (
+          <picture className="vani-product-card-hover" aria-hidden="true" data-vani-card-hover>
+            <source media="(hover: hover) and (pointer: fine)" srcSet={hoverImage.srcset || hoverImage.url} sizes={hoverImage.srcset ? sizes : undefined} />
+            <img
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              className="h-full w-full object-cover"
+            />
+          </picture>
         ) : null}
         {!product.in_stock ? <span className="absolute top-2 left-2 rounded bg-white/90 px-2 py-0.5 text-xs">Hết hàng</span> : null}
       </div>

@@ -465,7 +465,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Thẻ sản phẩm, facet, bộ lọc. */
+                /** @description Thẻ sản phẩm, facet, bộ lọc. Thẻ có hover_image tùy chọn khi có ảnh thứ hai. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3488,6 +3488,11 @@ export interface components {
             } | null;
             image_url: string | null;
             image_srcset?: string | null;
+            /** @description Ảnh tĩnh thứ hai của thẻ, ưu tiên ảnh chung theo thứ tự, sau đó đến ảnh SKU đang bán. Chỉ có khi tìm được ảnh khác ảnh bìa. */
+            hover_image?: {
+                url: string;
+                srcset?: string | null;
+            };
             colors: {
                 code: string;
                 name?: string | null;

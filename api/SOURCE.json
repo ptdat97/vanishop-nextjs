@@ -1,6 +1,6 @@
 {
-  "core_version": "0.5.176",
-  "commit": "a8fbcf2c",
+  "core_version": "0.5.177",
+  "commit": "0be8f614",
   "dirty": false,
   "plugins": [
     "Bundles",
