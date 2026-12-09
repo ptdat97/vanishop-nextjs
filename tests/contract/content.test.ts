@@ -3,6 +3,7 @@
  * G39 (thêm cả combo một lần) đóng ở Core 0.5.169, G40 (`content_html` của chiến dịch) đóng ở vani.pricing-campaign 0.1.15.
  */
 import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
+import { catalogBanner } from "lib/vanishop/content";
 import { storefrontOrigin } from "lib/vanishop/config";
 import type { paths as Bundles } from "lib/vanishop/generated/plugins/Bundles";
 import type { paths as Cms } from "lib/vanishop/generated/plugins/Cms";
@@ -58,20 +59,20 @@ describe("plugin nội dung", () => {
     expect((await raw(`/x/vani-bundles/bundles?product=abc`)).response.status).toBe(422);
   });
 
-  it("G20 (vani.cms 1.9.13): banner danh mục sản phẩm — object đúng schema hoặc null", async () => {
+  it("banner danh mục (vani.store-contents, Core 0.5.181): `extensions` của `GET /categories/{slug}` có banner đủ nội dung hoặc không có", async () => {
     const categories = unwrap(await storefrontApi().GET("/categories", {})).data;
     expect(categories.length).toBeGreaterThan(0);
-    const cms = pluginApi<Cms>("/x/vani-cms");
     for (const category of categories.slice(0, 5)) {
-      const banner = unwrap(await cms.GET("/category-banners/{category}", { params: { path: { category: category.id } } })).data;
+      const detail = unwrap(await storefrontApi().GET("/categories/{slug}", { params: { path: { slug: category.slug } } })).data;
+      const banner = catalogBanner(detail);
       if (banner) expect(banner.title ?? banner.html ?? banner.desktop).not.toBeNull();
     }
   });
 
-  it("G20: `GET /store` công bố ngưỡng miễn phí giao; tracking-pixels không công bố cài đặt ở đây (dùng `/config`, G41)", async () => {
+  it("`GET /store`: phí giao cố định không còn công bố ngưỡng miễn phí (Core 0.5.193); tracking-pixels không công bố cài đặt ở đây (dùng `/config`, G41)", async () => {
     const plugins = unwrap(await storefrontApi().GET("/store", {})).data.plugins as Record<string, Record<string, unknown>>;
     const shipping = plugins["vani.shipping-flat-rate"];
-    if (shipping) expect(Object.keys(shipping).sort()).toEqual(["free_over", "progress_enabled", "progress_on_pdp"]);
+    if (shipping) expect(shipping).toEqual({});
     const tracking = plugins["vani.tracking-pixels"];
     if (tracking) expect(tracking).toEqual({});
   });

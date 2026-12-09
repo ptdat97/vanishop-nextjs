@@ -1,10 +1,10 @@
 import { AccountButton } from "components/account/account-button";
 import { CartButton } from "components/cart/cart-button";
 import { messagesFor } from "lib/messages";
-import { getMenu, themeSettings, type Store } from "lib/vanishop/store";
-import { toStorefrontHref } from "lib/vanishop/links";
+import { getMenu, storeAnnouncement, type Store } from "lib/vanishop/store";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AnnouncementBar } from "../announcement-bar";
 import { MenuLink } from "../menu-link";
 import MobileMenu from "./mobile-menu";
 import Search, { SearchSkeleton } from "./search";
@@ -13,16 +13,15 @@ export async function Navbar({ store }: { store: Store }) {
   const locale = store.locale.current;
   const t = messagesFor(locale);
   const [header, mobile] = await Promise.all([getMenu("header", locale), getMenu("mobile", locale)]);
-  const headerSettings = themeSettings(store).header ?? {};
-  const announcement = headerSettings.announcement;
-  const announcementHref = toStorefrontHref(headerSettings.announcement_url);
+  const announcement = storeAnnouncement(store);
 
   return (
     <header>
       {announcement ? (
-        <div className="bg-black px-4 py-2 text-center text-xs text-white">
-          <MenuLink href={announcementHref}>{announcement}</MenuLink>
-        </div>
+        <AnnouncementBar
+          announcement={announcement}
+          labels={{ region: t.announcements, previous: t.previous_announcement, next: t.next_announcement }}
+        />
       ) : null}
       <nav className="relative flex items-center justify-between p-4 lg:px-6">
         <div className="block flex-none md:hidden">

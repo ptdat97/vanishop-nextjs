@@ -12,6 +12,8 @@ export interface components {
         "block.extras_product_tabs": components["schemas"]["extras_product_tabs"];
         "block.extras_slideshow": components["schemas"]["extras_slideshow"];
         "block.extras_video_hero": components["schemas"]["extras_video_hero"];
+        "block.hero": components["schemas"]["hero"];
+        "block.rich_text": components["schemas"]["rich_text"];
         /**
          * Khối trang chủ extras_banner_grid
          * @description Lưới banner 1–4 ô.
@@ -201,6 +203,29 @@ export interface components {
             ctaUrl: string;
             autoplay: boolean;
             loop: boolean;
+        };
+        /**
+         * Khối trang chủ hero
+         * @description Ảnh lớn đầu trang (plugin vani.storefront-extras; mã giữ từ khi là khối Core, trước 0.5.184). Chuỗi rỗng khi chưa nhập; khoá camelCase giữ như dữ liệu view của theme (v1 không đổi tên).
+         */
+        hero: {
+            title: string;
+            subtitle: string;
+            /** @description URL ảnh rộng 1600px; rỗng khi chưa chọn ảnh. */
+            imageUrl: string;
+            imageSrcset: string;
+            linkLabel: string;
+            /** @description Chỉ đường dẫn nội bộ (`/…`) hoặc http(s); giá trị khác thành chuỗi rỗng. */
+            linkUrl: string;
+        };
+        /**
+         * Khối trang chủ rich_text
+         * @description Văn bản (plugin vani.storefront-extras; mã giữ từ khi là khối Core, trước 0.5.184).
+         */
+        rich_text: {
+            title: string;
+            /** @description HTML an toàn do Core dựng từ nội dung đã nhập. */
+            bodyHtml: string;
         };
     };
     responses: never;

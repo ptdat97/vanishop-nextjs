@@ -101,20 +101,28 @@ export const getProductBundles = cache((productId: number) =>
   ),
 );
 
-export type CategoryBanner = NonNullable<Json<Cms, "/category-banners/{category}", "get">["data"]>;
+export const STORE_CONTENTS_PLUGIN = "vani.store-contents";
 
-/** Banner đầu trang danh mục sản phẩm (`vani.cms`, G20); không có hoặc plugin tắt → null. */
-export const getCategoryBanner = cache((categoryId: number) =>
-  orNull(
-    async () =>
-      unwrap(
-        await cms().GET("/category-banners/{category}", {
-          params: { path: { category: categoryId } },
-          fetch: cached(["cms", `cms:banner:${categoryId}`]),
-        }),
-      ).data,
-  ),
-);
+/**
+ * Banner đầu trang danh mục / thương hiệu / bộ sưu tập (`vani.store-contents`, Core 0.5.181): nằm trong
+ * `extensions["vani.store-contents"].banner` của chính tài nguyên đó, cùng dữ liệu `banner.blade.php` dùng. Ảnh mobile
+ * thiếu thì VaniShop đã thay bằng ảnh desktop; HTML đã làm sạch.
+ */
+export type CategoryBanner = {
+  title: string | null;
+  html: string | null;
+  button_text: string | null;
+  button_url: string | null;
+  desktop: string | null;
+  desktop_srcset: string | null;
+  mobile: string | null;
+};
+
+/** Banner của một tài nguyên catalog có `extensions`; plugin tắt hoặc không có banner → null. */
+export function catalogBanner(resource: { extensions?: Record<string, unknown> }): CategoryBanner | null {
+  const data = resource.extensions?.[STORE_CONTENTS_PLUGIN] as { banner?: CategoryBanner | null } | undefined;
+  return data?.banner ?? null;
+}
 
 export type CampaignQuery = NonNullable<PricingCampaign["/campaigns"]["get"]["parameters"]["query"]>;
 

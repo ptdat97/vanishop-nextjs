@@ -110,7 +110,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.171, vanishop `676c4d55`)** / N0
 - Quyết định: Owner chọn sinh schema của `settings` từ khai báo trong `theme.json` của theme đang bật, rồi công bố qua `store.v1.json` hoặc endpoint riêng.
 - Đã sửa: `GET /store/theme-settings/schema` trả JSON Schema của `theme.settings` sinh từ theme.json của theme đang bật. Next khai báo khoá đọc ở `THEME_SETTING_KEYS` (`lib/vanishop/store.ts`), bỏ workaround. Bằng chứng: `tests/contract/shell.test.ts` (G10, Ajv strict), `StorefrontShellApiTest`.
-- Thực tế: schema chỉ ghi `settings: { type: object }`. Khoá đầu/chân trang (`header.announcement`, `footer.contact_phone`, `footer.payment_methods`…) phải đoán theo `theme.json` của vani-base.
+- Thực tế: schema chỉ ghi `settings: { type: object }`. Khoá đầu/chân trang (`footer.contact_phone`, `footer.payment_methods`…) phải đoán theo `theme.json` của vani-base.
 - Đề xuất: mô tả `settings` trong `store.v1.json` theo khai báo `settings` của theme (hoặc thêm endpoint trả schema settings của theme đang hoạt động).
 
 ### G11 — Lỗi 404 route lộ câu tiếng Anh của framework
@@ -213,6 +213,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Mức / Trạng thái / Giai đoạn: minor / **Closed (vanishop `c803bf93`, Next `c336e65`)** / N1 (dựng ở N5)
 - Quyết định: Owner chọn làm cả bốn phần: Bundles `?product=`, banner danh mục CMS, ngưỡng miễn phí giao qua `storefrontSettings()`, cấu hình pixel công khai qua `storefrontSettings()`.
 - Đã sửa: vani.bundles 1.5.4 `?product=`, vani.cms 1.9.13 `GET /category-banners/{category}`, vani.shipping-flat-rate 1.2.6 và vani.tracking-pixels 1.1.3 công bố cài đặt qua `storefrontSettings()`. Next: khung "Mua trọn bộ" và ngưỡng miễn phí giao ở trang sản phẩm, banner danh mục. Dữ liệu sự kiện đo lường tách thành G41.
+- Cập nhật 2026-12-09 (Core 0.5.181 → 0.5.195): banner danh mục chuyển sang `vani.store-contents`, đọc từ `extensions["vani.store-contents"].banner` của `GET /categories/{slug}` (`catalogBanner()`), endpoint `/x/vani-cms/category-banners` bỏ; phí giao cố định bỏ `free_over` (miễn phí giao là khuyến mãi của `vani.promotion-rules`), nên dòng ngưỡng ở trang sản phẩm bỏ như Blade; thanh thông báo đầu trang đọc `extensions["vani.store-contents"].announcement` của `GET /store` (`storeAnnouncement()`), theme không còn `settings.header`.
 - Thực tế (rà G2):
   - `vani.cms` banner đầu trang danh mục (`plp.before_listing`): không có API.
   - `vani.bundles`: `GET /x/vani-bundles/bundles` không lọc theo sản phẩm; PDP phải tải mọi combo.

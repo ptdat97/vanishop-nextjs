@@ -1,6 +1,5 @@
 import "server-only";
 
-import { formatAmount } from "lib/catalog/money";
 import { cache } from "react";
 import { cached, storefrontApi, unwrap } from "./client";
 import type { paths } from "./generated/storefront";
@@ -27,7 +26,6 @@ export type MenuItem = {
  * schema. Theme khác không có khoá → giá trị thiếu, giao diện bỏ phần đó.
  */
 export const THEME_SETTING_KEYS = {
-  header: ["announcement", "announcement_url"],
   footer: [
     "contact_phone",
     "contact_email",
@@ -55,14 +53,23 @@ export function pluginSettings(store: Store, pluginId: string): Record<string, u
 }
 
 /**
- * Ngưỡng miễn phí giao đã định dạng cho trang sản phẩm (`vani.shipping-flat-rate`, G20), cùng điều kiện với slot Blade:
- * plugin bật, `progress_enabled` và `progress_on_pdp` bật, `free_over` > 0. Không hiện → null.
+ * Thanh thông báo đầu trang (`vani.store-contents` 1.2.0, Core 0.5.195): `extensions["vani.store-contents"].announcement`
+ * của `GET /store`, cùng dữ liệu slot Blade `layout.body_start` dùng. Dòng là HTML nội dòng VaniShop đã làm sạch. Plugin
+ * tắt, thanh tắt, ngoài khung giờ hoặc không có dòng → null. Theme không còn dòng thông báo riêng.
  */
-export function freeShippingThreshold(store: Store): string | null {
-  const settings = pluginSettings(store, "vani.shipping-flat-rate");
-  const freeOver = Number(settings?.free_over);
-  if (!settings || settings.progress_enabled !== true || settings.progress_on_pdp !== true || !(freeOver > 0)) return null;
-  return formatAmount(freeOver, store.currency);
+export type Announcement = {
+  lines: string[];
+  pause_ms: number;
+  fade_ms: number;
+  bg: string | null;
+  fg: string | null;
+  /** Mốc kết thúc (Unix giây) hoặc null. */
+  until: number | null;
+};
+
+export function storeAnnouncement(store: Store): Announcement | null {
+  const data = store.extensions?.["vani.store-contents"] as { announcement?: Announcement } | undefined;
+  return data?.announcement?.lines.length ? data.announcement : null;
 }
 
 export const getStore = cache(async (locale?: string): Promise<Store> => {

@@ -3,13 +3,13 @@ import { toStorefrontHref } from "lib/vanishop/links";
 import Link from "next/link";
 
 /**
- * Banner đầu trang danh mục (`vani.cms`, như `category-banner.blade.php`): ảnh desktop/mobile, tiêu đề, nội dung HTML
+ * Banner đầu trang danh mục (`vani.store-contents`, như `banner.blade.php`): ảnh desktop/mobile, tiêu đề, nội dung HTML
  * VaniShop đã làm sạch, nút. Ảnh mobile thiếu thì VaniShop đã thay bằng ảnh desktop.
  */
 export function CategoryBannerView({ banner }: { banner: CategoryBanner }) {
   const overlay = banner.desktop !== null;
   return (
-    <section className="relative mb-6 overflow-hidden rounded-lg bg-neutral-100" data-plugin="vani.cms">
+    <section className="relative mb-6 overflow-hidden rounded-lg bg-neutral-100" data-plugin="vani.store-contents">
       {banner.desktop ? (
         <picture>
           {banner.mobile ? <source media="(max-width: 767px)" srcSet={banner.mobile} /> : null}

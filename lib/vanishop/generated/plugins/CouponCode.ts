@@ -210,6 +210,8 @@ export interface components {
                 personal: boolean;
                 applicable: boolean;
                 applied: boolean;
+                /** @description Mã đang gắn cùng loại (giảm giá sản phẩm / giảm phí giao) mà mã này sẽ thay khi khách bấm "Đổi sang mã này" (Core 0.5.194); null = thêm được. */
+                replaces?: string | null;
                 discount: {
                     amount: number;
                     currency: string;

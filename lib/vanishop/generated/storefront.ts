@@ -3341,10 +3341,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        "block.hero": components["schemas"]["hero.v1"];
         "block.product_grid": components["schemas"]["product_grid.v1"];
         "block.brand_grid": components["schemas"]["brand_grid.v1"];
-        "block.rich_text": components["schemas"]["rich_text.v1"];
         /** @description Đầu vào checkout dùng chung cho `quote` và đặt hàng (CheckoutRequestForm). Mã giảm giá lấy từ giỏ (`PUT /carts/{cart}/vouchers`). */
         CheckoutInput: {
             contact?: {
@@ -3438,6 +3436,10 @@ export interface components {
                 /** @description Thứ tự (nhỏ trước). */
                 order: number;
             }[];
+            /** @description Dữ liệu do plugin bổ sung cho cả cửa hàng qua StorefrontEnricher (resource `store`, 0.5.195), vd. `vani.store-contents` → `announcement`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
         };
         /** GET /store */
         store: {
@@ -3490,20 +3492,6 @@ export interface components {
                 location: string;
                 published: boolean;
             };
-        };
-        /**
-         * Khối hero
-         * @description Ảnh lớn đầu trang (Core). Chuỗi rỗng khi chưa nhập; khoá camelCase giữ như dữ liệu view của theme (v1 không đổi tên).
-         */
-        "hero.v1": {
-            title: string;
-            subtitle: string;
-            /** @description URL ảnh rộng 1600px; rỗng khi chưa chọn ảnh. */
-            imageUrl: string;
-            imageSrcset: string;
-            linkLabel: string;
-            /** @description Chỉ đường dẫn nội bộ (`/…`) hoặc http(s); giá trị khác thành chuỗi rỗng. */
-            linkUrl: string;
         };
         /**
          * Thẻ sản phẩm
@@ -3586,23 +3574,10 @@ export interface components {
                 logo_srcset?: string;
             }[];
         };
-        /**
-         * Khối rich_text
-         * @description Văn bản (Core).
-         */
-        "rich_text.v1": {
-            title: string;
-            /** @description HTML an toàn do Core dựng từ nội dung đã nhập. */
-            bodyHtml: string;
-        };
         /** GET /pages/home */
         home: {
             /** @description null khi chưa cấu hình trang chủ. Mỗi phần tử khớp đúng một nhánh theo `type`: khối Core có schema `schemas/storefront/blocks/<type>.v1.json`; khối plugin theo nhánh mặc định (G15). */
             data: ({
-                /** @constant */
-                type: "hero";
-                data: components["schemas"]["hero.v1"];
-            } | {
                 /** @constant */
                 type: "product_grid";
                 data: components["schemas"]["product_grid.v1"];
@@ -3610,10 +3585,6 @@ export interface components {
                 /** @constant */
                 type: "brand_grid";
                 data: components["schemas"]["brand_grid.v1"];
-            } | {
-                /** @constant */
-                type: "rich_text";
-                data: components["schemas"]["rich_text.v1"];
             } | {
                 type: string;
                 data: {
@@ -3652,6 +3623,10 @@ export interface components {
             seo?: components["schemas"]["seo.v1"];
             /** @description Sanitized HTML when the description contains formatting. */
             description_html?: string;
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `category`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
         };
         /**
          * SEO của trang
@@ -3693,6 +3668,10 @@ export interface components {
             seo?: components["schemas"]["seo.v1"];
             /** @description Sanitized HTML when the description contains formatting. */
             description_html?: string;
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `brand`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            extensions?: {
+                [key: string]: unknown;
+            };
         };
         /** GET /brands */
         brands: {
@@ -3725,6 +3704,10 @@ export interface components {
                 seo: components["schemas"]["seo.v1"];
                 /** @description Sanitized HTML when the description contains formatting. */
                 description_html?: string;
+                /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `collection`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+                extensions?: {
+                    [key: string]: unknown;
+                };
             };
         };
         /** meta của danh sách sản phẩm */
@@ -4082,6 +4065,24 @@ export interface components {
                     formatted: string;
                 };
             } | null;
+            /** @description Gợi ý khuyến mãi tự động suýt đạt (0.5.193): khuyến mãi không cần mã, chưa áp dụng vì thiếu một khoản tiền (vd. đơn tối thiểu). `target` = `merchandise` (giảm tiền hàng) hoặc `shipping` (giảm phí giao — nguồn thanh tiến độ freeship); `shortfall` là khoản còn thiếu, `message` là câu cho khách. Rỗng khi giỏ trống hoặc không có khuyến mãi nào suýt đạt. Chỉ có ở `GET /carts/{id}` và `GET /me/cart`. */
+            promotion_hints?: {
+                name: string;
+                /** @enum {string} */
+                target: "merchandise" | "shipping";
+                shortfall: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                message: string;
+            }[];
+            /** @description Phần phí giao đã được khuyến mãi giảm (0.5.193); > 0 = đã đạt ưu đãi phí giao (thanh tiến độ freeship hiện "đã đạt"). Chỉ có ở `GET /carts/{id}` và `GET /me/cart`. */
+            shipping_discount?: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
             /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
@@ -4116,6 +4117,8 @@ export interface components {
             currency: string;
             cart_ready: boolean;
             lines: {
+                /** @description Id dòng giỏ — khớp `fees[].cart_line_id` (0.5.185). */
+                cart_line_id?: number;
                 variant_id: number;
                 sku?: string;
                 name?: string;
@@ -4167,6 +4170,24 @@ export interface components {
                 /** @description Câu cho khách (gợi ý của rule nếu có, 0.5.109) */
                 message?: string;
             }[];
+            /** @description Gợi ý khuyến mãi tự động suýt đạt (0.5.193): khuyến mãi không cần mã, chưa áp dụng vì thiếu một khoản tiền (vd. đơn tối thiểu). `target` = `merchandise` (giảm tiền hàng) hoặc `shipping` (giảm phí giao — nguồn thanh tiến độ freeship); `shortfall` là khoản còn thiếu, `message` là câu cho khách. Rỗng khi giỏ trống hoặc không có khuyến mãi nào suýt đạt. */
+            promotion_hints: {
+                name: string;
+                /** @enum {string} */
+                target: "merchandise" | "shipping";
+                shortfall: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                message: string;
+            }[];
+            /** @description Phần phí giao đã được khuyến mãi giảm (0.5.193); > 0 = đã đạt ưu đãi phí giao (thanh tiến độ freeship hiện "đã đạt"). */
+            shipping_discount: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
             shipping: {
                 code: string;
                 label: string;
@@ -4200,6 +4221,26 @@ export interface components {
                 formatted: string;
             };
             shipping_fee: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            /** @description Phí dịch vụ (khắc tên, gói quà… — FeeProvider, 0.5.185), đã gồm thuế, cộng vào total. Khuyến mãi không giảm vào phí. */
+            fees: {
+                code: string;
+                label: string;
+                /** @description Dòng mà phí gắn vào; null = phí cả đơn. */
+                cart_line_id: number | null;
+                amount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+                /** @description Plugin cung cấp phí. */
+                source?: string | null;
+            }[];
+            /** @description Tổng phí dịch vụ (0.5.185). */
+            fees_total: {
                 amount: number;
                 currency: string;
                 formatted: string;
@@ -4407,6 +4448,24 @@ export interface components {
                 formatted: string;
             };
             shipping_fee: {
+                amount: number;
+                currency: string;
+                formatted: string;
+            };
+            /** @description Phí dịch vụ (khắc tên, gói quà… — FeeProvider, 0.5.185), đã gồm thuế, cộng vào total. Khuyến mãi không giảm vào phí. */
+            fees: {
+                code: string;
+                label: string;
+                /** @description Dòng mà phí gắn vào; null = phí cả đơn. */
+                order_line_id: number | null;
+                amount: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                };
+            }[];
+            /** @description Tổng phí dịch vụ (0.5.185). */
+            fees_total: {
                 amount: number;
                 currency: string;
                 formatted: string;

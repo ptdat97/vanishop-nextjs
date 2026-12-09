@@ -15,7 +15,7 @@ import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
 import Link from "next/link";
 import { getProductBundles } from "lib/vanishop/content";
-import { freeShippingThreshold, getStore, pluginSettings } from "lib/vanishop/store";
+import { getStore, pluginSettings } from "lib/vanishop/store";
 import type { Metadata } from "next";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
@@ -41,7 +41,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const product = result.data;
   const sku = query.sku;
   const [related, store, bundles] = await Promise.all([relatedProducts(product), getStore(), getProductBundles(product.id)]);
-  const freeShipping = freeShippingThreshold(store);
 
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-6">
@@ -49,11 +48,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <ProductView product={product as PdpProduct} sku={typeof sku === "string" ? sku : undefined} />
       <ViewBeacon productId={product.id} />
       <TrackEvent name="view_item" data={trackingOf(product)?.view_item} />
-      {freeShipping ? (
-        <p className="mt-3 text-sm text-neutral-600" data-plugin="vani.shipping-flat-rate">
-          Miễn phí vận chuyển cho đơn từ {freeShipping}
-        </p>
-      ) : null}
       {pluginSettings(store, WISHLIST_PLUGIN) ? (
         <div className="mt-4">
           <WishlistButton productId={product.id} />
@@ -61,7 +55,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       ) : null}
 
       <div className="mt-12 grid gap-8 md:grid-cols-2">
-        {(product.description_html || product.description) ? (
+        {product.description_html || product.description ? (
           <section>
             <h2 className="mb-2 text-lg font-semibold">Mô tả</h2>
             <RichProductText html={product.description_html} text={product.description} />
@@ -78,7 +72,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
               </ul>
             </section>
           ) : null}
-          {(product.care_instructions_html || product.care_instructions) ? (
+          {product.care_instructions_html || product.care_instructions ? (
             <section>
               <h2 className="mb-2 text-lg font-semibold">Hướng dẫn bảo quản</h2>
               <RichProductText html={product.care_instructions_html} text={product.care_instructions} />
@@ -171,7 +165,6 @@ async function relatedProducts(product: ProductDetail) {
     }),
   ).then((all) => all.filter((g) => g.products.length > 0));
 }
-
 
 // VaniShop's RichText contract sanitizes these fields before publishing them.
 function RichProductText({ html, text }: { html?: string; text?: string | null }) {

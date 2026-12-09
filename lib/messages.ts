@@ -14,6 +14,9 @@ const messages = {
     not_found_title: "Không tìm thấy trang",
     not_found_body: "Trang bạn tìm không tồn tại hoặc đã bị gỡ.",
     back_home: "Về trang chủ",
+    announcements: "Thông báo",
+    previous_announcement: "Thông báo trước",
+    next_announcement: "Thông báo sau",
   },
   en: {
     search_placeholder: "Search products…",
@@ -29,6 +32,9 @@ const messages = {
     not_found_title: "Page not found",
     not_found_body: "The page you are looking for does not exist or was removed.",
     back_home: "Back to home",
+    announcements: "Announcements",
+    previous_announcement: "Previous announcement",
+    next_announcement: "Next announcement",
   },
 } as const;
 

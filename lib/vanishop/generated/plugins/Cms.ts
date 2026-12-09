@@ -101,54 +101,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/category-banners/{category}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Banner đầu trang danh mục sản phẩm */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Id danh mục sản phẩm (Catalog). */
-                    category: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Banner, hoặc data null khi danh mục không có banner đang bật. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["category-banner"];
-                    };
-                };
-                /** @description Quá hạn mức request (rate limit) */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["error.v1"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/posts": {
         parameters: {
             query?: never;
@@ -312,22 +264,6 @@ export interface components {
                 /** @description Sanitized HTML when the description contains formatting. */
                 description_html?: string;
             }[];
-        };
-        /** GET /category-banners/{category} */
-        "category-banner": {
-            data: {
-                title: string | null;
-                /** @description Nội dung markdown đã chuyển sang HTML an toàn. */
-                html: string | null;
-                button_text: string | null;
-                /** @description Đường dẫn trong cửa hàng hoặc https; null khi không có chữ nút. */
-                button_url: string | null;
-                /** @description URL ảnh desktop. */
-                desktop: string | null;
-                desktop_srcset: string | null;
-                /** @description URL ảnh mobile; thiếu thì dùng ảnh desktop. */
-                mobile: string | null;
-            } | null;
         };
         /** Bài viết (tóm tắt) */
         "post-summary": {
