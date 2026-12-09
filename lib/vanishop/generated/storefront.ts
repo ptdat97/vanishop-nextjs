@@ -4664,6 +4664,11 @@ export interface components {
                  * @enum {string}
                  */
                 status: "verify_email" | "verify_otp";
+                /**
+                 * @description Lý do phải xác minh (0.5.197): `existing_customer` — email/SĐT đã thuộc hồ sơ khách từng đặt hàng không đăng nhập, xác minh để nhận lịch sử đơn (kể cả khi cửa hàng chọn không xác minh); `setting` — cài đặt cửa hàng yêu cầu.
+                 * @enum {string}
+                 */
+                reason: "setting" | "existing_customer";
                 /** Format: email */
                 email: string;
                 /** @description SĐT đã chuẩn hoá E.164 */

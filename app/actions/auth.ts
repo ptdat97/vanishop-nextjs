@@ -31,7 +31,15 @@ export async function registerAction(_: FormResult | null, form: FormData): Prom
   } catch (error) {
     return formFailure(error);
   }
-  if (pending?.status === "verify_otp") redirect(`/tai-khoan/dang-ky/nhap-ma?sdt=${encodeURIComponent(pending.phone)}`);
+  // `reason` (Core 0.5.197): email/SĐT đã từng đặt hàng → giải thích vì sao vẫn phải xác minh dù cửa hàng không bắt xác minh.
+  const existing = pending?.reason === "existing_customer";
+  if (pending?.status === "verify_otp")
+    redirect(`/tai-khoan/dang-ky/nhap-ma?sdt=${encodeURIComponent(pending.phone)}${existing ? "&khach-cu=1" : ""}`);
+  if (pending && existing)
+    return {
+      ok: true,
+      message: `Email hoặc số điện thoại bạn nhập đã từng đặt hàng tại cửa hàng, nên cần xác minh để bảo vệ lịch sử đơn. Đã gửi link xác minh tới ${pending.email} — mở email để hoàn tất đăng ký.`,
+    };
   if (pending) return { ok: true, message: `Đã gửi link xác minh tới ${pending.email}. Mở email để hoàn tất đăng ký.` };
   redirect(safeBack(form.get("quay-lai")));
 }

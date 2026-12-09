@@ -1,7 +1,7 @@
 {
-  "core_version": "0.5.195",
-  "commit": "154047a8",
-  "dirty": true,
+  "core_version": "0.5.197",
+  "commit": "d8088db7",
+  "dirty": false,
   "plugins": [
     "Bundles",
     "Cms",
