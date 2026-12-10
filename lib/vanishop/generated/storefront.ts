@@ -4083,6 +4083,13 @@ export interface components {
                 currency: string;
                 formatted: string;
             };
+            /** @description Khuyến mãi tự động đủ điều kiện nhưng không áp thêm vì sản phẩm đã được giảm tối đa theo mức giảm tối đa của cửa hàng (0.5.199, decision trace). `reason` hiện chỉ có `discount_cap`; `message` là câu cho khách. Trường tuỳ chọn. */
+            skipped_promotions?: {
+                name: string;
+                /** @enum {string} */
+                reason: "discount_cap";
+                message: string;
+            }[];
             /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
@@ -4163,6 +4170,14 @@ export interface components {
                     currency: string;
                     formatted: string;
                 };
+                /** @description Số khuyến mãi đề xuất trước khi bị giới hạn theo mức giảm tối đa của cửa hàng (0.5.199); null = không bị giới hạn. */
+                requested_amount?: {
+                    amount: number;
+                    currency: string;
+                    formatted: string;
+                } | null;
+                /** @description Câu giải thích cho khách (0.5.199): khuyến mãi bị giới hạn theo mức giảm tối đa, mã thay thế khuyến mãi khác; null = không có gì cần giải thích. */
+                note?: string | null;
             }[];
             rejected_vouchers: {
                 code: string;
@@ -4188,6 +4203,13 @@ export interface components {
                 currency: string;
                 formatted: string;
             };
+            /** @description Khuyến mãi tự động đủ điều kiện nhưng không áp thêm vì sản phẩm đã được giảm tối đa theo mức giảm tối đa của cửa hàng (0.5.199, decision trace). `reason` hiện chỉ có `discount_cap`; `message` là câu cho khách. Trường tuỳ chọn. */
+            skipped_promotions?: {
+                name: string;
+                /** @enum {string} */
+                reason: "discount_cap";
+                message: string;
+            }[];
             shipping: {
                 code: string;
                 label: string;

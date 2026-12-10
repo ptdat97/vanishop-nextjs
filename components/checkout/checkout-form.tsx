@@ -10,7 +10,7 @@ import Link from "next/link";
 import { ExtraFields, type ExtraValues } from "./extra-fields";
 import type { CheckoutInput, Division, Quote } from "lib/vanishop/checkout";
 import type { Wallet } from "lib/vanishop/coupons";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 type Form = {
   full_name: string;
@@ -491,7 +491,20 @@ function OrderSummary({
         <dt>Tạm tính</dt>
         <dd className="text-right">{quote.subtotal.formatted}</dd>
         {quote.adjustments.map((a) => (
-          <Row key={`${a.type}:${a.code}`} label={a.label} value={a.amount.formatted} />
+          <Fragment key={`${a.type}:${a.code}`}>
+            <Row label={a.label} value={a.amount.formatted} />
+            {/* Vì sao giảm như vậy (VaniShop 0.5.199): bị giới hạn theo mức giảm tối đa, mã thay khuyến mãi khác. */}
+            {a.note ? (
+              <dd className="col-span-2 -mt-1 text-xs text-neutral-500" data-pricing-note>
+                {a.note}
+              </dd>
+            ) : null}
+          </Fragment>
+        ))}
+        {(quote.skipped_promotions ?? []).map((skipped) => (
+          <dd key={`skipped:${skipped.name}`} className="col-span-2 text-xs text-neutral-500" data-pricing-note>
+            {skipped.message}
+          </dd>
         ))}
         <dt>Phí giao</dt>
         <dd className="text-right">{quote.shipping_fee?.formatted ?? "Nhập địa chỉ"}</dd>

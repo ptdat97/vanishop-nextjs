@@ -172,6 +172,12 @@ export function CartView({ cart, wallet }: { cart: Cart; wallet?: ReactNode }) {
             </>
           ) : null}
         </dl>
+        {/* Khuyến mãi tự động không áp thêm vì sản phẩm đã giảm tối đa (VaniShop 0.5.199). */}
+        {(cart.skipped_promotions ?? []).map((skipped) => (
+          <p key={skipped.name} className="text-xs text-neutral-500" data-pricing-note>
+            {skipped.message}
+          </p>
+        ))}
         <p className="text-xs text-neutral-500">Phí giao tính ở bước thanh toán.</p>
         {cart.checkout_ready ? (
           <Link href="/thanh-toan" className="rounded-full bg-black px-6 py-3 text-center text-white">
