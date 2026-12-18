@@ -123,6 +123,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "extension.product": components["schemas"]["product"];
         /** Số tiền */
         money: {
             amount: number;
@@ -193,6 +194,13 @@ export interface components {
                 per_page: number;
                 total: number;
             };
+        };
+        /** @description Không có khoá plugin khi sản phẩm không tích được điểm. */
+        product: {
+            /** @description Điểm dự kiến tích được khi mua, tính theo giá thấp nhất và hạng thấp nhất (giống nhau với mọi khách). */
+            estimated_points: number;
+            /** @description Mã hạng dùng để tính; null khi cửa hàng chưa có hạng. */
+            tier: string | null;
         };
     };
     responses: never;

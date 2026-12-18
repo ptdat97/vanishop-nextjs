@@ -413,11 +413,12 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G43 — `expires_at` của `vani.coupon-code` là chuỗi hiển thị, không phải thời điểm ISO-8601
 
-- Mức / Trạng thái / Giai đoạn: minor / **Open** / N2
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-18)** / N2
 - Endpoint: `GET /x/vani-coupon-code/carts/{cart}/wallet`, `GET /x/vani-coupon-code/mine`, `GET /x/vani-coupon-code/products/{product}`
 - Thực tế: `CouponPresenter` trả `expires_at` = `StoreClock::format(...)` (vd. `31/12/2026 23:59`, định dạng hiển thị của cửa hàng). Schema chỉ ghi `string|null`, không có `format`. Quy ước API (`docs/06-api/api.md`, plugin-system §10b) là thời điểm theo ISO-8601 giờ cửa hàng (`StoreClock::iso()`), như `payment.expires_at`. Client parse thành `Date` → "Invalid Date" (thấy ở tóm tắt checkout mới, 2026-12-05).
 - Đề xuất: `expires_at` theo ISO-8601 (`format: date-time`), thêm `expires_label` (chuỗi hiển thị) cho view Blade và client cần câu sẵn — hoặc giữ chuỗi và đổi tên/ghi rõ trong schema. Chờ Owner duyệt.
-- Workaround tạm: Next in nguyên chuỗi như Blade (`// GAP-G43` ở `components/cart/voucher-wallet.tsx`, `app/tai-khoan/ma-giam-gia/page.tsx`).
+- Workaround tạm (đã bỏ): Next in nguyên chuỗi như Blade (`// GAP-G43` ở `components/cart/voucher-wallet.tsx`, `app/tai-khoan/ma-giam-gia/page.tsx`).
+- Đã sửa: `expires_at` là ISO-8601 giờ cửa hàng (`format: date-time`), thêm `expires_label` (câu để in); Blade và Next cùng in `expires_label`. Bằng chứng: `CouponCodePluginTest` (G43), `tests/contract/content.test.ts` (G43).
 
 ### G44 — `links[]` của sản phẩm trả `products`, schema bắt buộc `product_ids`
 
@@ -451,13 +452,14 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G47 — Dữ liệu plugin trong `extensions` không có schema máy đọc được
 
-- Mức / Trạng thái / Giai đoạn: minor / **Proposed** (2026-12-18, chờ Owner duyệt) / N1
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-18)** / N1
 - Endpoint: `extensions.<plugin id>` của `GET /store`, `/products/{slug}`, `/categories/{slug}`, `/brands/{slug}`, `/collections/{slug}`
 - Thực tế: schema Core ghi `additionalProperties: true` và chỉ sang tài liệu plugin; `openapi.json` của `vani.loyalty` không khai `estimated_points`, `vani.store-contents` không có `openapi.json` (thanh thông báo, banner, `promo_box`). Next phải tự viết kiểu, nên thay đổi ở đây không làm `tsc` hay test hợp đồng báo đỏ như các trường khác.
 - Đề xuất sửa Core: như khối trang chủ (G15) — plugin công bố schema `extension.<resource>` trong `openapi.json`, test hợp đồng kiểm enricher theo schema đó.
+- Đã sửa: plugin có enricher khai `components.schemas["extension.<resource>"]` trong `openapi.json`; `StorefrontEnricherContract` đối chiếu dữ liệu ở chế độ đóng, arch test bắt plugin thiếu schema. Bảy plugin đã công bố: `vani.loyalty`, `vani.preorder`, `vani.scarcity-signals`, `vani.size-chart`, `vani.einvoice`, `vani.tracking-pixels`, `vani.store-contents`. Next: kiểu ở `lib/vanishop/extensions.ts`, `Contract` kiểm `extensions` của mọi response. Bằng chứng: `tests/unit/contract.test.ts` (G47), `tests/contract/content.test.ts` (G47).
 
 ## Đợt đồng bộ 2026-12-18 (Core 0.5.199 → 0.5.248 + "Chưa phát hành", vanishop `4423d302`)
 
-Đã theo trong Next: token Sanctum (ADR-057), `email` trong link đặt lại mật khẩu / xác minh email, bỏ `meta.dropped_vouchers`, `GET /collections`, `responsive_image`, `label_image_url`, `extra_fields[].min`, plugin `vani.loyalty`. Rà mọi GET công khai của Core và plugin nội dung: ngoài G44, G45 không còn trường ngoài schema (G44–G46 đã sửa ở Core cùng ngày, đã đồng bộ lại).
+Đã theo trong Next: token Sanctum (ADR-057), `email` trong link đặt lại mật khẩu / xác minh email, bỏ `meta.dropped_vouchers`, `GET /collections`, `responsive_image`, `label_image_url`, `extra_fields[].min`, plugin `vani.loyalty`. Rà mọi GET công khai của Core và plugin nội dung: ngoài G44, G45 không còn trường ngoài schema (G43–G47 đã sửa ở Core cùng ngày, đã đồng bộ lại).
 
-`image_mobile_url` của menu chưa dùng vì menu Next không hiện ảnh. Còn mở từ trước: G7, G43 (đã kiểm lại, `expires_at` vẫn là chuỗi hiển thị).
+`image_mobile_url` của menu chưa dùng vì menu Next không hiện ảnh. Còn mở từ trước: G7.

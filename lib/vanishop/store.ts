@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { cached, storefrontApi, unwrap } from "./client";
+import { extensionOf, type Extensions } from "./extensions";
 import type { paths } from "./generated/storefront";
 import { toStorefrontHref } from "./links";
 
@@ -57,18 +58,10 @@ export function pluginSettings(store: Store, pluginId: string): Record<string, u
  * của `GET /store`, cùng dữ liệu slot Blade `layout.body_start` dùng. Dòng là HTML nội dòng VaniShop đã làm sạch. Plugin
  * tắt, thanh tắt, ngoài khung giờ hoặc không có dòng → null. Theme không còn dòng thông báo riêng.
  */
-export type Announcement = {
-  lines: string[];
-  pause_ms: number;
-  fade_ms: number;
-  bg: string | null;
-  fg: string | null;
-  /** Mốc kết thúc (Unix giây) hoặc null. */
-  until: number | null;
-};
+export type Announcement = Extensions["store"]["vani.store-contents"]["announcement"];
 
 export function storeAnnouncement(store: Store): Announcement | null {
-  const data = store.extensions?.["vani.store-contents"] as { announcement?: Announcement } | undefined;
+  const data = extensionOf(store, "store", "vani.store-contents");
   return data?.announcement?.lines.length ? data.announcement : null;
 }
 

@@ -3492,7 +3492,7 @@ export interface components {
                 /** @description Thứ tự (nhỏ trước). */
                 order: number;
             }[];
-            /** @description Dữ liệu do plugin bổ sung cho cả cửa hàng qua StorefrontEnricher (resource `store`, 0.5.195), vd. `vani.store-contents` → `announcement`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            /** @description Dữ liệu do plugin bổ sung cho cả cửa hàng qua StorefrontEnricher (resource `store`, 0.5.195), vd. `vani.store-contents` → `announcement`: `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
             };
@@ -3602,7 +3602,7 @@ export interface components {
             } | null;
             price_hidden: boolean;
             in_stock: boolean;
-            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
             };
@@ -3680,7 +3680,7 @@ export interface components {
             seo?: components["schemas"]["seo.v1"];
             /** @description Sanitized HTML when the description contains formatting. */
             description_html?: string;
-            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `category`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `category`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
             };
@@ -3736,7 +3736,7 @@ export interface components {
             seo?: components["schemas"]["seo.v1"];
             /** @description Sanitized HTML when the description contains formatting. */
             description_html?: string;
-            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `brand`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `brand`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
             };
@@ -3789,7 +3789,7 @@ export interface components {
                 seo: components["schemas"]["seo.v1"];
                 /** @description Sanitized HTML when the description contains formatting. */
                 description_html?: string;
-                /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `collection`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+                /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `collection`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
                 extensions?: {
                     [key: string]: unknown;
                 };
@@ -4031,7 +4031,7 @@ export interface components {
             }[];
             /** @description SEO của trang (0.5.166). */
             seo: components["schemas"]["seo.v1"];
-            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
             };
@@ -4184,7 +4184,7 @@ export interface components {
                 reason: "discount_cap";
                 message: string;
             }[];
-            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
             };
@@ -4696,7 +4696,7 @@ export interface components {
                 returns_waived: boolean;
                 can_confirm: boolean;
             };
-            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `order`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này. */
+            /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `order`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;
             };

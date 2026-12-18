@@ -44,6 +44,22 @@ describe("Contract", () => {
     });
   });
 
+  it("kiểm `extensions` của thương hiệu theo schema plugin công bố; plugin chưa công bố là trường ngoài schema (G47)", () => {
+    expect(contract.extensionSchema("vani.store-contents", "brand")).toMatch(/StoreContents\/schemas\/extensions\/banner\.json$/);
+    const brand = (extensions: object) =>
+      contract.validate("GET", "/api/storefront/v1/brands", 200, { data: [{ id: 1, slug: "a", name: "A", logo_url: null, extensions }] });
+    const banner = {
+      ...{ title: "A", html: null, button_text: null, button_url: null, responsive_image: null },
+      ...{ desktop: null, desktop_srcset: "", mobile: null },
+    };
+    expect(brand({ "vani.store-contents": { banner } })).toEqual({ status: "valid", operation: "GET /api/storefront/v1/brands" });
+    expect(brand({ "vani.store-contents": { banner: { ...banner, title: 1 } } }).status).toBe("invalid");
+    expect(brand({ "vani.store-contents": { banner: { ...banner, la: 1 } } })).toMatchObject({
+      undocumented: ["$.data[].extensions[vani.store-contents].banner.la"],
+    });
+    expect(brand({ "vani.moi": {} })).toMatchObject({ undocumented: ["$.data[].extensions[vani.moi]"] });
+  });
+
   it("báo mã trạng thái không khai báo", () => {
     expect(contract.validate("GET", "/api/storefront/v1/store", 418, {}).status).toBe("invalid");
   });

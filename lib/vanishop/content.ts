@@ -3,11 +3,11 @@ import "server-only";
 import { cache } from "react";
 import { cached, pluginApi, unwrap } from "./client";
 import { VaniApiError } from "./errors";
+import { extensionOf, type Extensions } from "./extensions";
 import type { paths as Bundles } from "./generated/plugins/Bundles";
 import type { paths as Cms } from "./generated/plugins/Cms";
 import type { paths as Lookbook } from "./generated/plugins/Lookbook";
 import type { paths as PricingCampaign } from "./generated/plugins/PricingCampaign";
-import type { components } from "./generated/storefront";
 
 /**
  * Plugin nội dung (N5): CMS (trang, bài viết), Lookbook, Combo (Bundles), Ưu đãi (PricingCampaign). Đọc công khai, cache
@@ -109,22 +109,11 @@ export const STORE_CONTENTS_PLUGIN = "vani.store-contents";
  * `extensions["vani.store-contents"].banner` của chính tài nguyên đó, cùng dữ liệu `banner.blade.php` dùng. Ảnh mobile
  * thiếu thì VaniShop đã thay bằng ảnh desktop; HTML đã làm sạch.
  */
-export type CategoryBanner = {
-  title: string | null;
-  html: string | null;
-  button_text: string | null;
-  button_url: string | null;
-  desktop: string | null;
-  desktop_srcset: string | null;
-  mobile: string | null;
-  /** Ảnh desktop/mobile kèm srcset; không có khi VaniShop cũ. */
-  responsive_image?: components["schemas"]["ResponsiveImage"];
-};
+export type CategoryBanner = Extensions["category"]["vani.store-contents"]["banner"];
 
 /** Banner của một tài nguyên catalog có `extensions`; plugin tắt hoặc không có banner → null. */
 export function catalogBanner(resource: { extensions?: Record<string, unknown> }): CategoryBanner | null {
-  const data = resource.extensions?.[STORE_CONTENTS_PLUGIN] as { banner?: CategoryBanner | null } | undefined;
-  return data?.banner ?? null;
+  return extensionOf(resource, "category", STORE_CONTENTS_PLUGIN)?.banner ?? null;
 }
 
 export type CampaignQuery = NonNullable<PricingCampaign["/campaigns"]["get"]["parameters"]["query"]>;

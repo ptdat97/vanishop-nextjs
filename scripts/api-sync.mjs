@@ -21,12 +21,14 @@ copy("docs/api/schemas/storefront");
 copy("docs/api/schemas/integration/error.v1.json"); // lỗi Storefront API dùng chung schema này
 
 const plugins = [];
+const pluginIds = {}; // thư mục → id plugin (khoá của `extensions`)
 for (const name of readdirSync(join(source, "custom/plugin")).sort()) {
   const dir = join("custom/plugin", name);
   if (existsSync(join(source, dir, "openapi.json"))) {
     copy(join(dir, "openapi.json"));
     if (existsSync(join(source, dir, "schemas"))) copy(join(dir, "schemas"));
     plugins.push(name);
+    pluginIds[name] = JSON.parse(readFileSync(join(source, dir, "vanishop.json"), "utf8")).id;
   }
 }
 
@@ -40,6 +42,7 @@ writeFileSync(
       commit: git("rev-parse", "--short", "HEAD"),
       dirty: git("status", "--porcelain", "--", "docs/api", "custom/plugin") !== "",
       plugins,
+      plugin_ids: pluginIds,
     },
     null,
     2,

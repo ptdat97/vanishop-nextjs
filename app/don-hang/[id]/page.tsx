@@ -54,7 +54,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       {order.payment ? <PaymentAction payment={order.payment} orderNumber={order.number} /> : null}
 
       <OrderSummary order={order} />
-      <TrackEvent name="purchase" data={trackingOf(order)?.purchase} />
+      <TrackEvent name="purchase" data={trackingOf("order", order)?.purchase} />
       <AfterSale order={order} returnForm={await getReturnForm(order.id)} />
     </div>
   );

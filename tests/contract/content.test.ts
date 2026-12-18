@@ -5,8 +5,10 @@
 import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
 import { catalogBanner } from "lib/vanishop/content";
 import { storefrontOrigin } from "lib/vanishop/config";
+import { contract } from "lib/vanishop/contract";
 import type { paths as Bundles } from "lib/vanishop/generated/plugins/Bundles";
 import type { paths as Cms } from "lib/vanishop/generated/plugins/Cms";
+import type { paths as CouponPaths } from "lib/vanishop/generated/plugins/CouponCode";
 import type { paths as Lookbook } from "lib/vanishop/generated/plugins/Lookbook";
 import type { paths as PricingCampaign } from "lib/vanishop/generated/plugins/PricingCampaign";
 import type { paths as TrackingPixels } from "lib/vanishop/generated/plugins/TrackingPixels";
@@ -59,6 +61,30 @@ describe("plugin nội dung", () => {
     expect(list.meta.has_next_page).toBe(false);
     for (const bundle of list.data) expect(bundle.items.some((item) => item.product.id === productId)).toBe(true);
     expect((await raw(`/x/vani-bundles/bundles?product=abc`)).response.status).toBe(422);
+  });
+
+  it("G43: hạn mã giảm giá là ISO-8601, kèm câu để in", async () => {
+    const products = unwrap(await storefrontApi().GET("/products", { params: { query: { per_page: 10 } } })).data;
+    for (const { id } of products) {
+      const offers = unwrap(
+        await pluginApi<CouponPaths>("/x/vani-coupon-code").GET("/products/{product}", { params: { path: { product: id } } }),
+      ).data;
+      for (const offer of offers) {
+        expect(offer.expires_label === null, offer.code).toBe(offer.expires_at === null);
+        if (offer.expires_at) expect(Number.isNaN(Date.parse(offer.expires_at)), offer.code).toBe(false);
+      }
+    }
+  });
+
+  it("G47: dữ liệu `extensions` của sản phẩm đều có schema plugin công bố", async () => {
+    const { body } = await raw("/products?per_page=10");
+    const seen = new Set<string>();
+    for (const { slug } of (body as { data: { slug: string }[] }).data) {
+      const detail = (await raw(`/products/${slug}`)).body as { data: { extensions?: Record<string, unknown> } };
+      for (const plugin of Object.keys(detail.data.extensions ?? {})) seen.add(plugin);
+    }
+    expect(seen.size, "dữ liệu demo cần plugin có enricher sản phẩm").toBeGreaterThan(0);
+    for (const plugin of seen) expect(contract().extensionSchema(plugin, "product"), plugin).toBeDefined();
   });
 
   it("banner danh mục (vani.store-contents, Core 0.5.181): `extensions` của `GET /categories/{slug}` có banner đủ nội dung hoặc không có", async () => {

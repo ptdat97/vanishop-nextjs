@@ -42,7 +42,7 @@ export async function Listing({
   const items = list.data
     .slice(0, LIST_LIMIT)
     .map((card, index) => {
-      const item = trackingOf(card)?.item;
+      const item = trackingOf("product_card", card)?.item;
       return item ? { ...(item as object), index } : null;
     })
     .filter((item) => item !== null);

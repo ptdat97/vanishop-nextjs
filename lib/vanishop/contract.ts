@@ -27,6 +27,20 @@ export type ContractResult =
   | { status: "invalid"; operation: string; errors: string[] }
   | { status: "unvalidated"; operation: string | null; reason: string };
 
+/** File schema của Core → tài nguyên enricher: object `extensions` gặp trong file đó kiểm theo `extension.<resource>` của plugin. */
+const EXTENSION_RESOURCES: Record<string, string> = {
+  "product.v1.json": "product",
+  "product-card.v1.json": "product_card",
+  "cart.v1.json": "cart",
+  "order.v1.json": "order",
+  "brand.v1.json": "brand",
+  "category.v1.json": "category",
+  "collection.json": "collection",
+  "store.v1.json": "store",
+};
+
+type FoundExtension = { resource: string; plugin: string; data: unknown; at: string };
+
 const METHODS = ["get", "post", "put", "patch", "delete"];
 
 export class Contract {
@@ -35,6 +49,9 @@ export class Contract {
   private readonly compiled = new Map<string, ValidateFunction>();
   /** Schema dữ liệu khối trang chủ theo loại (`components.schemas["block.<type>"]` của Core và plugin, G15): type → URL file. */
   private readonly blocks = new Map<string, string>();
+
+  /** Schema dữ liệu `extensions` plugin công bố (G47): `<plugin id>/<resource>` → URL file. */
+  private readonly extensions = new Map<string, string>();
 
   constructor(private readonly apiDir: string) {
     this.ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -50,9 +67,11 @@ export class Contract {
     this.addSpec(join(apiDir, "docs/api/openapi/storefront-v1.json"));
     const pluginRoot = join(apiDir, "custom/plugin");
     if (existsSync(pluginRoot)) {
+      const source = join(apiDir, "SOURCE.json");
+      const ids = (existsSync(source) ? (readJson(source).plugin_ids ?? {}) : {}) as Record<string, string>;
       for (const name of readdirSync(pluginRoot).sort()) {
         const spec = join(pluginRoot, name, "openapi.json");
-        if (existsSync(spec)) this.addSpec(spec);
+        if (existsSync(spec)) this.addSpec(spec, ids[name]);
       }
     }
   }
@@ -87,7 +106,21 @@ export class Contract {
 
     const validator = this.validator(resolved.key, resolved.schema);
     if (!validator(body)) return { status: "invalid", operation: label, errors: formatErrors(validator.errors) };
-    const undocumented = this.undocumented(resolved.schema, body);
+    const extensions: FoundExtension[] = [];
+    const undocumented = this.undocumented(resolved.schema, body, extensions);
+    const extensionErrors: string[] = [];
+    for (const { resource, plugin, data, at } of extensions) {
+      const file = this.extensions.get(`${plugin}/${resource}`);
+      if (!file) {
+        undocumented.push(at);
+        continue;
+      }
+      const schema = { $ref: file };
+      const check = this.validator(file, schema);
+      if (!check(data)) extensionErrors.push(...formatErrors(check.errors).map((error) => `${at}${error}`));
+      else undocumented.push(...this.undocumented(schema, data).map((path) => `${at}${path.slice(1)}`));
+    }
+    if (extensionErrors.length) return { status: "invalid", operation: label, errors: extensionErrors };
     if (operation.template.endsWith("/pages/home") && status === 200) {
       // Khối plugin đi nhánh mặc định của home.json; kiểm `data` theo schema loại khối mà plugin công bố.
       const errors: string[] = [];
@@ -110,11 +143,17 @@ export class Contract {
     return this.blocks.get(type);
   }
 
+  /** URL file schema dữ liệu plugin thêm vào tài nguyên; undefined khi plugin không công bố. */
+  extensionSchema(plugin: string, resource: string): string | undefined {
+    return this.extensions.get(`${plugin}/${resource}`);
+  }
+
   /**
    * Trường có trong response mà schema không mô tả (schema mặc định cho phép trường thừa nên Ajv không báo).
    * Map (`additionalProperties` là schema) không tính. Trả đường dẫn dạng `$.data.breadcrumb`, mảng gộp thành `[]`.
+   * `extensions` (nếu truyền) nhận dữ liệu plugin gặp trên đường đi để kiểm theo schema của plugin.
    */
-  undocumented(schema: JsonObject, data: unknown): string[] {
+  undocumented(schema: JsonObject, data: unknown, extensions?: FoundExtension[]): string[] {
     const found = new Set<string>();
     const walk = (node: JsonObject | undefined, base: string, value: unknown, at: string, depth: number): void => {
       if (!node || depth > 40 || value === null || typeof value !== "object") return;
@@ -132,7 +171,14 @@ export class Contract {
       }
       const properties = (node.properties ?? {}) as Record<string, JsonObject>;
       const extra = node.additionalProperties;
+      const resource = EXTENSION_RESOURCES[base.slice(base.lastIndexOf("/") + 1)];
       for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+        // `variants[].extensions` đến từ VariantFieldProvider, không phải enricher.
+        if (key === "extensions" && resource && extensions && !at.endsWith(".variants[]")) {
+          for (const [plugin, data] of Object.entries((child ?? {}) as Record<string, unknown>))
+            extensions.push({ resource, plugin, data, at: `${at}.extensions[${plugin}]` });
+          continue;
+        }
         if (key in properties) walk(properties[key], base, child, `${at}.${key}`, depth + 1);
         else if (extra && typeof extra === "object") walk(extra as JsonObject, base, child, `${at}{}`, depth + 1);
         else if (extra === undefined && !node.allOf && Object.keys(properties).length) found.add(`${at}.${key}`);
@@ -143,13 +189,14 @@ export class Contract {
     return [...found].sort();
   }
 
-  private addSpec(file: string): void {
+  private addSpec(file: string, pluginId?: string): void {
     const spec = readJson(file);
     const schemas = ((spec.components as JsonObject | undefined)?.schemas ?? {}) as Record<string, { $ref?: string }>;
     for (const [name, schema] of Object.entries(schemas)) {
-      if (name.startsWith("block.") && typeof schema.$ref === "string" && !schema.$ref.startsWith("#")) {
-        this.blocks.set(name.slice("block.".length), pathToFileURL(resolve(dirname(file), schema.$ref)).href);
-      }
+      if (typeof schema.$ref !== "string" || schema.$ref.startsWith("#")) continue;
+      const url = pathToFileURL(resolve(dirname(file), schema.$ref)).href;
+      if (name.startsWith("block.")) this.blocks.set(name.slice("block.".length), url);
+      if (name.startsWith("extension.") && pluginId) this.extensions.set(`${pluginId}/${name.slice("extension.".length)}`, url);
     }
     const server = ((spec.servers as { url?: string }[] | undefined)?.[0]?.url ?? "").replace(/\/+$/, "");
     const paths = (spec.paths ?? {}) as Record<string, JsonObject>;

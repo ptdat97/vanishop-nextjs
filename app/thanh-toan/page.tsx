@@ -37,7 +37,7 @@ export default async function CheckoutPage() {
         </div>
       </header>
       <h1 className="sr-only">Thanh toán</h1>
-      <TrackEvent name="begin_checkout" data={trackingOf(cart)?.begin_checkout} />
+      <TrackEvent name="begin_checkout" data={trackingOf("cart", cart)?.begin_checkout} />
       {store.guest_checkout || me ? (
         <CheckoutForm
           provinces={provinces}

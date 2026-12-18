@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { clientOf, pluginApi, unwrap } from "./client";
 import { VaniApiError } from "./errors";
+import { extensionOf } from "./extensions";
 import type { paths } from "./generated/plugins/Loyalty";
 import { customerToken } from "./session";
 
@@ -31,6 +32,5 @@ export async function getLoyalty(page: number): Promise<{ summary: LoyaltySummar
 
 /** Điểm dự kiến ở trang sản phẩm: `extensions["vani.loyalty"]` (theo hạng thấp nhất — trang cache chung). */
 export function estimatedPoints(product: { extensions?: Record<string, unknown> }): number | null {
-  const data = product.extensions?.[LOYALTY_PLUGIN] as { estimated_points?: number } | undefined;
-  return data?.estimated_points || null;
+  return extensionOf(product, "product", LOYALTY_PLUGIN)?.estimated_points || null;
 }

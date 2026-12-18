@@ -178,7 +178,13 @@ export interface components {
                 title: string;
                 description: string;
                 conditions: string[];
+                /**
+                 * Format: date-time
+                 * @description Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.
+                 */
                 expires_at: string | null;
+                /** @description Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn. */
+                expires_label: string | null;
                 remaining: number | null;
                 personal: boolean;
                 /** @description Sanitized HTML when the description contains formatting. */
@@ -205,7 +211,13 @@ export interface components {
                 title: string;
                 description: string;
                 conditions: string[];
+                /**
+                 * Format: date-time
+                 * @description Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.
+                 */
                 expires_at: string | null;
+                /** @description Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn. */
+                expires_label: string | null;
                 remaining: number | null;
                 personal: boolean;
                 applicable: boolean;
@@ -232,7 +244,13 @@ export interface components {
                     title: string;
                     description: string;
                     conditions: string[];
+                    /**
+                     * Format: date-time
+                     * @description Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.
+                     */
                     expires_at: string | null;
+                    /** @description Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn. */
+                    expires_label: string | null;
                     remaining: number | null;
                     personal: boolean;
                     /** @description Sanitized HTML when the description contains formatting. */
@@ -243,7 +261,13 @@ export interface components {
                     title: string;
                     description: string;
                     conditions: string[];
+                    /**
+                     * Format: date-time
+                     * @description Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.
+                     */
                     expires_at: string | null;
+                    /** @description Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn. */
+                    expires_label: string | null;
                     remaining: number | null;
                     personal: boolean;
                     /** @description Sanitized HTML when the description contains formatting. */
@@ -254,7 +278,13 @@ export interface components {
                     title: string;
                     description: string;
                     conditions: string[];
+                    /**
+                     * Format: date-time
+                     * @description Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.
+                     */
                     expires_at: string | null;
+                    /** @description Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn. */
+                    expires_label: string | null;
                     remaining: number | null;
                     personal: boolean;
                     /** @description Sanitized HTML when the description contains formatting. */

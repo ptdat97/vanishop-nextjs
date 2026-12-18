@@ -49,6 +49,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "extension.product": components["schemas"]["product"];
+        "extension.product_card": components["schemas"]["product_card"];
+        "extension.cart": components["schemas"]["cart"];
+        "extension.order": components["schemas"]["order"];
         /** GET /config */
         config: {
             data: {
@@ -82,6 +86,50 @@ export interface components {
                 details?: Record<string, unknown> | unknown[];
                 /** @description Gửi kèm khi báo lỗi cho VaniShop để tra log. */
                 correlation_id?: string | null;
+            };
+        };
+        /** @description Một sản phẩm theo dạng `items[]` của GA4. */
+        item: {
+            item_id: string;
+            item_name: string;
+            item_brand?: string;
+            item_variant?: string;
+            /** @description Đơn vị tiền chính (vd. 199000, 12.5). */
+            price: number;
+            quantity: number;
+        };
+        product: {
+            view_item: {
+                currency: string | null;
+                value: number;
+                items: components["schemas"]["item"][];
+            };
+        };
+        /** @description Thêm `index` và `item_list_name` để gửi `view_item_list`. */
+        product_card: {
+            item: components["schemas"]["item"];
+        };
+        /** @description Không có khoá plugin khi giỏ không có dòng nào được chọn. */
+        cart: {
+            begin_checkout: {
+                currency: string | null;
+                value: number;
+                items: components["schemas"]["item"][];
+            };
+        };
+        order: {
+            purchase: {
+                transaction_id: string;
+                /** @description `purchase-<order id>`, khớp sự kiện gửi từ máy chủ để khử trùng. */
+                event_id: string;
+                tax: number;
+                shipping: number;
+                /** @description Các mã đã dùng, nối bằng dấu phẩy; rỗng khi không có. */
+                coupon: string;
+                payment_type: string;
+                currency: string | null;
+                value: number;
+                items: components["schemas"]["item"][];
             };
         };
     };

@@ -56,7 +56,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         </p>
       ) : null}
       <ViewBeacon productId={product.id} />
-      <TrackEvent name="view_item" data={trackingOf(product)?.view_item} />
+      <TrackEvent name="view_item" data={trackingOf("product", product)?.view_item} />
       {pluginSettings(store, WISHLIST_PLUGIN) ? (
         <div className="mt-4">
           <WishlistButton productId={product.id} />

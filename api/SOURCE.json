@@ -1,17 +1,39 @@
 {
   "core_version": "0.5.248",
-  "commit": "2bd8395c",
+  "commit": "f870e2c0",
   "dirty": false,
   "plugins": [
     "Bundles",
     "Cms",
     "CouponCode",
+    "EInvoice",
     "Lookbook",
     "Loyalty",
     "PhoneOtpLogin",
+    "Preorder",
     "PricingCampaign",
+    "ScarcitySignals",
+    "SizeChart",
+    "StoreContents",
     "StorefrontExtras",
     "TrackingPixels",
     "Wishlist"
-  ]
+  ],
+  "plugin_ids": {
+    "Bundles": "vani.bundles",
+    "Cms": "vani.cms",
+    "CouponCode": "vani.coupon-code",
+    "EInvoice": "vani.einvoice",
+    "Lookbook": "vani.lookbook",
+    "Loyalty": "vani.loyalty",
+    "PhoneOtpLogin": "vani.phone-otp-login",
+    "Preorder": "vani.preorder",
+    "PricingCampaign": "vani.pricing-campaign",
+    "ScarcitySignals": "vani.scarcity-signals",
+    "SizeChart": "vani.size-chart",
+    "StoreContents": "vani.store-contents",
+    "StorefrontExtras": "vani.storefront-extras",
+    "TrackingPixels": "vani.tracking-pixels",
+    "Wishlist": "vani.wishlist"
+  }
 }
