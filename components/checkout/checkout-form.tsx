@@ -110,14 +110,23 @@ export function CheckoutForm({
       .catch(() => undefined);
   }, [form.province_code]);
 
-  // Quote lại khi đổi thứ ảnh hưởng tổng tiền (địa chỉ, phương thức giao, mã giảm giá).
-  const quoteKey = `${form.province_code}|${form.ward_code}|${form.shipping_method}|${form.payment_method}|${voucherRevision}`;
+  // Trường của plugin có thể đổi tổng tiền (điểm thưởng `vani.loyalty`): quote lại sau khi khách ngừng gõ.
+  const extraKey = JSON.stringify(extra);
+  const [quotedExtra, setQuotedExtra] = useState(extraKey);
+  useEffect(() => {
+    const timer = setTimeout(() => setQuotedExtra(extraKey), 400);
+    return () => clearTimeout(timer);
+  }, [extraKey]);
+
+  // Quote lại khi đổi thứ ảnh hưởng tổng tiền (địa chỉ, phương thức giao, mã giảm giá, trường của plugin).
+  const quoteKey = `${form.province_code}|${form.ward_code}|${form.shipping_method}|${form.payment_method}|${voucherRevision}|${quotedExtra}`;
   useEffect(() => {
     let cancelled = false;
     void quoteCheckout({
       shipping_address: input.shipping_address,
       shipping_method: input.shipping_method,
       payment_method: input.payment_method,
+      extra: input.extra,
     }).then((result) => {
       if (cancelled) return;
       if (result.ok && result.quote) setQuote(result.quote);

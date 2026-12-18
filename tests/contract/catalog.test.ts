@@ -3,11 +3,21 @@
  * biến thể trỏ đúng giá trị tuỳ chọn và ảnh, 404 có mã lỗi, beacon lượt xem nhận multipart.
  */
 import { initialSelection, resolveVariant } from "lib/catalog/variants";
+import type { ProductDetail } from "lib/vanishop/catalog";
 import { storefrontApi, unwrap } from "lib/vanishop/client";
 import { VaniApiError } from "lib/vanishop/errors";
 import { describe, expect, it } from "vitest";
 
 const api = storefrontApi();
+
+async function getProduct(slug: string): Promise<ProductDetail> {
+  return unwrap(await api.GET("/products/{slug}", { params: { path: { slug } } })).data;
+}
+
+async function allProducts(): Promise<ProductDetail[]> {
+  const list = unwrap(await api.GET("/products", { params: { query: { per_page: 60 } } })).data;
+  return Promise.all(list.map(({ slug }) => getProduct(slug)));
+}
 
 describe("catalog", () => {
   it("danh mục → chi tiết danh mục và thương hiệu → chi tiết thương hiệu", async () => {
@@ -33,7 +43,7 @@ describe("catalog", () => {
   it("chi tiết sản phẩm: biến thể trỏ đúng tuỳ chọn và ảnh, chọn mặc định ra một SKU", async () => {
     const list = unwrap(await api.GET("/products", { params: { query: { per_page: 60 } } })).data;
     for (const card of list) {
-      const product = unwrap(await api.GET("/products/{slug}", { params: { path: { slug: card.slug } } })).data;
+      const product = await getProduct(card.slug);
       const valueIds = new Map(product.options.map((o) => [o.code, new Set(o.values.map((v) => v.id))]));
       const mediaIds = new Set(product.media.gallery.map((m) => m.id));
       for (const variant of product.variants) {
@@ -47,6 +57,30 @@ describe("catalog", () => {
         expect(product.variants.filter((v) => v.is_default)).toHaveLength(1);
       }
     }
+  });
+
+  it("G44: `links[]` trả thẻ sản phẩm đúng schema", async () => {
+    const linked = (await allProducts()).filter((product) => product.links?.length);
+    expect(linked.length, "dữ liệu demo cần sản phẩm có liên kết").toBeGreaterThan(0);
+    for (const product of linked) for (const group of product.links!) expect(group.products.length, product.slug).toBeGreaterThan(0);
+  });
+
+  it("G45: `attributes[].value_label` là câu để in; đúng/sai thành Có/Không", async () => {
+    const specs = (await allProducts()).flatMap((product) => product.attributes ?? []);
+    expect(specs.length).toBeGreaterThan(0);
+    for (const { code, value, value_label } of specs) {
+      if (typeof value === "boolean") expect(value_label, code).toBe(value ? "Có" : "Không");
+      if (Array.isArray(value) && value.length) expect(value_label, code).toBe(value.filter(Boolean).join(", "));
+      if (typeof value === "string" && value) expect(value_label, code).toBe(value);
+    }
+  });
+
+  it("GET /collections (Core 2026-12-16): bộ sưu tập đang hiện, mở được từng trang", async () => {
+    const collections = unwrap(await api.GET("/collections")).data;
+    expect(collections.length).toBeGreaterThan(0);
+    const detail = unwrap(await api.GET("/collections/{slug}", { params: { path: { slug: collections[0]!.slug } } })).data;
+    expect(detail.name).toBe(collections[0]!.name);
+    expect(new URL(detail.seo.breadcrumb[1]!.url!, "http://x").pathname).toBe("/bo-suu-tap");
   });
 
   it("sản phẩm không tồn tại → 404 có mã lỗi", async () => {

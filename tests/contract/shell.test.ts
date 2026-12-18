@@ -10,7 +10,7 @@ import { THEME_SETTING_KEYS } from "lib/vanishop/store";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
-import { raw } from "../support/raw";
+import { bladeMode, raw } from "../support/raw";
 
 const api = storefrontApi();
 
@@ -75,7 +75,8 @@ describe("GET /menus/{location}", () => {
     expect((body as { error: { message: string } }).error.message).not.toMatch(/could not be found/i);
   });
 
-  it("G8, G36 (đóng ở Core 0.5.164): link nội bộ theo origin của storefront (VANI_STOREFRONT_URL = STOREFRONT_URL)", async () => {
+  it("G8, G36 (đóng ở Core 0.5.164): link nội bộ theo origin của storefront (VANI_STOREFRONT_URL = STOREFRONT_URL)", async ({ skip }) => {
+    skip(await bladeMode(), "VaniShop đang tắt headless");
     const menu = unwrap(await api.GET("/menus/{location}", { params: { path: { location: "header" } } }));
     const urls = menu.data.map((item) => item.url).filter((url): url is string => typeof url === "string" && url !== "");
     // Link tới route storefront: tuyệt đối trên origin của Next; link Admin nhập tay dạng đường dẫn giữ nguyên.

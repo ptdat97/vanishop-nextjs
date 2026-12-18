@@ -1,10 +1,12 @@
 import { BundleCard } from "components/content/bundle-card";
 import { CampaignSection } from "components/content/campaign-section";
+import { ResponsiveImage } from "components/content/responsive-image";
 import { MenuLink } from "components/layout/menu-link";
 import { ProductGrid } from "components/product/product-card";
 import { isKnownBlock, type HomeBlock, type UnknownBlock } from "lib/vanishop/blocks";
 import { toStorefrontHref } from "lib/vanishop/links";
 import Link from "next/link";
+import { HeroVideo } from "./hero-video";
 import { ProductTabs } from "./product-tabs";
 
 /**
@@ -44,13 +46,13 @@ function Section({ title, children }: { title?: string | null; children: React.R
 function Block({ block, first }: { block: HomeBlock; first: boolean }) {
   switch (block.type) {
     case "hero": {
-      const { title, subtitle, imageUrl, imageSrcset, linkLabel, linkUrl } = block.data;
+      const { title, subtitle, imageUrl, imageSrcset, linkLabel, linkUrl, responsive_image } = block.data;
       const href = toStorefrontHref(linkUrl);
       return (
         <section className="relative">
           {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <ResponsiveImage
+              image={responsive_image}
               src={imageUrl}
               srcSet={imageSrcset || undefined}
               sizes="100vw"
@@ -140,8 +142,8 @@ function Block({ block, first }: { block: HomeBlock; first: boolean }) {
         <Section>
           <div className="mb-6 grid gap-6 md:grid-cols-2 md:items-center">
             {image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <ResponsiveImage
+                image={block.data.responsive_image}
                 src={image.url}
                 srcSet={image.srcset ?? undefined}
                 sizes="(min-width: 768px) 50vw, 100vw"
@@ -167,20 +169,15 @@ function Block({ block, first }: { block: HomeBlock; first: boolean }) {
       const { video, videoMobile, poster, title, text, ctaLabel, ctaUrl, autoplay, loop } = block.data;
       const href = toStorefrontHref(ctaUrl);
       return (
-        <section className="relative">
-          <video
-            poster={poster || undefined}
-            autoPlay={autoplay}
-            muted={autoplay}
-            loop={loop}
-            playsInline
-            controls={!autoplay}
-            preload={first ? "auto" : "metadata"}
-            className="h-[70vh] w-full object-cover"
-          >
-            {videoMobile ? <source src={videoMobile.src} type={videoMobile.type} media="(max-width: 767px)" /> : null}
-            <source src={video.src} type={video.type} />
-          </video>
+        <HeroVideo
+          video={video}
+          videoMobile={videoMobile}
+          poster={poster}
+          posterImage={block.data.responsive_image}
+          autoplay={autoplay}
+          loop={loop}
+          first={first}
+        >
           {title || text || (href && ctaLabel) ? (
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 p-8 text-white md:p-16">
               {title ? <h2 className="text-3xl font-semibold md:text-5xl">{title}</h2> : null}
@@ -192,7 +189,7 @@ function Block({ block, first }: { block: HomeBlock; first: boolean }) {
               ) : null}
             </div>
           ) : null}
-        </section>
+        </HeroVideo>
       );
     }
     case "pricing_campaign":
@@ -225,8 +222,8 @@ function Block({ block, first }: { block: HomeBlock; first: boolean }) {
       if (!slide) return null;
       return (
         <section className="relative">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <ResponsiveImage
+            image={slide.responsive_image}
             src={slide.image}
             srcSet={slide.srcset || undefined}
             sizes="100vw"
@@ -269,8 +266,8 @@ function Block({ block, first }: { block: HomeBlock; first: boolean }) {
             {block.data.cells.map((cell, index) => (
               <li key={index} className={cell.wide ? "md:col-span-2" : undefined}>
                 <MenuLink href={toStorefrontHref(cell.link)} className="relative block overflow-hidden rounded-lg">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <ResponsiveImage
+                    image={cell.responsive_image}
                     src={cell.image}
                     srcSet={cell.srcset ?? undefined}
                     sizes="(min-width: 768px) 33vw, 100vw"

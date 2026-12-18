@@ -15,7 +15,7 @@ npm run dev                     # http://localhost:3000
 
 Triển khai: BFF gọi VaniShop thay trình duyệt và chuyển IP/trình duyệt của khách qua `X-Forwarded-For`, `User-Agent`. Thêm IP máy chủ Next vào `VANI_TRUSTED_PROXIES` của VaniShop, nếu không mọi khách dùng chung hạn mức rate limit (giỏ, checkout) và lượt xem bị gộp. Next phải đứng sau proxy đặt `X-Forwarded-For` đáng tin.
 
-Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_CUSTOMER_VERIFY_URL=<storefront>/tai-khoan/dang-ky/xac-minh/{token}`, `VANI_CUSTOMER_RESET_URL=<storefront>/tai-khoan/dat-lai-mat-khau/{token}`, `VANI_CUSTOMER_VERIFY_EMAIL_URL=<storefront>/tai-khoan/xac-minh-email/{token}`.
+Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_CUSTOMER_VERIFY_URL=<storefront>/tai-khoan/dang-ky/xac-minh/{token}`, `VANI_CUSTOMER_RESET_URL=<storefront>/tai-khoan/dat-lai-mat-khau/{token}?email={email}`, `VANI_CUSTOMER_VERIFY_EMAIL_URL=<storefront>/tai-khoan/xac-minh-email/{token}?email={email}`.
 
 ## Lệnh
 
@@ -42,7 +42,6 @@ Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_
 - Dùng origin HTTPS cho `VANISHOP_URL` trên production. Các request API giữ nguyên đích cấu hình và từ chối redirect.
 - Tạo khóa với `openssl rand -hex 32`, thêm tại VaniShop **Cài đặt → Giao diện**, rồi cấp cùng giá trị cho `VANISHOP_STOREFRONT_KEY` ở secret manager phía Next.js. Khi xoay, thêm khóa mới, deploy Next.js, xác nhận thời điểm dùng của khóa mới trong Admin rồi thu hồi khóa cũ.
 - Chỉ bật `VANISHOP_TRUSTED_CLIENT_IP_HEADER` khi ingress ghi đè header bằng đúng một IP đã xác minh và origin Next.js chỉ nhận lưu lượng từ ingress. Next.js gửi IP đó tới Laravel. Laravel cần IP/CIDR của proxy trong `VANI_TRUSTED_PROXIES`. Beacon gửi định danh trình duyệt qua proxy chuyên dụng được khai báo thêm trong `VANI_STOREFRONT_VIEWER_PROXIES`.
-
 
 ### Cache và SEO headless
 

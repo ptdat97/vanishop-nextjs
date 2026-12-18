@@ -7,6 +7,8 @@ import { contract } from "lib/vanishop/contract";
 import type { paths as CouponPaths } from "lib/vanishop/generated/plugins/CouponCode";
 import type { paths as OtpPaths } from "lib/vanishop/generated/plugins/PhoneOtpLogin";
 import type { paths as WishlistPaths } from "lib/vanishop/generated/plugins/Wishlist";
+import type { paths as LoyaltyPaths } from "lib/vanishop/generated/plugins/Loyalty";
+import { isSessionToken } from "lib/vanishop/session";
 import otpSpec from "../../api/custom/plugin/PhoneOtpLogin/openapi.json";
 import { VaniApiError } from "lib/vanishop/errors";
 import { describe, expect, it } from "vitest";
@@ -83,6 +85,18 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
     const mine = unwrap(await pluginApi<CouponPaths>("/x/vani-coupon-code", { customerToken: first }).GET("/mine")).data;
     expect(Array.isArray(mine.usable)).toBe(true);
 
+    // vani.loyalty: khách mới chưa có điểm → không có trường đổi điểm ở checkout.
+    const loyalty = pluginApi<LoyaltyPaths>("/x/vani-loyalty", { customerToken: first });
+    expect(unwrap(await loyalty.GET("/me")).data).toMatchObject({ available: 0, pending: 0 });
+    expect(unwrap(await loyalty.GET("/me/ledger", { params: { query: { page: 1 } } })).meta.total).toBe(0);
+
+    // Đổi mật khẩu (Core 2026-12-16): giữ phiên đang gọi, phiên khác nhận 401. Token do server quyết định dạng (Sanctum).
+    expect(isSessionToken(first)).toBe(true);
+    const other = unwrap(await guest.POST("/auth/login", { body: { email, password, device: "contract-2" } })).meta.token;
+    unwrap(await me.PUT("/me/password", { body: { current_password: password, password, password_confirmation: password } }));
+    expect(await status(me.GET("/me").then(unwrap))).toBe("ok");
+    expect(await status(storefrontApi({ customerToken: other }).GET("/me").then(unwrap))).toBe("401 customer.unauthenticated");
+
     // Đăng xuất: token cũ hết hiệu lực.
     unwrap(await me.POST("/auth/logout", {}));
     expect(await status(me.GET("/me").then(unwrap))).toBe("401 customer.unauthenticated");
@@ -156,13 +170,24 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("tài khoản khách
 describe("trang tài khoản của plugin và huỷ nhận tin", () => {
   it("G3 (đóng ở Core 0.5.163): /store → account_pages có mục của wishlist và coupon-code (demo bật cả hai)", async () => {
     const pages = unwrap(await guest.GET("/store")).data.account_pages.map((page) => `${page.plugin}:${page.key}`);
-    expect(pages).toEqual(expect.arrayContaining(["vani.wishlist:wishlist", "vani.coupon-code:vouchers"]));
+    expect(pages).toEqual(expect.arrayContaining(["vani.loyalty:loyalty", "vani.wishlist:wishlist", "vani.coupon-code:vouchers"]));
   });
 
   it("G34 (đóng ở Core 0.5.163): token huỷ nhận tin sai → 422 customer.unsubscribe_invalid", async () => {
     expect(await status(guest.POST("/auth/unsubscribe", { body: { token: "sai.email.khong-dung" } }).then(unwrap))).toBe(
       "422 customer.unsubscribe_invalid",
     );
+  });
+});
+
+describe("link trong email tài khoản", () => {
+  it("đặt lại mật khẩu, xác minh email: nhận `email` + `token`; token sai → 422 có mã lỗi", async () => {
+    const body = { email: "khong-co@example.test", token: "x".repeat(64) };
+    const password = "mat-khau-moi-123";
+    expect(await status(guest.POST("/auth/email/verify", { body }).then(unwrap))).toMatch(/^422 customer\./);
+    expect(
+      await status(guest.POST("/auth/password/reset", { body: { ...body, password, password_confirmation: password } }).then(unwrap)),
+    ).toMatch(/^422 customer\./);
   });
 });
 

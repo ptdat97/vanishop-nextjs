@@ -402,6 +402,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bộ sưu tập đang hiện
+         * @description Trang tất cả bộ sưu tập: tên, mô tả ngắn, ảnh bìa, theo thứ tự ở Admin. Sản phẩm bằng GET /products?collection={slug}.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Danh sách bộ sưu tập. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["collections"];
+                    };
+                };
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collections/{slug}": {
         parameters: {
             query?: never;
@@ -478,9 +523,9 @@ export interface paths {
                     attr?: {
                         [key: string]: string;
                     };
-                    /** @description Giá niêm yết tối thiểu, đơn vị nhỏ nhất của tiền tệ. */
+                    /** @description Giá bán tối thiểu (giá thấp nhất khách vãng lai thấy lúc này, gồm sale/chiến dịch đang chạy), đơn vị nhỏ nhất của tiền tệ. */
                     price_min?: number;
-                    /** @description Giá niêm yết tối đa, đơn vị nhỏ nhất của tiền tệ. */
+                    /** @description Giá bán tối đa (như `price_min`), đơn vị nhỏ nhất của tiền tệ. */
                     price_max?: number;
                     sort?: "newest" | "code" | "price_asc" | "price_desc";
                     page?: number;
@@ -1142,7 +1187,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tính tổng */
+        /**
+         * Tính tổng
+         * @description Không ghi gì. Gửi cùng `extra` sẽ gửi khi đặt hàng: trường của plugin có thể đổi tổng tiền (vd. dùng điểm thưởng), nên tính lại mỗi khi khách đổi trường trong `extra_fields`; thiếu thì đặt hàng trả 409 `checkout.totals_changed`. `extra_fields` có thể khác nhau giữa các lần tính.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -2128,8 +2176,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Xác minh email sau khi đổi email trong hồ sơ (token trong link) — không đăng nhập
-         * @description Body `token` (64 ký tự) từ link trong email. Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.
+         * Xác minh email sau khi đổi email trong hồ sơ (email + token trong link) — không đăng nhập
+         * @description Body `email` và `token` (64 ký tự) từ link trong email (hiệu lực 24 giờ, dùng một lần). Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.
          */
         post: {
             parameters: {
@@ -2146,6 +2194,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** Format: email */
+                        email: string;
                         token: string;
                     };
                 };
@@ -2285,7 +2335,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đặt mật khẩu mới bằng token trong link email (thu hồi mọi phiên) */
+        /** Đặt mật khẩu mới bằng email + token trong link email (thu hồi mọi phiên) */
         post: {
             parameters: {
                 query?: never;
@@ -2301,6 +2351,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** Format: email */
+                        email: string;
                         token: string;
                         password: string;
                         password_confirmation: string;
@@ -2617,7 +2669,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Đặt/đổi mật khẩu */
+        /**
+         * Đặt/đổi mật khẩu
+         * @description Thu hồi mọi phiên khác của khách (token khác nhận 401); phiên đang gọi được giữ.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -3341,6 +3396,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ResponsiveImage: components["schemas"]["responsive-image.v1"];
         "block.product_grid": components["schemas"]["product_grid.v1"];
         "block.brand_grid": components["schemas"]["brand_grid.v1"];
         /** @description Đầu vào checkout dùng chung cho `quote` và đặt hàng (CheckoutRequestForm). Mã giảm giá lấy từ giỏ (`PUT /carts/{cart}/vouchers`). */
@@ -3363,7 +3419,7 @@ export interface components {
             note?: string | null;
             /** @description Đồng ý nhận email tiếp thị (ghi đồng ý cho khách). */
             marketing_email?: boolean;
-            /** @description Trường bổ sung của plugin: `{"<plugin id>": {"<trường>": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin. */
+            /** @description Trường bổ sung của plugin: `{"<plugin id>": {"<trường>": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin. Có thể đổi tổng tiền: gửi giống nhau ở `quote` và khi đặt hàng. */
             extra?: {
                 [key: string]: Record<string, unknown>;
             } | null;
@@ -3484,6 +3540,7 @@ export interface components {
             image_url: string | null;
             /** @description Mục con, cùng hình dạng. */
             children: components["schemas"]["menu-item.v1"][];
+            image_mobile_url?: string;
         };
         /** GET /menus/{location} */
         menu: {
@@ -3627,6 +3684,7 @@ export interface components {
             extensions?: {
                 [key: string]: unknown;
             };
+            responsive_image?: components["schemas"]["responsive-image.v1"];
         };
         /**
          * SEO của trang
@@ -3642,6 +3700,16 @@ export interface components {
                 url: string | null;
             }[];
         };
+        "image-source.v1": {
+            url: string;
+            srcset: string;
+            width: number | null;
+            height: number | null;
+        };
+        "responsive-image.v1": {
+            desktop: components["schemas"]["image-source.v1"];
+            mobile?: components["schemas"]["image-source.v1"];
+        } | null;
         /** GET /categories */
         categories: {
             data: components["schemas"]["category.v1"][];
@@ -3682,6 +3750,23 @@ export interface components {
             data: components["schemas"]["brand.v1"];
         };
         /**
+         * GET /collections
+         * @description Bộ sưu tập đang hiện, theo thứ tự sắp xếp ở Admin (tối đa 200). Nội dung đầy đủ: GET /collections/{slug}; sản phẩm: GET /products?collection={slug}.
+         */
+        collections: {
+            data: {
+                id: number;
+                /** @description Slug theo ngôn ngữ của request. */
+                slug: string;
+                name: string;
+                /** @description Mô tả dạng văn bản thuần (đã bỏ định dạng). */
+                description: string | null;
+                /** @description Ảnh bìa (bản 800px) cho thẻ. */
+                image_url: string | null;
+                image_srcset: string;
+            }[];
+        };
+        /**
          * GET /collections/{slug}
          * @description Thông tin trang bộ sưu tập: tên, mô tả, SEO, ảnh bìa. Sản phẩm lấy qua GET /products?collection={slug}.
          */
@@ -3708,6 +3793,7 @@ export interface components {
                 extensions?: {
                     [key: string]: unknown;
                 };
+                responsive_image?: components["schemas"]["responsive-image.v1"];
             };
         };
         /** meta của danh sách sản phẩm */
@@ -3760,7 +3846,7 @@ export interface components {
                     count: number;
                     swatch?: string | null;
                 }[];
-                /** @description Chỉ có ở bộ lọc giá (`display: range`): giá niêm yết nhỏ nhất/lớn nhất, đơn vị nhỏ nhất của tiền tệ. */
+                /** @description Chỉ có ở bộ lọc giá (`display: range`): giá bán nhỏ nhất/lớn nhất (giá thấp nhất khách vãng lai thấy lúc này của từng sản phẩm), đơn vị nhỏ nhất của tiền tệ. */
                 range?: {
                     min: number;
                     max: number;
@@ -3826,6 +3912,8 @@ export interface components {
                     family?: string | null;
                     group?: string | null;
                     image_url?: string | null;
+                    /** @description Ảnh nhãn (0.5.224): của sản phẩm cho giá trị, không có thì của giá trị; null → hiển thị theo `display_type`. */
+                    label_image_url?: string | null;
                     available?: boolean;
                 }[];
             }[];
@@ -3916,9 +4004,14 @@ export interface components {
                 slug: string;
                 name?: string | null;
             }[];
+            /** @description Thuộc tính hiển thị (spec) theo thứ tự ở Admin. */
             attributes?: {
                 code: string;
                 name?: string | null;
+                /** @description Dữ liệu gốc theo kiểu thuộc tính: chữ hoặc nhãn lựa chọn, đúng/sai, danh sách nhãn (chọn nhiều). */
+                value: string | boolean | (string | null)[] | null;
+                /** @description Câu để in theo ngôn ngữ của request: danh sách nối bằng dấu phẩy, đúng/sai thành Có/Không; null khi không có giá trị. */
+                value_label: string | null;
             }[];
             /** @description Video của driver đang bật, theo thứ tự biên tập. */
             videos?: {
@@ -3930,10 +4023,11 @@ export interface components {
                 embed_url: string;
                 thumbnail_url: string | null;
             }[];
+            /** @description Sản phẩm liên kết theo loại (phối cùng, tương tự…): thẻ sản phẩm đang hiển thị theo thứ tự biên tập; loại không còn sản phẩm nào thì không có mặt. */
             links?: {
                 code: string;
-                name?: string | null;
-                product_ids: number[];
+                name: string | null;
+                products: components["schemas"]["product-card.v1"][];
             }[];
             /** @description SEO của trang (0.5.166). */
             seo: components["schemas"]["seo.v1"];
@@ -4277,7 +4371,7 @@ export interface components {
                 currency: string;
                 formatted: string;
             };
-            /** @description Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<plugin>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<plugin>.<key>`). Nhãn theo ngôn ngữ của request. */
+            /** @description Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<plugin>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<plugin>.<key>`). Nhãn theo ngôn ngữ của request. Từ 0.5.203 danh sách tính theo khách đang đăng nhập và giỏ hiện tại: trường có thể vắng (khách vãng lai), `help`/`min`/`max` có thể đổi theo lần quote — dựng lại ô nhập theo mỗi quote. */
             extra_fields: {
                 plugin: string;
                 key: string;
@@ -4285,7 +4379,7 @@ export interface components {
                 /** @enum {string} */
                 type: "string" | "text" | "int" | "bool" | "select" | "date";
                 required: boolean;
-                /** @description Độ dài tối đa (string/text). */
+                /** @description Độ dài tối đa (string/text); giá trị lớn nhất (int, 0.5.203). */
                 max: number | null;
                 /** @description Lựa chọn (select). */
                 options: {
@@ -4293,6 +4387,8 @@ export interface components {
                     label: string;
                 }[] | null;
                 help: string | null;
+                /** @description Giá trị nhỏ nhất (int, 0.5.203). */
+                min?: number | null;
             }[];
         };
         /** POST /checkout/{cart}/quote */
@@ -4356,12 +4452,6 @@ export interface components {
         /** POST /checkout/{cart}/orders */
         "order-placed": {
             data: components["schemas"]["order-placed.v1"];
-            meta: {
-                dropped_vouchers: {
-                    code: string;
-                    reason: string;
-                }[];
-            };
         };
         /** Đơn hàng (xem đơn, theo dõi, đổi trả) */
         "order.v1": {

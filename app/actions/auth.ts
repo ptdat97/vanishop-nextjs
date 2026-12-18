@@ -73,7 +73,12 @@ export async function forgotPasswordAction(_: FormResult | null, form: FormData)
 
 export async function resetPasswordAction(_: FormResult | null, form: FormData): Promise<FormResult> {
   try {
-    await auth.resetPassword(text(form, "token"), String(form.get("password") ?? ""), String(form.get("password_confirmation") ?? ""));
+    await auth.resetPassword(
+      text(form, "email"),
+      text(form, "token"),
+      String(form.get("password") ?? ""),
+      String(form.get("password_confirmation") ?? ""),
+    );
   } catch (error) {
     return formFailure(error);
   }
@@ -82,7 +87,7 @@ export async function resetPasswordAction(_: FormResult | null, form: FormData):
 
 export async function verifyEmailAction(_: FormResult | null, form: FormData): Promise<FormResult> {
   try {
-    await auth.verifyEmail(text(form, "token"));
+    await auth.verifyEmail(text(form, "email"), text(form, "token"));
   } catch (error) {
     return formFailure(error);
   }

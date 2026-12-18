@@ -141,6 +141,16 @@ export interface components {
                 correlation_id?: string | null;
             };
         };
+        "image-source.v1": {
+            url: string;
+            srcset: string;
+            width: number | null;
+            height: number | null;
+        };
+        "responsive-image.v1": {
+            desktop: components["schemas"]["image-source.v1"];
+            mobile?: components["schemas"]["image-source.v1"];
+        } | null;
         /** GET /lookbooks/{slug} */
         lookbook: {
             data: {
@@ -167,6 +177,7 @@ export interface components {
                     url: string;
                 } | null;
                 url: string;
+                responsive_image?: components["schemas"]["responsive-image.v1"];
             };
         };
         /**

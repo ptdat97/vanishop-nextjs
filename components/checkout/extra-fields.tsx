@@ -7,7 +7,7 @@ export type ExtraValues = Record<string, Record<string, string | number | boolea
 
 /**
  * Trường checkout plugin khai báo (`quote.extra_fields`, Core 0.5.159): giá trị gửi trong `extra[plugin][key]`; Core kiểm
- * theo khai báo, lỗi trả ở `issues[].field` = `extra.<plugin>.<key>`.
+ * theo khai báo (số nguyên: `min`/`max` là giá trị, Core 0.5.203); danh sách dựng lại theo mỗi quote. Lỗi trả ở `issues[].field` = `extra.<plugin>.<key>`.
  */
 export function ExtraFields({
   fields,
@@ -71,7 +71,9 @@ export function ExtraFields({
               {...common}
               className={input}
               type={field.type === "int" ? "number" : field.type === "date" ? "date" : "text"}
-              maxLength={field.max ?? undefined}
+              {...(field.type === "int"
+                ? { min: field.min ?? undefined, max: field.max ?? undefined, step: 1 }
+                : { maxLength: field.max ?? undefined })}
               value={String(value ?? "")}
               onChange={(e) =>
                 onChange(field, e.target.value === "" ? null : field.type === "int" ? Number(e.target.value) : e.target.value)

@@ -7,6 +7,7 @@ import {
   initialSelection,
   resolveVariant,
   selectValue,
+  valueImage,
   valueState,
   type Selection,
   type VariantProduct,
@@ -128,6 +129,8 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
                   const state = valueState(product, selection, option.code, value.id);
                   const selected = selection[option.code] === value.id;
                   const label = value.name ?? value.code;
+                  const image = valueImage(option.display_type, value);
+                  const swatch = !image && option.display_type === "swatch";
                   const base = selected ? "ring-2 ring-black ring-offset-1" : "ring-1 ring-neutral-300";
                   const faded = state === "available" ? "" : "opacity-40";
                   return (
@@ -138,13 +141,22 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
                       aria-pressed={selected}
                       title={state === "out_of_stock" ? `${label} — hết hàng` : state === "unavailable" ? `${label} — không có` : label}
                       className={
-                        option.display_type === "swatch"
-                          ? `h-8 w-8 rounded-full ${base} ${faded}`
-                          : `min-w-12 rounded px-3 py-1.5 text-sm ${base} ${faded} ${state === "out_of_stock" ? "line-through" : ""}`
+                        image
+                          ? `w-12 overflow-hidden rounded ${base} ${faded}`
+                          : swatch
+                            ? `h-8 w-8 rounded-full ${base} ${faded}`
+                            : `min-w-12 rounded px-3 py-1.5 text-sm ${base} ${faded} ${state === "out_of_stock" ? "line-through" : ""}`
                       }
-                      style={option.display_type === "swatch" ? { background: value.hex ?? undefined } : undefined}
+                      style={swatch ? { background: value.hex ?? undefined } : undefined}
                     >
-                      {option.display_type === "swatch" ? <span className="sr-only">{label}</span> : label}
+                      {image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={image} alt={label} width={48} height={72} loading="lazy" className="aspect-[2/3] w-full object-cover" />
+                      ) : swatch ? (
+                        <span className="sr-only">{label}</span>
+                      ) : (
+                        label
+                      )}
                     </button>
                   );
                 })}

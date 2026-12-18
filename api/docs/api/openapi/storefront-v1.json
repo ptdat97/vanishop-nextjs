@@ -423,6 +423,45 @@
                 }
             }
         },
+        "/collections": {
+            "get": {
+                "tags": ["Catalog"],
+                "summary": "Bộ sưu tập đang hiện",
+                "description": "Trang tất cả bộ sưu tập: tên, mô tả ngắn, ảnh bìa, theo thứ tự ở Admin. Sản phẩm bằng GET /products?collection={slug}.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Danh sách bộ sưu tập.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/collections.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
         "/collections/{slug}": {
             "get": {
                 "tags": ["Catalog"],
@@ -562,7 +601,7 @@
                         "name": "price_min",
                         "in": "query",
                         "required": false,
-                        "description": "Giá niêm yết tối thiểu, đơn vị nhỏ nhất của tiền tệ.",
+                        "description": "Giá bán tối thiểu (giá thấp nhất khách vãng lai thấy lúc này, gồm sale/chiến dịch đang chạy), đơn vị nhỏ nhất của tiền tệ.",
                         "schema": {
                             "type": "integer",
                             "minimum": 0,
@@ -573,7 +612,7 @@
                         "name": "price_max",
                         "in": "query",
                         "required": false,
-                        "description": "Giá niêm yết tối đa, đơn vị nhỏ nhất của tiền tệ.",
+                        "description": "Giá bán tối đa (như `price_min`), đơn vị nhỏ nhất của tiền tệ.",
                         "schema": {
                             "type": "integer",
                             "minimum": 0,
@@ -1443,6 +1482,7 @@
             "post": {
                 "tags": ["Checkout"],
                 "summary": "Tính tổng",
+                "description": "Không ghi gì. Gửi cùng `extra` sẽ gửi khi đặt hàng: trường của plugin có thể đổi tổng tiền (vd. dùng điểm thưởng), nên tính lại mỗi khi khách đổi trường trong `extra_fields`; thiếu thì đặt hàng trả 409 `checkout.totals_changed`. `extra_fields` có thể khác nhau giữa các lần tính.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -2751,8 +2791,8 @@
         "/auth/email/verify": {
             "post": {
                 "tags": ["Tài khoản"],
-                "summary": "Xác minh email sau khi đổi email trong hồ sơ (token trong link) — không đăng nhập",
-                "description": "Body `token` (64 ký tự) từ link trong email. Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.",
+                "summary": "Xác minh email sau khi đổi email trong hồ sơ (email + token trong link) — không đăng nhập",
+                "description": "Body `email` và `token` (64 ký tự) từ link trong email (hiệu lực 24 giờ, dùng một lần). Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -2767,8 +2807,13 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["token"],
+                                "required": ["email", "token"],
                                 "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 190
+                                    },
                                     "token": {
                                         "type": "string",
                                         "minLength": 64,
@@ -2922,7 +2967,7 @@
         "/auth/password/reset": {
             "post": {
                 "tags": ["Tài khoản"],
-                "summary": "Đặt mật khẩu mới bằng token trong link email (thu hồi mọi phiên)",
+                "summary": "Đặt mật khẩu mới bằng email + token trong link email (thu hồi mọi phiên)",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -2937,8 +2982,13 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["token", "password", "password_confirmation"],
+                                "required": ["email", "token", "password", "password_confirmation"],
                                 "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 190
+                                    },
                                     "token": {
                                         "type": "string",
                                         "minLength": 64,
@@ -3296,6 +3346,7 @@
             "put": {
                 "tags": ["Tài khoản"],
                 "summary": "Đặt/đổi mật khẩu",
+                "description": "Thu hồi mọi phiên khác của khách (token khác nhận 401); phiên đang gọi được giữ.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -4290,7 +4341,7 @@
             "customerBearer": {
                 "type": "http",
                 "scheme": "bearer",
-                "description": "Token khách (ADR-024) từ /auth/otp/verify hoặc /auth/login."
+                "description": "Token khách (Sanctum personal access token, dạng `<id>|…`, ADR-057) từ /auth/login hoặc /auth/register/verify."
             },
             "cartToken": {
                 "type": "apiKey",
@@ -4425,6 +4476,9 @@
             }
         },
         "schemas": {
+            "ResponsiveImage": {
+                "$ref": "../schemas/storefront/responsive-image.v1.json"
+            },
             "block.product_grid": {
                 "$ref": "../schemas/storefront/blocks/product_grid.v1.json"
             },
@@ -4496,7 +4550,7 @@
                     "extra": {
                         "type": ["object", "null"],
                         "maxProperties": 10,
-                        "description": "Trường bổ sung của plugin: `{\"<plugin id>\": {\"<trường>\": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin.",
+                        "description": "Trường bổ sung của plugin: `{\"<plugin id>\": {\"<trường>\": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin. Có thể đổi tổng tiền: gửi giống nhau ở `quote` và khi đặt hàng.",
                         "additionalProperties": {
                             "type": "object",
                             "maxProperties": 20

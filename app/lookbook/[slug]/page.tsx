@@ -1,3 +1,4 @@
+import { ResponsiveImage } from "components/content/responsive-image";
 import { getLookbook } from "lib/vanishop/content";
 import { toStorefrontHref } from "lib/vanishop/links";
 import type { Metadata } from "next";
@@ -33,6 +34,16 @@ export default async function LookbookPage({ params }: Props) {
       <h1 className="mt-1 text-3xl font-semibold">{lookbook.name}</h1>
       {lookbook.description_html ? (
         <div className="prose mt-4 max-w-none" dangerouslySetInnerHTML={{ __html: lookbook.description_html }} />
+      ) : null}
+      {/* Ảnh bìa chỉ hiện khi Admin chọn bản mobile riêng, như Blade. */}
+      {lookbook.responsive_image?.mobile ? (
+        <ResponsiveImage
+          image={lookbook.responsive_image}
+          src={lookbook.responsive_image.desktop.url}
+          sizes="(min-width: 1024px) 1024px, 100vw"
+          alt=""
+          className="mt-8 w-full rounded-lg object-cover"
+        />
       ) : null}
       <ul className="mt-8 grid gap-6 sm:grid-cols-2">
         {lookbook.images.map((image, index) => (

@@ -1,12 +1,13 @@
 {
-  "core_version": "0.5.199",
-  "commit": "bf2d9d0c",
+  "core_version": "0.5.248",
+  "commit": "2bd8395c",
   "dirty": false,
   "plugins": [
     "Bundles",
     "Cms",
     "CouponCode",
     "Lookbook",
+    "Loyalty",
     "PhoneOtpLogin",
     "PricingCampaign",
     "StorefrontExtras",

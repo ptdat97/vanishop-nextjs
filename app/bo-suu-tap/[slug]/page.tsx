@@ -1,4 +1,5 @@
 import { Breadcrumb } from "components/catalog/breadcrumb";
+import { ResponsiveImage } from "components/content/responsive-image";
 import { Listing } from "components/catalog/listing";
 import { SeoJsonLd, seoCrumbs, seoMetadata } from "components/catalog/seo";
 import type { SearchParams } from "lib/catalog/listing-params";
@@ -33,8 +34,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
               {collection.description ? <p className="mt-2 text-neutral-600">{collection.description}</p> : null}
             </div>
             {collection.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <ResponsiveImage
+                image={collection.responsive_image}
                 src={collection.image_url}
                 srcSet={collection.image_srcset ?? undefined}
                 sizes="50vw"

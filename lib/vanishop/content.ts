@@ -7,6 +7,7 @@ import type { paths as Bundles } from "./generated/plugins/Bundles";
 import type { paths as Cms } from "./generated/plugins/Cms";
 import type { paths as Lookbook } from "./generated/plugins/Lookbook";
 import type { paths as PricingCampaign } from "./generated/plugins/PricingCampaign";
+import type { components } from "./generated/storefront";
 
 /**
  * Plugin nội dung (N5): CMS (trang, bài viết), Lookbook, Combo (Bundles), Ưu đãi (PricingCampaign). Đọc công khai, cache
@@ -116,6 +117,8 @@ export type CategoryBanner = {
   desktop: string | null;
   desktop_srcset: string | null;
   mobile: string | null;
+  /** Ảnh desktop/mobile kèm srcset; không có khi VaniShop cũ. */
+  responsive_image?: components["schemas"]["ResponsiveImage"];
 };
 
 /** Banner của một tài nguyên catalog có `extensions`; plugin tắt hoặc không có banner → null. */

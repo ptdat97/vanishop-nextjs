@@ -11,7 +11,7 @@ import type { paths as Lookbook } from "lib/vanishop/generated/plugins/Lookbook"
 import type { paths as PricingCampaign } from "lib/vanishop/generated/plugins/PricingCampaign";
 import type { paths as TrackingPixels } from "lib/vanishop/generated/plugins/TrackingPixels";
 import { describe, expect, it } from "vitest";
-import { raw } from "../support/raw";
+import { bladeMode, raw } from "../support/raw";
 
 describe("plugin nội dung", () => {
   it("CMS: bài viết, danh mục, chi tiết bài, trang; URL trỏ về storefront ngoài", async () => {
@@ -22,13 +22,15 @@ describe("plugin nội dung", () => {
     const categories = unwrap(await cms.GET("/categories", {})).data;
     const post = unwrap(await cms.GET("/posts/{slug}", { params: { path: { slug: posts.data[0]!.slug } } })).data;
     expect(post.html.length).toBeGreaterThan(0);
-    for (const url of [post.url, ...categories.map((c) => c.url)]) expect(url.startsWith(origin), url).toBe(true);
+    const headless = !(await bladeMode());
+    if (headless) for (const url of [post.url, ...categories.map((c) => c.url)]) expect(url.startsWith(origin), url).toBe(true);
     if (categories[0]) {
       const filtered = unwrap(await cms.GET("/posts", { params: { query: { category: categories[0].slug } } }));
       for (const p of filtered.data) expect(p.category?.slug).toBe(categories[0].slug);
     }
     const page = unwrap(await cms.GET("/pages/{slug}", { params: { path: { slug: "gioi-thieu" } } })).data;
-    expect(page.url).toBe(`${origin}/trang/gioi-thieu`);
+    expect(new URL(page.url).pathname).toBe("/trang/gioi-thieu");
+    if (headless) expect(page.url).toBe(`${origin}/trang/gioi-thieu`);
   });
 
   it("Lookbook: danh sách → chi tiết có ảnh", async () => {

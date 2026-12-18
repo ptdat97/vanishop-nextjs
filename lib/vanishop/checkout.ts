@@ -67,10 +67,7 @@ export async function quote(input: CheckoutInput): Promise<Quote | null> {
  * Đặt hàng với `Idempotency-Key` do form giữ (gửi lại sau lỗi mạng → cùng đơn). Thành công: nhớ token xem đơn, bỏ
  * cookie giỏ (giỏ đã đóng).
  */
-export async function placeOrder(
-  input: CheckoutInput,
-  idempotencyKey: string,
-): Promise<{ order: PlacedOrder; droppedVouchers: { code: string; reason: string }[] } | null> {
+export async function placeOrder(input: CheckoutInput, idempotencyKey: string): Promise<PlacedOrder | null> {
   const cart = await cartApi();
   if (!cart) return null;
   const result = unwrap(
@@ -81,7 +78,7 @@ export async function placeOrder(
   );
   await rememberOrder(result.data.id, result.data.access_token);
   await forgetCart();
-  return { order: result.data, droppedVouchers: result.meta.dropped_vouchers };
+  return result.data;
 }
 
 /**

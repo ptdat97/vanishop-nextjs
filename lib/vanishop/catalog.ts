@@ -19,6 +19,7 @@ export type ProductDetail = Json<"/products/{slug}", "get">["data"];
 export type Category = Json<"/categories/{slug}", "get">["data"];
 export type Brand = Json<"/brands/{slug}", "get">["data"];
 export type Collection = Json<"/collections/{slug}", "get">["data"];
+export type CollectionSummary = Json<"/collections", "get">["data"][number];
 export type Suggestions = Json<"/search/suggestions", "get">["data"];
 export type ProductQuery = NonNullable<paths["/products"]["get"]["parameters"]["query"]>;
 
@@ -83,6 +84,11 @@ export const getBrand = cache((slug: string, locale?: string) =>
         await storefrontApi({ locale }).GET("/brands/{slug}", { params: { path: { slug } }, fetch: cached(["brands", `brand:${slug}`]) }),
       ).data,
   ),
+);
+
+/** Bộ sưu tập đang hiện theo thứ tự ở Admin (trang `/bo-suu-tap`). */
+export const getCollections = cache(
+  async (locale?: string) => unwrap(await storefrontApi({ locale }).GET("/collections", { fetch: cached(["collections"]) })).data,
 );
 
 export const getCollection = cache((slug: string, locale?: string) =>

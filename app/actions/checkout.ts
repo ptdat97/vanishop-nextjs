@@ -34,8 +34,8 @@ export async function submitOrder(input: CheckoutInput, idempotencyKey: string):
   try {
     const placed = await placeOrder(input, idempotencyKey);
     if (!placed) return { ok: false, code: "cart.not_found", message: "Giỏ hàng không còn.", issues: [] };
-    const action = placed.order.payment?.action;
-    target = action?.type === "redirect" && action.url?.startsWith("https://") ? action.url : `/don-hang/${placed.order.id}?moi=1`;
+    const action = placed.payment?.action;
+    target = action?.type === "redirect" && action.url?.startsWith("https://") ? action.url : `/don-hang/${placed.id}?moi=1`;
   } catch (error) {
     return failure(error);
   }

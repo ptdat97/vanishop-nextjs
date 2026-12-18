@@ -1,4 +1,5 @@
 import { Countdown } from "components/content/countdown";
+import { ResponsiveImage } from "components/content/responsive-image";
 import { ProductGrid } from "components/product/product-card";
 import type { Campaign } from "lib/vanishop/content";
 
@@ -8,8 +9,15 @@ export function CampaignSection({ campaign, heading: Heading = "h2" }: { campaig
   return (
     <section className="grid gap-4" data-campaign={campaign.id}>
       {campaign.banner_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={campaign.banner_url} alt="" loading="lazy" className="w-full rounded-lg object-cover" />
+        <ResponsiveImage
+          image={campaign.responsive_image}
+          src={campaign.banner_url}
+          alt=""
+          srcSet={campaign.responsive_image?.desktop.srcset}
+          sizes="(min-width: 1280px) 1280px, 100vw"
+          loading="lazy"
+          className="w-full rounded-lg object-cover"
+        />
       ) : null}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <Heading className="text-2xl font-medium" style={campaign.accent_color ? { color: campaign.accent_color } : undefined}>

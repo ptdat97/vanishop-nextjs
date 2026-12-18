@@ -14,6 +14,16 @@ export interface components {
         "block.extras_video_hero": components["schemas"]["extras_video_hero"];
         "block.hero": components["schemas"]["hero"];
         "block.rich_text": components["schemas"]["rich_text"];
+        "image-source.v1": {
+            url: string;
+            srcset: string;
+            width: number | null;
+            height: number | null;
+        };
+        "responsive-image.v1": {
+            desktop: components["schemas"]["image-source.v1"];
+            mobile?: components["schemas"]["image-source.v1"];
+        } | null;
         /**
          * Khối trang chủ extras_banner_grid
          * @description Lưới banner 1–4 ô.
@@ -34,6 +44,7 @@ export interface components {
                 wide: boolean;
                 /** @description [khung px, cột desktop, cột mobile] cho thuộc tính `sizes`. */
                 image_layout: number[];
+                responsive_image?: components["schemas"]["responsive-image.v1"];
             }[];
         };
         /**
@@ -131,6 +142,7 @@ export interface components {
             } | null;
             alt: string;
             products: components["schemas"]["product-card.v1"][];
+            responsive_image?: components["schemas"]["responsive-image.v1"];
         };
         /**
          * Khối trang chủ extras_features
@@ -176,6 +188,7 @@ export interface components {
                 text: string;
                 link: string;
                 label: string;
+                responsive_image?: components["schemas"]["responsive-image.v1"];
             }[];
             multiple: boolean;
             /** @description Giây giữa hai slide (0–30). */
@@ -203,6 +216,7 @@ export interface components {
             ctaUrl: string;
             autoplay: boolean;
             loop: boolean;
+            responsive_image?: components["schemas"]["responsive-image.v1"];
         };
         /**
          * Khối trang chủ hero
@@ -217,6 +231,7 @@ export interface components {
             linkLabel: string;
             /** @description Chỉ đường dẫn nội bộ (`/…`) hoặc http(s); giá trị khác thành chuỗi rỗng. */
             linkUrl: string;
+            responsive_image?: components["schemas"]["responsive-image.v1"];
         };
         /**
          * Khối trang chủ rich_text

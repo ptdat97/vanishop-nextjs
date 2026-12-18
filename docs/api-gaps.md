@@ -418,3 +418,46 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Thực tế: `CouponPresenter` trả `expires_at` = `StoreClock::format(...)` (vd. `31/12/2026 23:59`, định dạng hiển thị của cửa hàng). Schema chỉ ghi `string|null`, không có `format`. Quy ước API (`docs/06-api/api.md`, plugin-system §10b) là thời điểm theo ISO-8601 giờ cửa hàng (`StoreClock::iso()`), như `payment.expires_at`. Client parse thành `Date` → "Invalid Date" (thấy ở tóm tắt checkout mới, 2026-12-05).
 - Đề xuất: `expires_at` theo ISO-8601 (`format: date-time`), thêm `expires_label` (chuỗi hiển thị) cho view Blade và client cần câu sẵn — hoặc giữ chuỗi và đổi tên/ghi rõ trong schema. Chờ Owner duyệt.
 - Workaround tạm: Next in nguyên chuỗi như Blade (`// GAP-G43` ở `components/cart/voucher-wallet.tsx`, `app/tai-khoan/ma-giam-gia/page.tsx`).
+
+### G44 — `links[]` của sản phẩm trả `products`, schema bắt buộc `product_ids`
+
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-18)** / N1
+- Endpoint: `GET /products/{slug}` → `links[]`
+- Mong đợi: theo `product.v1.json`, phần tử có `code`, `name`, `product_ids` (bắt buộc).
+- Thực tế: `ProductViews::links()` đổi `product_ids` thành `products` (thẻ sản phẩm, bỏ sản phẩm không hiển thị) trước khi trả; response không có `product_ids`. Client viết đúng theo schema lỗi ở mọi sản phẩm có liên kết (trang sản phẩm của Next đọc `product_ids.length`). Có từ Core 0.3.46, lộ ra khi dữ liệu demo có "Phối cùng" / "Kiểu dáng tương tự".
+- Bằng chứng: `/products/quan-culottes-vnq9889`; `tests/contract/catalog.test.ts` (G44); vanishop `modules/Storefront/Application/ProductViews.php:381`.
+- Đề xuất sửa Core: giữ response (cùng dữ liệu Blade, không phải gọi thêm), sửa schema thành `products: product-card.v1[]` và bỏ `product_ids`; `StorefrontApiContractTest` thêm ca sản phẩm **có** liên kết (hiện không có nên không bắt được).
+- Workaround tạm (đã bỏ): `lib/catalog/product-gaps.ts#linkedProducts` đọc `products`.
+- Đã sửa: schema `links[]` = `{code, name, products}` (`products` là thẻ sản phẩm), bỏ `product_ids`; response không đổi. `StorefrontApiContractTest` có thêm sản phẩm có liên kết. Next đọc thẳng `product.links` theo kiểu sinh ra.
+
+### G45 — `attributes[].value` không có trong schema; giá trị đúng/sai hiện trống trên Blade
+
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-18)** / N1
+- Endpoint: `GET /products/{slug}` → `attributes[]`
+- Thực tế: response có `value` (chuỗi, `true`/`false`, hoặc danh sách chuỗi), schema chỉ ghi `code`, `name`. Client không biết kiểu và phải tự đổi `false` thành chữ. Blade in thẳng `value` nên "Có lớp lót" = `false` ra **ô trống** (`custom/theme/vani-base/views/pages/product.blade.php:148`).
+- Bằng chứng: `/san-pham/quan-culottes-vnq9889` (Blade), cùng slug trên API; `tests/contract/catalog.test.ts` (G45).
+- Đề xuất sửa Core: khai `value` trong schema, thêm `value_label` (chuỗi theo locale: danh sách nối sẵn, đúng/sai → "Có"/"Không") để Blade và client in cùng một câu.
+- Workaround tạm (đã bỏ): `lib/catalog/product-gaps.ts#specifications`.
+- Đã sửa: schema khai `value`, thêm `value_label` (theo ngôn ngữ, null khi trống); Blade và Next cùng in `value_label`, bỏ dòng null. Bằng chứng: `StorefrontProductApiTest` (G45).
+
+### G46 — Tài liệu `quote` không nói `extra` làm đổi tổng tiền
+
+- Mức / Trạng thái / Giai đoạn: doc-drift / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-18)** / N2
+- Endpoint: `POST /checkout/{cart}/quote`
+- Thực tế: `extra["vani.loyalty"].points` trừ tiền ngay ở quote, nhưng `docs/06-api/api.md` §3 chỉ kể `shipping_method`, `shipping_address`, còn OpenAPI chỉ ghi "Tính tổng". Client không gửi `extra` khi quote sẽ hiện tổng cũ rồi nhận `409 checkout.totals_changed` lúc đặt (Next từng thiếu).
+- Đề xuất sửa Core: ghi rõ ở hai nơi rằng `extra` ảnh hưởng tổng và phải quote lại khi trường của plugin đổi. Có thể thêm cờ `affects_total` cho `extra_fields[]` để client chỉ quote lại khi cần.
+- Next: đã gửi `extra` khi quote (chờ 400 ms sau khi ngừng gõ) — không còn workaround.
+- Đã sửa: `docs/06-api/api.md` §3 và OpenAPI (`quote`, `CheckoutInput.extra`) ghi rõ phải gửi cùng `extra` khi tính tổng và khi đặt. Không thêm cờ `affects_total`.
+
+### G47 — Dữ liệu plugin trong `extensions` không có schema máy đọc được
+
+- Mức / Trạng thái / Giai đoạn: minor / **Proposed** (2026-12-18, chờ Owner duyệt) / N1
+- Endpoint: `extensions.<plugin id>` của `GET /store`, `/products/{slug}`, `/categories/{slug}`, `/brands/{slug}`, `/collections/{slug}`
+- Thực tế: schema Core ghi `additionalProperties: true` và chỉ sang tài liệu plugin; `openapi.json` của `vani.loyalty` không khai `estimated_points`, `vani.store-contents` không có `openapi.json` (thanh thông báo, banner, `promo_box`). Next phải tự viết kiểu, nên thay đổi ở đây không làm `tsc` hay test hợp đồng báo đỏ như các trường khác.
+- Đề xuất sửa Core: như khối trang chủ (G15) — plugin công bố schema `extension.<resource>` trong `openapi.json`, test hợp đồng kiểm enricher theo schema đó.
+
+## Đợt đồng bộ 2026-12-18 (Core 0.5.199 → 0.5.248 + "Chưa phát hành", vanishop `4423d302`)
+
+Đã theo trong Next: token Sanctum (ADR-057), `email` trong link đặt lại mật khẩu / xác minh email, bỏ `meta.dropped_vouchers`, `GET /collections`, `responsive_image`, `label_image_url`, `extra_fields[].min`, plugin `vani.loyalty`. Rà mọi GET công khai của Core và plugin nội dung: ngoài G44, G45 không còn trường ngoài schema (G44–G46 đã sửa ở Core cùng ngày, đã đồng bộ lại).
+
+`image_mobile_url` của menu chưa dùng vì menu Next không hiện ảnh. Còn mở từ trước: G7, G43 (đã kiểm lại, `expires_at` vẫn là chuỗi hiển thị).

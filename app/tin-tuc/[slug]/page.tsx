@@ -1,4 +1,5 @@
 import { PostListView } from "components/content/post-list";
+import { ResponsiveImage } from "components/content/responsive-image";
 import { ProductGrid } from "components/product/product-card";
 import { pageParam } from "lib/catalog/page-param";
 import { getPost, getPostCategories, getPosts } from "lib/vanishop/content";
@@ -70,8 +71,8 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
       </p>
       <h1 className="mt-2 text-3xl font-semibold">{post.title}</h1>
       {post.cover_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <ResponsiveImage
+          image={post.responsive_image}
           src={post.cover_url}
           srcSet={post.cover_srcset ?? undefined}
           sizes="(min-width: 768px) 768px, 100vw"

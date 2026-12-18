@@ -1,4 +1,12 @@
-import { galleryFor, initialSelection, resolveVariant, selectValue, valueState, type VariantProduct } from "lib/catalog/variants";
+import {
+  galleryFor,
+  initialSelection,
+  resolveVariant,
+  selectValue,
+  valueImage,
+  valueState,
+  type VariantProduct,
+} from "lib/catalog/variants";
 import { describe, expect, it } from "vitest";
 
 // Màu: Đen(1), Be(2); Size: S(10), M(11). Đen-M hết hàng, Be-S không tồn tại.
@@ -100,5 +108,15 @@ describe("chọn biến thể", () => {
   it("ảnh theo SKU, thiếu thì cả thư viện", () => {
     expect(galleryFor(product.media.gallery, product.variants[2]!).map((i) => i.id)).toEqual([9]);
     expect(galleryFor(product.media.gallery, null).map((i) => i.id)).toEqual([7, 8, 9]);
+  });
+});
+
+describe("valueImage", () => {
+  it("ảnh nhãn trên mọi kiểu; ô màu thiếu mã màu dùng ảnh SKU; còn lại theo màu/chữ", () => {
+    const value = { id: 1, code: "x", image_url: "sku.webp" };
+    expect(valueImage("button", { ...value, label_image_url: "label.webp" })).toBe("label.webp");
+    expect(valueImage("swatch", value)).toBe("sku.webp");
+    expect(valueImage("swatch", { ...value, hex: "#000" })).toBeNull();
+    expect(valueImage("button", value)).toBeNull();
   });
 });

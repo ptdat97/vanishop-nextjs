@@ -67,6 +67,9 @@ test("đăng ký → tài khoản → đăng xuất → đăng nhập gộp gi�
   await page.goto("/tai-khoan/ma-giam-gia");
   await expect(page.getByRole("heading", { name: "Mã giảm giá của tôi" })).toBeVisible();
 
+  await page.goto("/tai-khoan/diem-thuong");
+  await expect(page.getByRole("heading", { name: "Điểm thưởng" })).toBeVisible();
+
   await page.goto("/tai-khoan/xoa");
   await page.getByLabel("Nhập mật khẩu để xác nhận").fill(password);
   await page.getByRole("button", { name: "Xoá vĩnh viễn" }).click();

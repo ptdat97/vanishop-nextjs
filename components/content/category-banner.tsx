@@ -12,7 +12,9 @@ export function CategoryBannerView({ banner }: { banner: CategoryBanner }) {
     <section className="relative mb-6 overflow-hidden rounded-lg bg-neutral-100" data-plugin="vani.store-contents">
       {banner.desktop ? (
         <picture>
-          {banner.mobile ? <source media="(max-width: 767px)" srcSet={banner.mobile} /> : null}
+          {banner.mobile ? (
+            <source media="(max-width: 767px)" srcSet={banner.responsive_image?.mobile?.srcset || banner.mobile} sizes="100vw" />
+          ) : null}
           <source media="(min-width: 1280px)" srcSet={banner.desktop} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

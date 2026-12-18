@@ -87,6 +87,18 @@ export function Input({ name, label, type = "text", defaultValue, required, auto
   );
 }
 
+/** Email lấy từ link trong email (`?email=`): có thì gửi kèm ẩn, thiếu (link cũ) thì cho khách nhập. */
+export function LinkEmail({ email }: { email: string | null }) {
+  return email ? (
+    <>
+      <input type="hidden" name="email" value={email} />
+      <FieldError name="email" />
+    </>
+  ) : (
+    <Input name="email" label="Email" type="email" autoComplete="email" required maxLength={190} />
+  );
+}
+
 export function FieldError({ name }: { name: string }) {
   const result = useContext(ResultContext);
   const error = result && !result.ok ? result.fields[name] : undefined;

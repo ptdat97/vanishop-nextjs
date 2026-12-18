@@ -15,6 +15,14 @@ async function survey(): Promise<Record<string, string[]>> {
     "/products?per_page=60",
     "/search/suggestions?q=dam",
     "/address/provinces",
+    "/collections",
+    "/x/vani-cms/posts",
+    "/x/vani-cms/categories",
+    "/x/vani-cms/pages/gioi-thieu",
+    "/x/vani-lookbook/lookbooks",
+    "/x/vani-bundles/bundles",
+    "/x/vani-pricing-campaign/campaigns",
+    "/x/vani-tracking-pixels/config",
   ];
   const { body: categories } = await raw("/categories");
   const { body: brands } = await raw("/brands");
@@ -22,6 +30,10 @@ async function survey(): Promise<Record<string, string[]>> {
   for (const c of (categories as { data: { slug: string }[] }).data.slice(0, 3)) paths.push(`/categories/${c.slug}`);
   for (const b of (brands as { data: { slug: string }[] }).data.slice(0, 2)) paths.push(`/brands/${b.slug}`);
   for (const p of (products as { data: { slug: string }[] }).data) paths.push(`/products/${p.slug}`);
+  const { body: posts } = await raw("/x/vani-cms/posts");
+  for (const post of (posts as { data: { slug: string }[] }).data) paths.push(`/x/vani-cms/posts/${post.slug}`);
+  const { body: lookbooks } = await raw("/x/vani-lookbook/lookbooks");
+  for (const item of (lookbooks as { data: { slug: string }[] }).data) paths.push(`/x/vani-lookbook/lookbooks/${item.slug}`);
   const { body: home } = await raw("/menus/header");
   for (const item of (home as { data: { url: string | null }[] }).data) {
     const match = item.url && /\/bo-suu-tap\/([^/?#]+)/.exec(item.url);
@@ -35,7 +47,11 @@ async function survey(): Promise<Record<string, string[]>> {
     if (result.status === "valid" && result.undocumented)
       for (const field of result.undocumented) (found[result.operation] ??= new Set()).add(field);
   }
-  return Object.fromEntries(Object.entries(found).map(([op, set]) => [op, [...set].sort()]));
+  return Object.fromEntries(
+    Object.entries(found)
+      .filter(([, set]) => set.size)
+      .map(([op, set]) => [op, [...set].sort()]),
+  );
 }
 
 describe("trường không có trong schema", () => {

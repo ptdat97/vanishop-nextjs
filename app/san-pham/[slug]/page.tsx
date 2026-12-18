@@ -12,11 +12,13 @@ import { WISHLIST_PLUGIN } from "lib/vanishop/wishlist";
 import type { SearchParams } from "lib/catalog/listing-params";
 import { SUGGESTED } from "lib/catalog/screens";
 import { foundData, resolvePage } from "lib/catalog/lookup";
-import { getProduct, listProducts, type ProductDetail } from "lib/vanishop/catalog";
+import { getProduct, listProducts } from "lib/vanishop/catalog";
+import { LOYALTY_PLUGIN, estimatedPoints } from "lib/vanishop/loyalty";
 import Link from "next/link";
 import { getProductBundles } from "lib/vanishop/content";
 import { getStore, pluginSettings } from "lib/vanishop/store";
 import type { Metadata } from "next";
+import { Fragment } from "react";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> };
 
@@ -40,12 +42,19 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (result.kind === "discontinued") return <Discontinued name={result.name} categorySlug={result.categorySlug} />;
   const product = result.data;
   const sku = query.sku;
-  const [related, store, bundles] = await Promise.all([relatedProducts(product), getStore(), getProductBundles(product.id)]);
+  const [store, bundles] = await Promise.all([getStore(), getProductBundles(product.id)]);
+  const specs = (product.attributes ?? []).filter((spec) => spec.value_label !== null);
+  const points = estimatedPoints(product);
 
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-6">
       <Breadcrumb items={seoCrumbs(product.seo)} />
       <ProductView product={product as PdpProduct} sku={typeof sku === "string" ? sku : undefined} />
+      {points ? (
+        <p className="mt-4 text-sm text-emerald-700" data-plugin={LOYALTY_PLUGIN}>
+          Tích từ {points.toLocaleString("vi-VN")} điểm khi mua sản phẩm này.
+        </p>
+      ) : null}
       <ViewBeacon productId={product.id} />
       <TrackEvent name="view_item" data={trackingOf(product)?.view_item} />
       {pluginSettings(store, WISHLIST_PLUGIN) ? (
@@ -62,14 +71,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
           </section>
         ) : null}
         <div className="grid content-start gap-8">
-          {product.attributes?.length ? (
+          {specs.length ? (
             <section>
               <h2 className="mb-2 text-lg font-semibold">Thông số</h2>
-              <ul className="text-sm text-neutral-700">
-                {product.attributes.map((a) => (
-                  <li key={a.code}>{a.name ?? a.code}</li>
+              <dl className="grid grid-cols-[2fr_3fr] gap-x-4 gap-y-2 text-sm">
+                {specs.map((spec) => (
+                  <Fragment key={spec.code}>
+                    <dt className="text-neutral-500">{spec.name ?? spec.code}</dt>
+                    <dd>{spec.value_label}</dd>
+                  </Fragment>
                 ))}
-              </ul>
+              </dl>
             </section>
           ) : null}
           {product.care_instructions_html || product.care_instructions ? (
@@ -113,10 +125,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      {related.map((group) => (
+      {product.links?.map((group) => (
         <section key={group.code} className="mt-12">
-          <h2 className="mb-4 text-lg font-semibold">{group.name}</h2>
-          <ProductGrid products={group.products} />
+          <h2 className="mb-4 text-lg font-semibold">{group.name ?? "Sản phẩm liên quan"}</h2>
+          <ProductGrid products={group.products.slice(0, SUGGESTED)} />
         </section>
       ))}
 
@@ -147,23 +159,6 @@ async function Discontinued({ name, categorySlug }: { name: string; categorySlug
       ) : null}
     </div>
   );
-}
-
-/** Nhóm liên kết (`links[]`) → thẻ sản phẩm qua `/products?ids=` (giữ thứ tự biên tập). */
-async function relatedProducts(product: ProductDetail) {
-  const groups = (product.links ?? []).filter((l) => l.product_ids.length > 0);
-  return Promise.all(
-    groups.map(async (group) => {
-      const ids = group.product_ids.slice(0, 12);
-      const list = await listProducts({ ids: ids.join(","), per_page: ids.length });
-      const byId = new Map(list.data.map((p) => [p.id, p]));
-      return {
-        code: group.code,
-        name: group.name ?? "Sản phẩm liên quan",
-        products: ids.map((id) => byId.get(id)).filter((p) => p !== undefined),
-      };
-    }),
-  ).then((all) => all.filter((g) => g.products.length > 0));
 }
 
 // VaniShop's RichText contract sanitizes these fields before publishing them.

@@ -3,7 +3,15 @@
  * do server tính (`variants[].availability`, `variants[].price`), ở đây chỉ ghép lựa chọn với SKU.
  */
 
-export type OptionValue = { id: number; code: string; name?: string | null; hex?: string | null; image_url?: string | null };
+export type OptionValue = {
+  id: number;
+  code: string;
+  name?: string | null;
+  hex?: string | null;
+  image_url?: string | null;
+  /** Ảnh nhãn của sản phẩm cho giá trị (Core 0.5.224); null → hiện theo `display_type`. */
+  label_image_url?: string | null;
+};
 export type ProductOption = { code: string; name: string; display_type: "swatch" | "button" | "dropdown"; values: OptionValue[] };
 export type Variant = {
   id: number;
@@ -69,6 +77,11 @@ export function selectValue(product: VariantProduct, selection: Selection, optio
   const withValue = product.variants.filter((v) => sellable(v) && valueOf(v, option) === valueId);
   const best = withValue.find((v) => v.availability !== "out_of_stock") ?? withValue[0];
   return best ? selectionOf(best) : candidate;
+}
+
+/** Ảnh hiện trên nút chọn giá trị (như Blade): ảnh nhãn; ô màu không có mã màu → ảnh SKU; không thì null (màu hoặc chữ). */
+export function valueImage(displayType: ProductOption["display_type"], value: OptionValue): string | null {
+  return value.label_image_url || (displayType === "swatch" && !value.hex ? value.image_url : null) || null;
 }
 
 /** Ảnh của SKU (theo thứ tự SKU khai báo); chưa có SKU hoặc SKU không có ảnh riêng → cả thư viện. */

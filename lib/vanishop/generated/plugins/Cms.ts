@@ -359,6 +359,16 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        "image-source.v1": {
+            url: string;
+            srcset: string;
+            width: number | null;
+            height: number | null;
+        };
+        "responsive-image.v1": {
+            desktop: components["schemas"]["image-source.v1"];
+            mobile?: components["schemas"]["image-source.v1"];
+        } | null;
         /** GET /posts/{slug} */
         post: {
             data: {
@@ -391,6 +401,7 @@ export interface components {
                 meta_title?: string | null;
                 meta_description?: string | null;
                 products: components["schemas"]["product-card.v1"][];
+                responsive_image?: components["schemas"]["responsive-image.v1"];
             };
         };
         /**

@@ -11,6 +11,7 @@ const LINKS = [
 
 /** Trang Next cho mục tài khoản của plugin (`<plugin>:<key>` của `store.account_pages`), cùng URL với Blade. */
 export const PLUGIN_ACCOUNT_PAGES: Record<string, string> = {
+  "vani.loyalty:loyalty": "/tai-khoan/diem-thuong",
   "vani.wishlist:wishlist": "/tai-khoan/yeu-thich",
   "vani.coupon-code:vouchers": "/tai-khoan/ma-giam-gia",
 };

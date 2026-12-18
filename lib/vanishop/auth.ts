@@ -70,15 +70,15 @@ export async function forgotPassword(email: string): Promise<void> {
   unwrap(await (await authApi()).POST("/auth/password/forgot", { body: { email } }));
 }
 
-/** Thu hồi mọi phiên của tài khoản; khách đăng nhập lại bằng mật khẩu mới. */
-export async function resetPassword(token: string, password: string, confirmation: string): Promise<void> {
-  unwrap(await (await authApi()).POST("/auth/password/reset", { body: { token, password, password_confirmation: confirmation } }));
+/** `email` + `token` từ link trong email. Thu hồi mọi phiên của tài khoản; khách đăng nhập lại bằng mật khẩu mới. */
+export async function resetPassword(email: string, token: string, password: string, confirmation: string): Promise<void> {
+  unwrap(await (await authApi()).POST("/auth/password/reset", { body: { email, token, password, password_confirmation: confirmation } }));
   await endSession();
 }
 
-/** Xác minh email mới sau khi đổi trong hồ sơ — không đăng nhập. */
-export async function verifyEmail(token: string): Promise<void> {
-  unwrap(await (await authApi()).POST("/auth/email/verify", { body: { token } }));
+/** Xác minh email mới sau khi đổi trong hồ sơ (`email` + `token` từ link) — không đăng nhập. */
+export async function verifyEmail(email: string, token: string): Promise<void> {
+  unwrap(await (await authApi()).POST("/auth/email/verify", { body: { email, token } }));
 }
 
 /** Huỷ nhận tin marketing bằng token trong link email (G34, Core 0.5.163) — không cần đăng nhập. Trả kênh đã huỷ. */
