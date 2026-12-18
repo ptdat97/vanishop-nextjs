@@ -30,7 +30,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G2 — Hook-slot Blade chưa chắc có dữ liệu tương đương trên API
 
-- Mức / Trạng thái / Giai đoạn: major / **Đã xác minh ở N1 (2026-12-04, Core 0.5.155) → phần thiếu tách thành G19, G20** / N1
+- Mức / Trạng thái / Giai đoạn: major / **Closed — đã xác minh ở N1 (2026-12-04, Core 0.5.155); phần thiếu tách thành G19, G20, cả hai đã đóng** / N1
 - Kết quả rà slot PDP/PLP mà plugin đang dùng:
 
   | Plugin                             | Slot Blade                                             | Dữ liệu cho headless                                                             |
@@ -58,15 +58,18 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G4 — Chưa có tín hiệu làm mới cache cho storefront ngoài
 
-- Mức / Trạng thái / Giai đoạn: major / **Implemented (Core 0.5.178)** / N6
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.178), xác minh 2026-12-18** / N6
 - Quyết định: Owner chọn webhook revalidate: Core thêm `VANI_STOREFRONT_REVALIDATE_URL` + khoá HMAC, gửi POST có ký kèm danh sách tag qua queue khi dữ liệu công khai đổi (plugin dùng chung); Next có route nhận, kiểm chữ ký, gọi `revalidateTag`.
 - Đã triển khai `POST /api/internal/revalidate` và dùng `VANISHOP_REVALIDATE_SECRET`. Tag được xếp hàng sau khi dữ liệu ghi xong; kiểm thử với Next.js production build local. Cần xác nhận queue và cache trên staging khi deploy.
+- Xác minh: job `DeliverCacheInvalidation` thật của Core ký và gửi tới Next (dev server), đếm request từ Next tới VaniShop. Tải lại trang dùng cache; `menu:header` chỉ làm mới menu; `brand:*` làm mới nhóm catalog; tag plugin chưa biết làm mới tất cả; sai khoá → 401, cache giữ nguyên. Phần dữ liệu đổi → xếp hàng job do `HeadlessStorefrontTest` kiểm.
+- Khi deploy: đặt `VANI_STOREFRONT_REVALIDATE_URL`, `VANI_STOREFRONT_REVALIDATE_SECRET` (Core) trùng `VANISHOP_REVALIDATE_SECRET` (Next), cần queue worker. Next chạy nhiều máy thì phải dùng chung cache. Chưa thử trên staging; thiếu tín hiệu thì cache tự hết hạn (đa số 60 giây).
 
 ### G5 — Thiếu dữ liệu sitemap và chuyển hướng slug cho headless
 
-- Mức / Trạng thái / Giai đoạn: minor / **Implemented (Core 0.5.178)** / N6
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.178), xác minh 2026-12-18** / N6
 - Quyết định: Owner chọn API sitemap: Storefront API thêm `GET /sitemap` (chia trang) và `GET /robots`, dùng lại `SitemapProvider` và `SitemapFilesCache`, URL theo `VANI_STOREFRONT_URL`. Slug cũ đã có `storefront.slug_moved`.
 - Đã triển khai `/robots.txt`, `/sitemap.xml`, `/sitemap/{n}.xml` tại Next, lấy từ Storefront API. Next yêu cầu sitemap của ngôn ngữ mặc định theo các route đang hỗ trợ.
+- Xác minh: `/robots.txt`, `/sitemap.xml` trên Next trả đúng nội dung; cả 55 URL trong sitemap demo mở trên Next đều 200, không chuyển hướng.
 
 ### G6 — `docs/06-api/api.md` lệch so với route thật
 
@@ -78,8 +81,22 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G7 — Link trong email đơn hàng và thông báo
 
-- Mức / Trạng thái / Giai đoạn: cần xác minh / Open / N3
+- Mức / Trạng thái / Giai đoạn: cần xác minh / **Closed — đã xác minh 2026-12-18 (Core `f870e2c0`), không cần sửa Core** / N3
 - Rà code: mẫu thông báo đơn hàng mặc định dùng mã đơn và các biến nghiệp vụ, không sinh link xem đơn. Link xác minh/đặt lại mật khẩu dùng origin storefront nếu chưa ghi đè URL. Mẫu tùy chỉnh và các kênh thực tế vẫn cần nghiệm thu trên staging.
+- Xác minh: dựng email thật ở chế độ headless (`storefront.url` = Next), mở từng link trên Next và dùng token thật với tài khoản tạm:
+
+  | Email                                | Link                                         | Kết quả trên Next                                             |
+  | ------------------------------------ | -------------------------------------------- | ------------------------------------------------------------- |
+  | Xác minh đăng ký                     | `/tai-khoan/dang-ky/xac-minh/{token}`        | Tạo tài khoản, đăng nhập                                      |
+  | Xác minh email mới                   | `/tai-khoan/xac-minh-email/{token}?email=`   | Xác minh được (email có dấu `+` vẫn đúng)                     |
+  | Đặt lại mật khẩu                     | `/tai-khoan/dat-lai-mat-khau/{token}?email=` | Đổi được mật khẩu                                             |
+  | Giỏ bỏ quên                          | `/gio-hang`                                  | Mở được                                                       |
+  | Yêu thích: có hàng lại, giảm giá     | `/san-pham/{slug}`                           | Mở được                                                       |
+  | Mọi email marketing                  | `/huy-nhan-tin/{token}`                      | Mở link chưa huỷ; bấm nút mới huỷ                             |
+  | Quy trình tự động (biến `order_url`) | `/tai-khoan/don-hang/{id}`                   | Chưa đăng nhập → trang đăng nhập, giữ đường quay lại đúng đơn |
+
+- Mẫu đơn hàng, giao hàng và điểm thưởng không có link. Cửa hàng chỉ chạy `vi`; bật thêm `en` thì link email thành `/en/…`, Next chưa có (N6).
+- Cần nhớ khi vận hành: URL viết tay trong mẫu tuỳ chỉnh không tự đổi theo storefront. Ở production, origin storefront phải có trong `vanishop.storefront.allowed_origins` (hoặc `VANI_STOREFRONT_URL`), nếu không link trỏ về host VaniShop — `vani:security:check` báo `url_unapproved`. Chưa thử gửi qua SMTP/Zalo thật.
 
 ### G8 — Link trong response là URL tuyệt đối theo host của VaniShop
 
@@ -462,4 +479,4 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 Đã theo trong Next: token Sanctum (ADR-057), `email` trong link đặt lại mật khẩu / xác minh email, bỏ `meta.dropped_vouchers`, `GET /collections`, `responsive_image`, `label_image_url`, `extra_fields[].min`, plugin `vani.loyalty`. Rà mọi GET công khai của Core và plugin nội dung: ngoài G44, G45 không còn trường ngoài schema (G43–G47 đã sửa ở Core cùng ngày, đã đồng bộ lại).
 
-`image_mobile_url` của menu chưa dùng vì menu Next không hiện ảnh. Còn mở từ trước: G7.
+`image_mobile_url` của menu chưa dùng vì menu Next không hiện ảnh. G7 đã xác minh xong cùng ngày.
