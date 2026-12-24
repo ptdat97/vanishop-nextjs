@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { clientOf, pluginApi, unwrap } from "./client";
 import { VaniApiError } from "./errors";
 import type { paths } from "./generated/plugins/Wishlist";
+import { currentMarket } from "./market";
 import { customerToken } from "./session";
 
 /** Plugin `vani.wishlist`: danh sách yêu thích của khách đăng nhập (trang `/tai-khoan/yeu-thich`, nút tim ở trang sản phẩm). */
@@ -14,7 +15,7 @@ export type WishlistItem = paths["/items"]["get"]["responses"]["200"]["content"]
 async function api() {
   const token = await customerToken();
   if (!token) return null;
-  return pluginApi<paths>("/x/vani-wishlist", { customerToken: token, client: clientOf(await headers()) });
+  return pluginApi<paths>("/x/vani-wishlist", { customerToken: token, client: clientOf(await headers()), market: await currentMarket() });
 }
 
 /** Chưa đăng nhập / token hết hạn → null. */

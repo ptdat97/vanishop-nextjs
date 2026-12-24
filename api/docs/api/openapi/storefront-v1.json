@@ -45,7 +45,8 @@
                 "security": [],
                 "parameters": [
                     { "$ref": "#/components/parameters/Locale" },
-                    { "$ref": "#/components/parameters/Source" }
+                    { "$ref": "#/components/parameters/Source" },
+                    { "$ref": "#/components/parameters/Market" }
                 ],
                 "responses": {
                     "200": {
@@ -71,6 +72,7 @@
                 "parameters": [
                     { "$ref": "#/components/parameters/Locale" },
                     { "$ref": "#/components/parameters/Source" },
+                    { "$ref": "#/components/parameters/Market" },
                     {
                         "name": "page",
                         "in": "query",
@@ -115,6 +117,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -156,6 +161,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -196,6 +204,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "location",
                         "in": "path",
                         "required": true,
@@ -208,7 +219,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Mục menu; chưa xuất bản → data rỗng.",
+                        "description": "Các mục menu và meta.title tùy chọn của cột chân trang đã xuất bản. Menu chưa xuất bản trả data rỗng.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -236,6 +247,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -277,6 +291,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -306,6 +323,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "slug",
@@ -355,6 +375,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -384,6 +407,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "slug",
@@ -434,6 +460,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -473,6 +502,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "slug",
@@ -524,6 +556,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "q",
@@ -700,6 +735,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "slug",
                         "in": "path",
                         "required": true,
@@ -786,6 +824,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -818,6 +859,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "q",
@@ -880,6 +924,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -909,6 +956,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "province",
@@ -951,6 +1001,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -989,6 +1042,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1045,6 +1101,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1166,6 +1225,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1255,6 +1317,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1309,6 +1374,87 @@
                 ]
             }
         },
+        "/carts/{cart}/market": {
+            "put": {
+                "tags": ["Giỏ hàng"],
+                "summary": "Đổi nước giao của giỏ",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
+                        "name": "cart",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id công khai của giỏ (`data.id` khi tạo giỏ).",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["country"],
+                                "properties": {
+                                    "country": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 2,
+                                        "description": "Mã nước ISO 3166-1, thuộc một thị trường đang bật (`GET /store` → `market.options`). Khác tiền tệ với giỏ thì cả giỏ được tính lại."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Giỏ.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/cart.json"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {
+                        "cartToken": []
+                    },
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
         "/carts/{cart}/selection": {
             "put": {
                 "tags": ["Giỏ hàng"],
@@ -1319,6 +1465,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1409,6 +1558,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1491,6 +1643,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1551,6 +1706,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1625,6 +1783,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "number",
                         "in": "query",
                         "required": true,
@@ -1678,6 +1839,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1737,6 +1901,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1799,6 +1966,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1877,6 +2047,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1970,6 +2143,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "order",
                         "in": "path",
                         "required": true,
@@ -2013,6 +2189,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -2180,6 +2359,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "order",
                         "in": "path",
                         "required": true,
@@ -2247,6 +2429,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -2335,6 +2520,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -2434,6 +2622,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "gateway",
                         "in": "path",
                         "required": true,
@@ -2472,6 +2663,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "payment",
@@ -2514,6 +2708,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2609,6 +2806,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2675,6 +2875,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2747,6 +2950,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2799,6 +3005,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2854,6 +3063,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2924,6 +3136,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2974,6 +3189,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3030,6 +3248,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3060,6 +3281,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3090,6 +3314,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "provider",
@@ -3153,6 +3380,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "provider",
@@ -3238,6 +3468,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3276,6 +3509,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3353,6 +3589,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3416,6 +3655,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3459,6 +3701,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3497,6 +3742,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3543,6 +3791,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "address",
@@ -3602,6 +3853,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "address",
                         "in": "path",
                         "required": true,
@@ -3646,6 +3900,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3684,6 +3941,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3754,6 +4014,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "required": false,
@@ -3816,6 +4079,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "order",
                         "in": "path",
                         "required": true,
@@ -3870,6 +4136,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -3929,6 +4198,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3969,6 +4241,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "variant_ids[]",
@@ -4044,6 +4319,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -4084,6 +4362,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -4122,6 +4403,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -4183,6 +4467,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -4323,6 +4610,22 @@
                                     "type": ["string", "null"],
                                     "maxLength": 64
                                 },
+                                "country_code": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 2
+                                },
+                                "city": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 120
+                                },
+                                "region": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 120
+                                },
+                                "postal_code": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 16
+                                },
                                 "street_line": {
                                     "type": "string",
                                     "maxLength": 255
@@ -4331,7 +4634,7 @@
                                     "type": "boolean"
                                 }
                             },
-                            "description": "Có danh mục địa giới (`/address/provinces`): `province_code`, `ward_code` bắt buộc, tên lấy theo mã. Không có: `province_name`, `ward_name` bắt buộc. Tạo mới: `full_name`, `phone`, `street_line` bắt buộc; sửa (PATCH): chỉ gửi trường cần đổi."
+                            "description": "Có danh mục địa giới (`/address/provinces`): `province_code`, `ward_code` bắt buộc, tên lấy theo mã. Không có: `province_name`, `ward_name` bắt buộc. Tạo mới: `full_name`, `phone`, `street_line` bắt buộc; sửa (PATCH): chỉ gửi trường cần đổi. `country_code` trống = nước của cửa hàng; nước khác (phải thuộc một thị trường đang bật) dùng `city`, `region`, `postal_code` thay cho tỉnh/phường."
                         }
                     }
                 }
@@ -4455,6 +4758,16 @@
                     "maxLength": 32
                 }
             },
+            "Market": {
+                "name": "X-Vani-Market",
+                "in": "header",
+                "required": false,
+                "description": "Mã thị trường khách chọn ở \"Giao đến\" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó.",
+                "schema": {
+                    "type": "string",
+                    "maxLength": 32
+                }
+            },
             "IdempotencyKey": {
                 "name": "Idempotency-Key",
                 "in": "header",
@@ -4524,6 +4837,22 @@
                             "ward_name": {
                                 "type": ["string", "null"],
                                 "maxLength": 120
+                            },
+                            "country_code": {
+                                "type": ["string", "null"],
+                                "maxLength": 2
+                            },
+                            "city": {
+                                "type": ["string", "null"],
+                                "maxLength": 120
+                            },
+                            "region": {
+                                "type": ["string", "null"],
+                                "maxLength": 120
+                            },
+                            "postal_code": {
+                                "type": ["string", "null"],
+                                "maxLength": 16
                             },
                             "street_line": {
                                 "type": ["string", "null"],

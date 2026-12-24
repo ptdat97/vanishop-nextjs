@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { clientOf, storefrontApi, unwrap } from "./client";
 import { VaniApiError } from "./errors";
 import type { paths } from "./generated/storefront";
+import { currentMarket } from "./market";
 import { customerToken } from "./session";
 
 export type MemberPrices = paths["/me/prices"]["get"]["responses"]["200"]["content"]["application/json"]["data"];
@@ -19,7 +20,7 @@ export async function getMemberPrices(variantIds: number[], productIds: number[]
   const token = await customerToken();
   if (!token || (variantIds.length === 0 && productIds.length === 0)) return null;
   try {
-    const api = storefrontApi({ customerToken: token, client: clientOf(await headers()) });
+    const api = storefrontApi({ customerToken: token, client: clientOf(await headers()), market: await currentMarket() });
     return unwrap(
       await api.GET("/me/prices", {
         params: {

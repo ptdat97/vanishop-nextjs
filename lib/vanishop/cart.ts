@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { clientOf, storefrontApi, unwrap } from "./client";
 import { VaniApiError } from "./errors";
+import { currentMarket, getShipTo } from "./market";
 import { customerToken } from "./session";
 import type { paths } from "./generated/storefront";
 
@@ -24,7 +25,12 @@ export async function guestCartRef(): Promise<{ id: string; token: string } | nu
 }
 
 async function api(token?: string | null) {
-  return storefrontApi({ cartToken: token, customerToken: await customerToken(), client: clientOf(await headers()) });
+  return storefrontApi({
+    cartToken: token,
+    customerToken: await customerToken(),
+    client: clientOf(await headers()),
+    market: await currentMarket(),
+  });
 }
 
 /** Giỏ đang mở của khách đăng nhập (`GET /me/cart`, VaniShop tạo khi chưa có). Token hết hạn/thu hồi → null. */
@@ -50,7 +56,15 @@ export const getCart = cache(async (): Promise<Cart | null> => {
   const ref = await guestCartRef();
   if (!ref) return null;
   try {
-    return unwrap(await (await api(ref.token)).GET("/carts/{cart}", { params: { path: { cart: ref.id } } })).data;
+    const client = await api(ref.token);
+    const params = { path: { cart: ref.id } };
+    const cart = unwrap(await client.GET("/carts/{cart}", { params })).data;
+    // Khách đổi "Giao đến" sang nước dùng tiền tệ khác: tính lại cả giỏ (ADR-061 §4). Giỏ của tài khoản thì `GET /me/cart`
+    // tự đổi theo `X-Vani-Market`.
+    const { current } = await getShipTo();
+    if (!current || cart.subtotal.currency === current.currency) return cart;
+    unwrap(await client.PUT("/carts/{cart}/market", { params, body: { country: current.country } }));
+    return unwrap(await client.GET("/carts/{cart}", { params })).data;
   } catch (error) {
     if (error instanceof VaniApiError && (error.status === 404 || error.status === 403)) return null;
     throw error;

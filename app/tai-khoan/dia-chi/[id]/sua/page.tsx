@@ -2,6 +2,7 @@ import { AddressForm } from "components/account/address-form";
 import { AccountNav } from "components/account/nav";
 import { getAddresses, requireMe } from "lib/vanishop/account";
 import { getProvinces } from "lib/vanishop/checkout";
+import { getShipTo } from "lib/vanishop/market";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -18,7 +19,7 @@ export default async function EditAddressPage({ params }: Props) {
     <>
       <AccountNav />
       <h1 className="mb-6 text-2xl font-semibold">Sửa địa chỉ</h1>
-      <AddressForm address={address} provinces={await getProvinces()} />
+      <AddressForm address={address} provinces={await getProvinces()} shipTo={await getShipTo()} />
     </>
   );
 }

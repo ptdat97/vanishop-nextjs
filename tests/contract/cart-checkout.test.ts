@@ -127,7 +127,8 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("đặt hàng (ghi d
       await api.POST("/checkout/{cart}/quote", { params: { path: { cart: id } }, body: { shipping_address: address } }),
     ).data;
     const body = {
-      contact: { full_name: "Khách Kiểm Thử", phone: "0912345678" },
+      // Số mới mỗi lần chạy: giá ưu đãi giới hạn số suất theo khách.
+      contact: { full_name: "Khách Kiểm Thử", phone: `09${Date.now().toString().slice(-8)}` },
       shipping_address: address,
       shipping_method: quote.shipping_options[0]!.code,
       payment_method: quote.payment_methods.find((m) => m.code === "cod")?.code ?? quote.payment_methods[0]!.code,

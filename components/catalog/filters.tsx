@@ -2,9 +2,21 @@ import clsx from "clsx";
 import { hrefWith, selectedValues, toggleFilterHref, type SearchParams } from "lib/catalog/listing-params";
 import type { ProductFilter } from "lib/vanishop/catalog";
 import Link from "next/link";
+import { PriceRangeForm } from "./price-range-form";
 
 /** Bộ lọc dựng từ `meta.filters` (thứ tự và kiểu hiển thị do Admin cấu hình). Link thuần: chạy cả khi chưa có JS. */
-export function Filters({ filters, pathname, params }: { filters: ProductFilter[]; pathname: string; params: SearchParams }) {
+export function Filters({
+  filters,
+  pathname,
+  params,
+  exponent,
+}: {
+  filters: ProductFilter[];
+  pathname: string;
+  params: SearchParams;
+  /** Số chữ số lẻ của tiền tệ đang xem (bộ lọc giá). */
+  exponent: number;
+}) {
   if (!filters.length) return null;
   return (
     <div className="grid gap-6">
@@ -12,31 +24,7 @@ export function Filters({ filters, pathname, params }: { filters: ProductFilter[
         <fieldset key={filter.key}>
           <legend className="mb-2 text-sm font-medium">{filter.label}</legend>
           {filter.display === "range" && filter.range ? (
-            <form action={pathname} className="flex items-center gap-2 text-sm">
-              {Object.entries(params).map(([key, value]) =>
-                ["price_min", "price_max", "page"].includes(key) || typeof value !== "string" ? null : (
-                  <input key={key} type="hidden" name={key} value={value} />
-                ),
-              )}
-              <input
-                name="price_min"
-                type="number"
-                min={0}
-                placeholder={String(filter.range.min)}
-                defaultValue={params.price_min as string | undefined}
-                className="w-24 rounded border px-2 py-1"
-              />
-              <span>–</span>
-              <input
-                name="price_max"
-                type="number"
-                min={0}
-                placeholder={String(filter.range.max)}
-                defaultValue={params.price_max as string | undefined}
-                className="w-24 rounded border px-2 py-1"
-              />
-              <button className="rounded border px-2 py-1">OK</button>
-            </form>
+            <PriceRangeForm pathname={pathname} params={params} range={filter.range} exponent={exponent} />
           ) : (
             <ul className={clsx(filter.display === "swatch" ? "flex flex-wrap gap-2" : "grid gap-1 text-sm")}>
               {filter.options.map((option) => {

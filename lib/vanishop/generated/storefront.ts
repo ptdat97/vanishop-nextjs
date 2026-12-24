@@ -50,6 +50,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -95,6 +97,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -137,6 +141,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Mã vị trí menu (`store.menu_locations[].code`). */
@@ -146,7 +152,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Mục menu; chưa xuất bản → data rỗng. */
+                /** @description Các mục menu và meta.title tùy chọn của cột chân trang đã xuất bản. Menu chưa xuất bản trả data rỗng. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -183,6 +189,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -226,6 +234,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -268,6 +278,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Slug theo ngôn ngữ của request. */
@@ -322,6 +334,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -364,6 +378,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Slug theo ngôn ngữ của request. */
@@ -421,6 +437,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -466,6 +484,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Slug theo ngôn ngữ của request. */
@@ -538,6 +558,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -581,6 +603,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Slug theo ngôn ngữ của request. */
@@ -649,6 +673,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -699,6 +725,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -742,6 +770,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -784,6 +814,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Mã tỉnh/thành (`/address/provinces`). */
@@ -832,6 +864,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -872,6 +906,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
@@ -921,6 +957,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
@@ -991,6 +1029,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
@@ -1027,6 +1067,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
@@ -1063,6 +1105,63 @@ export interface paths {
         };
         trace?: never;
     };
+    "/carts/{cart}/market": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Đổi nước giao của giỏ */
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Ngôn ngữ nội dung (`vi`/`en`, theo `store.locale.supported`). Bỏ trống hoặc không hỗ trợ → ngôn ngữ mặc định của cửa hàng; không theo Accept-Language. */
+                    "X-Vani-Locale"?: components["parameters"]["Locale"];
+                    /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
+                    "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
+                };
+                path: {
+                    /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
+                    cart: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Mã nước ISO 3166-1, thuộc một thị trường đang bật (`GET /store` → `market.options`). Khác tiền tệ với giỏ thì cả giỏ được tính lại. */
+                        country: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Giỏ. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["cart"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["ValidationFailed"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/carts/{cart}/selection": {
         parameters: {
             query?: never;
@@ -1080,6 +1179,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
@@ -1140,6 +1241,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
@@ -1199,6 +1302,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của giỏ (`data.id` khi tạo giỏ). */
@@ -1250,6 +1355,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                     /** @description Khoá idempotency (ADR-014), 8–128 ký tự `[A-Za-z0-9_-]`. Gửi lại cùng khoá + cùng thân → response đã lưu + `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. */
                     "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 };
@@ -1305,6 +1412,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -1349,6 +1458,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1398,6 +1509,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1447,6 +1560,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1503,6 +1618,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1560,6 +1677,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1609,6 +1728,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                     /** @description Khoá idempotency (ADR-014), 8–128 ký tự `[A-Za-z0-9_-]`. Gửi lại cùng khoá + cùng thân → response đã lưu + `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. */
                     "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 };
@@ -1694,6 +1815,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1744,6 +1867,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1804,6 +1929,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -1862,6 +1989,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Mã cổng thanh toán (plugin). */
@@ -1906,6 +2035,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của khoản thanh toán (ULID). */
@@ -1954,6 +2085,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2023,6 +2156,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2077,6 +2212,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2135,6 +2272,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2187,6 +2326,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2238,6 +2379,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2294,6 +2437,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2344,6 +2489,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2395,6 +2542,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2436,6 +2585,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2480,6 +2631,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Mã nhà cung cấp đăng nhập (`/auth/social`). */
@@ -2534,6 +2687,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Mã nhà cung cấp đăng nhập (`/auth/social`). */
@@ -2593,6 +2748,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2626,6 +2783,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2681,6 +2840,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2736,6 +2897,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2778,6 +2941,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2807,6 +2972,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2852,6 +3019,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id địa chỉ trong sổ địa chỉ (`data[].id`). */
@@ -2884,6 +3053,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id địa chỉ trong sổ địa chỉ (`data[].id`). */
@@ -2926,6 +3097,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -2954,6 +3127,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3010,6 +3185,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3054,6 +3231,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -3103,6 +3282,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path: {
                     /** @description Id công khai của đơn (ULID). */
@@ -3150,6 +3331,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3198,6 +3381,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3242,6 +3427,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3285,6 +3472,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3314,6 +3503,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3365,6 +3556,8 @@ export interface paths {
                     "X-Vani-Locale"?: components["parameters"]["Locale"];
                     /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                     "X-Vani-Source"?: components["parameters"]["Source"];
+                    /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                    "X-Vani-Market"?: components["parameters"]["Market"];
                 };
                 path?: never;
                 cookie?: never;
@@ -3412,6 +3605,10 @@ export interface components {
                 province_name?: string | null;
                 ward_code?: string | null;
                 ward_name?: string | null;
+                country_code?: string | null;
+                city?: string | null;
+                region?: string | null;
+                postal_code?: string | null;
                 street_line?: string | null;
             };
             shipping_method?: string | null;
@@ -3457,7 +3654,24 @@ export interface components {
                 thousands_separator: string;
                 decimal_separator: string;
                 symbol: string;
+                symbol_first: boolean;
                 compact_units: string[];
+            };
+            /** @description Thị trường đang xem và các nước cửa hàng giao tới (ADR-061). */
+            market: {
+                current: string;
+                options: {
+                    country: string;
+                    label: string;
+                    market: string;
+                    currency: string;
+                    /** @description Bộ ô địa chỉ của nước này: `false` = tỉnh/phường (nước cửa hàng), `true` = `city`, `region`, `postal_code`. */
+                    international: boolean;
+                    /** @description `region` bắt buộc khi giao tới nước này. */
+                    region_required: boolean;
+                    /** @description `postal_code` bắt buộc khi giao tới nước này. */
+                    postal_code_required: boolean;
+                }[];
             };
             prices: {
                 /** @enum {string} */
@@ -3541,6 +3755,25 @@ export interface components {
             /** @description Mục con, cùng hình dạng. */
             children: components["schemas"]["menu-item.v1"][];
             image_mobile_url?: string;
+            /**
+             * @description Mục cấp 1 hiển thị kiểu mega-menu. Không có khoá này = kiểu thường.
+             * @enum {string}
+             */
+            display?: "mega";
+            /** @description Banner ảnh của mega-menu, chỉ có khi `display` là `mega`. */
+            banners?: {
+                /** @description Chữ in dưới ảnh; null = không in. */
+                label: string | null;
+                alt: string;
+                url: string | null;
+                image: components["schemas"]["image-source.v1"];
+            }[];
+        };
+        "image-source.v1": {
+            url: string;
+            srcset: string;
+            width: number | null;
+            height: number | null;
         };
         /** GET /menus/{location} */
         menu: {
@@ -3548,6 +3781,8 @@ export interface components {
             meta: {
                 location: string;
                 published: boolean;
+                /** @description Tiêu đề đã xuất bản của cột chân trang theo ngôn ngữ yêu cầu. */
+                title?: string;
             };
         };
         /**
@@ -3699,12 +3934,6 @@ export interface components {
                 label: string;
                 url: string | null;
             }[];
-        };
-        "image-source.v1": {
-            url: string;
-            srcset: string;
-            width: number | null;
-            height: number | null;
         };
         "responsive-image.v1": {
             desktop: components["schemas"]["image-source.v1"];
@@ -3944,10 +4173,10 @@ export interface components {
                     discount_percent: number | null;
                 } | null;
                 /**
-                 * @description Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán).
+                 * @description Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán). `not_in_market` = chưa bán ở thị trường đang xem (chưa có giá ở tiền tệ đó), không nói về tồn kho: không báo hết hàng, không mời đăng ký báo có hàng.
                  * @enum {string|null}
                  */
-                availability: "in_stock" | "low_stock" | "out_of_stock" | null;
+                availability: "in_stock" | "low_stock" | "out_of_stock" | "not_in_market" | null;
                 media: {
                     primary_image_id: number | null;
                     image_ids: number[];
@@ -3956,6 +4185,24 @@ export interface components {
                 extensions: {
                     [key: string]: unknown;
                 };
+                /** @description Các món của SKU bán theo set, theo thứ tự hiển thị; rỗng với SKU thường. Khách vẫn thêm vào giỏ bằng `variants[].id` của set, giá và tồn của set nằm ở `price` và `availability`. */
+                components: {
+                    variant_id: number;
+                    product_id: number;
+                    sku: string;
+                    /** @description Đường dẫn sản phẩm của món; null khi sản phẩm đang ẩn (món chỉ bán trong set) — in tên, không gắn link. */
+                    slug: string | null;
+                    name: string;
+                    options: {
+                        type: string;
+                        name: string;
+                        code: string;
+                        value: string;
+                    }[];
+                    /** @description Số lượng trong một set. */
+                    quantity: number;
+                    image_url: string | null;
+                }[];
             }[];
             /** @description Hợp ảnh/video của mọi SKU, mỗi mục một lần (`id` = id media); `variants[].media` trỏ mục của chính SKU. */
             media: {
@@ -3977,10 +4224,10 @@ export interface components {
             };
             inventory: {
                 /**
-                 * @description Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán).
+                 * @description Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán). `not_in_market` khi mọi SKU đang bán đều chưa bán ở thị trường đang xem.
                  * @enum {string|null}
                  */
-                availability_status: "in_stock" | "low_stock" | "out_of_stock" | null;
+                availability_status: "in_stock" | "low_stock" | "out_of_stock" | "not_in_market" | null;
             };
             purchase: {
                 min_quantity: number;
@@ -4137,13 +4384,22 @@ export interface components {
                     currency: string;
                     formatted: string;
                 } | null;
-                issues: ("unavailable" | "insufficient_stock" | "price_changed")[];
+                issues: ("unavailable" | "not_in_market" | "insufficient_stock" | "price_changed")[];
                 /** @description Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`. */
                 options?: {
                     [key: string]: {
                         [key: string]: string | number | boolean | null;
                     };
                 } | unknown[];
+                /** @description Món của set theo khai báo hiện tại (ADR-059), số lượng đã nhân số set của dòng; rỗng với SKU thường. Tiền chỉ nằm ở dòng set. */
+                components?: {
+                    variant_id: number;
+                    sku: string;
+                    name: string;
+                    /** @description Phân loại của món, vd. "Trắng / M"; rỗng khi món không có tuỳ chọn. */
+                    variant: string;
+                    quantity: number;
+                }[];
             }[];
             /** @description Tóm tắt giảm giá của trang giỏ (0.5.166): chỉ có ở `GET /carts/{id}` và `GET /me/cart`, không có ở lệnh sửa giỏ. Cùng nguồn với trang giỏ Blade. `code` là mã đang gắn (null = chỉ giảm tự động); `total` là tạm tính sau giảm, chưa gồm phí giao. Giỏ trống hoặc không có giảm → null. Mã không còn dùng được bị bỏ khỏi giỏ khi xem. */
             discount_summary?: {
@@ -4254,6 +4510,15 @@ export interface components {
                         [key: string]: string | number | boolean | null;
                     };
                 } | unknown[];
+                /** @description Món của set theo khai báo hiện tại (ADR-059), số lượng đã nhân số set của dòng; rỗng với SKU thường. Tiền chỉ nằm ở dòng set. */
+                components?: {
+                    variant_id: number;
+                    sku: string;
+                    name: string;
+                    /** @description Phân loại của món, vd. "Trắng / M"; rỗng khi món không có tuỳ chọn. */
+                    variant: string;
+                    quantity: number;
+                }[];
             }[];
             adjustments: {
                 type: string;
@@ -4366,6 +4631,8 @@ export interface components {
                 currency: string;
                 formatted: string;
             };
+            /** @description true: đơn giao ra nước ngoài, total chưa gồm thuế nhập khẩu và phí hải quan ở nước nhận; người nhận trả (ADR-061 §8). Phải hiện cho khách trước khi đặt hàng. */
+            import_duties_excluded: boolean;
             total: {
                 amount: number;
                 currency: string;
@@ -4481,12 +4748,17 @@ export interface components {
                 phone: string;
                 email: string | null;
             };
+            /** @description Nước không dùng tỉnh/phường: tỉnh/phường là chuỗi rỗng, có `city`, `region`, `postal_code`. */
             shipping_address: {
                 province_name: string;
                 ward_name: string;
                 street_line: string;
                 province_code?: string;
                 ward_code?: string;
+                country_code: string;
+                city?: string;
+                region?: string;
+                postal_code?: string;
             };
             shipping_method: {
                 label: string;
@@ -4538,6 +4810,15 @@ export interface components {
                         [key: string]: string | number | boolean | null;
                     };
                 } | unknown[];
+                /** @description Món của set chụp lúc đặt (ADR-059), số lượng đã nhân số set của dòng; rỗng với SKU thường. Tiền chỉ nằm ở dòng set. */
+                components?: {
+                    variant_id: number;
+                    sku: string;
+                    name: string;
+                    /** @description Phân loại của món, vd. "Trắng / M"; rỗng khi món không có tuỳ chọn. */
+                    variant: string;
+                    quantity: number;
+                }[];
             }[];
             adjustments: {
                 type: string;
@@ -4587,6 +4868,8 @@ export interface components {
                 currency: string;
                 formatted: string;
             };
+            /** @description true: đơn giao ra nước ngoài, total chưa gồm thuế nhập khẩu và phí hải quan ở nước nhận; người nhận trả (ADR-061 §8). Phải hiện cho khách trước khi đặt hàng. */
+            import_duties_excluded: boolean;
             total: {
                 amount: number;
                 currency: string;
@@ -4850,6 +5133,13 @@ export interface components {
             ward_name: string;
             street_line: string;
             is_default: boolean;
+            /** @description ISO 3166-1. Nước không dùng tỉnh/phường: bốn trường tỉnh/phường là chuỗi rỗng, dùng `city`, `region`, `postal_code`. */
+            country_code: string;
+            city: string | null;
+            region: string | null;
+            postal_code: string | null;
+            /** @description Địa chỉ một dòng để hiển thị. */
+            formatted: string;
         };
         /** GET /me/addresses */
         addresses: {
@@ -4977,6 +5267,14 @@ export interface components {
                             value?: string;
                         }[];
                         variant_label?: string;
+                        /** @description Món của set (ADR-059), số lượng đã nhân số set; rỗng với SKU thường */
+                        components?: {
+                            variant_id: number;
+                            sku: string;
+                            name: string;
+                            variant: string;
+                            quantity: number;
+                        }[];
                         image_url?: string | null;
                         quantity: number;
                         cancelled_quantity?: number;
@@ -5115,6 +5413,8 @@ export interface components {
         Locale: string;
         /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
         Source: string;
+        /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+        Market: string;
         /** @description Khoá idempotency (ADR-014), 8–128 ký tự `[A-Za-z0-9_-]`. Gửi lại cùng khoá + cùng thân → response đã lưu + `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. */
         IdempotencyKey: string;
         Page: number;
@@ -5153,6 +5453,10 @@ export interface components {
                     province_name?: string | null;
                     ward_code?: string | null;
                     ward_name?: string | null;
+                    country_code?: string | null;
+                    city?: string | null;
+                    region?: string | null;
+                    postal_code?: string | null;
                     street_line?: string;
                     is_default?: boolean;
                 };
@@ -5172,6 +5476,8 @@ export interface operations {
                 "X-Vani-Locale"?: components["parameters"]["Locale"];
                 /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                 "X-Vani-Source"?: components["parameters"]["Source"];
+                /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                "X-Vani-Market"?: components["parameters"]["Market"];
             };
             path?: never;
             cookie?: never;
@@ -5203,6 +5509,8 @@ export interface operations {
                 "X-Vani-Locale"?: components["parameters"]["Locale"];
                 /** @description Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên. */
                 "X-Vani-Source"?: components["parameters"]["Source"];
+                /** @description Mã thị trường khách chọn ở "Giao đến" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó. */
+                "X-Vani-Market"?: components["parameters"]["Market"];
             };
             path?: never;
             cookie?: never;

@@ -1,8 +1,9 @@
 {
   "core_version": "0.5.248",
-  "commit": "f870e2c0",
+  "commit": "f2483cd2",
   "dirty": false,
   "plugins": [
+    "BackInStock",
     "Bundles",
     "Cms",
     "CouponCode",
@@ -20,6 +21,7 @@
     "Wishlist"
   ],
   "plugin_ids": {
+    "BackInStock": "vani.back-in-stock",
     "Bundles": "vani.bundles",
     "Cms": "vani.cms",
     "CouponCode": "vani.coupon-code",

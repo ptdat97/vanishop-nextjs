@@ -29,9 +29,7 @@ export default async function AddressesPage() {
               <p>
                 {a.full_name} · {a.phone}
               </p>
-              <p className="text-neutral-600">
-                {a.street_line}, {a.ward_name}, {a.province_name}
-              </p>
+              <p className="text-neutral-600">{a.formatted}</p>
               <div className="flex gap-3">
                 <Link href={`/tai-khoan/dia-chi/${a.id}/sua`} className="text-sm underline">
                   Sửa

@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cached, noStoreFetch, storefrontApi, unwrap, type RequestContext } from "./client";
 import { VaniApiError } from "./errors";
 import type { paths } from "./generated/storefront";
+import { currentMarket } from "./market";
 
 type Json<P extends keyof paths, M extends "get" | "post"> = paths[P][M] extends {
   responses: { 200: { content: { "application/json": infer B } } };
@@ -58,14 +59,15 @@ async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
 }
 
 export const getCategories = cache(
-  async (locale?: string) => unwrap(await storefrontApi({ locale }).GET("/categories", { fetch: cached(["categories"]) })).data,
+  async (locale?: string) =>
+    unwrap(await storefrontApi({ locale, market: await currentMarket() }).GET("/categories", { fetch: cached(["categories"]) })).data,
 );
 
 export const getCategory = cache((slug: string, locale?: string) =>
   lookup(
     async (): Promise<Category> =>
       unwrap(
-        await storefrontApi({ locale }).GET("/categories/{slug}", {
+        await storefrontApi({ locale, market: await currentMarket() }).GET("/categories/{slug}", {
           params: { path: { slug } },
           fetch: cached(["categories", `category:${slug}`]),
         }),
@@ -74,28 +76,38 @@ export const getCategory = cache((slug: string, locale?: string) =>
 );
 
 export const getBrands = cache(
-  async (locale?: string) => unwrap(await storefrontApi({ locale }).GET("/brands", { fetch: cached(["brands"]) })).data,
+  async (locale?: string) =>
+    unwrap(await storefrontApi({ locale, market: await currentMarket() }).GET("/brands", { fetch: cached(["brands"]) })).data,
 );
 
 export const getBrand = cache((slug: string, locale?: string) =>
   lookup(
     async (): Promise<Brand> =>
       unwrap(
-        await storefrontApi({ locale }).GET("/brands/{slug}", { params: { path: { slug } }, fetch: cached(["brands", `brand:${slug}`]) }),
+        await storefrontApi({ locale, market: await currentMarket() }).GET("/brands/{slug}", {
+          params: { path: { slug } },
+          fetch: cached(["brands", `brand:${slug}`]),
+        }),
       ).data,
   ),
 );
 
+/** Khối trang chủ; giá trong khối theo thị trường đang chọn. */
+export const getHome = cache(async () =>
+  unwrap(await storefrontApi({ market: await currentMarket() }).GET("/pages/home", { fetch: cached(["home"]) })),
+);
+
 /** Bộ sưu tập đang hiện theo thứ tự ở Admin (trang `/bo-suu-tap`). */
 export const getCollections = cache(
-  async (locale?: string) => unwrap(await storefrontApi({ locale }).GET("/collections", { fetch: cached(["collections"]) })).data,
+  async (locale?: string) =>
+    unwrap(await storefrontApi({ locale, market: await currentMarket() }).GET("/collections", { fetch: cached(["collections"]) })).data,
 );
 
 export const getCollection = cache((slug: string, locale?: string) =>
   orNull(
     async () =>
       unwrap(
-        await storefrontApi({ locale }).GET("/collections/{slug}", {
+        await storefrontApi({ locale, market: await currentMarket() }).GET("/collections/{slug}", {
           params: { path: { slug } },
           fetch: cached(["collections", `collection:${slug}`]),
         }),
@@ -107,7 +119,7 @@ export const getProduct = cache((slug: string, locale?: string) =>
   lookup(
     async () =>
       unwrap(
-        await storefrontApi({ locale }).GET("/products/{slug}", {
+        await storefrontApi({ locale, market: await currentMarket() }).GET("/products/{slug}", {
           params: { path: { slug } },
           fetch: cached(["products", `product:${slug}`]),
         }),
@@ -118,9 +130,11 @@ export const getProduct = cache((slug: string, locale?: string) =>
 /** Danh sách + facet. Có `q` thì không cache (api.md §2). */
 export async function listProducts(query: ProductQuery, locale?: string, client?: RequestContext["client"]): Promise<ProductList> {
   const fetch = query.q || client ? noStoreFetch : cached(["products"]);
-  return unwrap(await storefrontApi({ locale, client }).GET("/products", { params: { query }, fetch }));
+  return unwrap(await storefrontApi({ locale, client, market: await currentMarket() }).GET("/products", { params: { query }, fetch }));
 }
 
 export async function getSuggestions(q: string, client: NonNullable<RequestContext["client"]>): Promise<Suggestions> {
-  return unwrap(await storefrontApi({ client }).GET("/search/suggestions", { params: { query: { q, limit: 6 } } })).data;
+  return unwrap(
+    await storefrontApi({ client, market: await currentMarket() }).GET("/search/suggestions", { params: { query: { q, limit: 6 } } }),
+  ).data;
 }

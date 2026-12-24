@@ -1,6 +1,7 @@
 "use client";
 
 import { applyVouchers, changeQuantity, deleteLine, selectAll, toggleLine, type CartActionResult } from "app/actions/cart";
+import { LineComponents } from "components/order/line-components";
 import { notifyCartChanged } from "lib/cart-events";
 import type { Cart } from "lib/vanishop/cart";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { useState, useTransition, type ReactNode } from "react";
 
 const ISSUES: Record<string, string> = {
   unavailable: "Sản phẩm không còn bán",
+  not_in_market: "Chưa bán ở nơi giao đang chọn",
   insufficient_stock: "Không đủ hàng cho số lượng này",
   price_changed: "Giá đã thay đổi so với lúc thêm vào giỏ",
 };
@@ -75,11 +77,12 @@ export function CartView({ cart, wallet }: { cart: Cart; wallet?: ReactNode }) {
                   <span className="font-medium">{line.sku}</span>
                 )}
                 <span className="text-neutral-500">{line.product?.variant_label}</span>
+                <LineComponents items={line.components} />
                 <span>
                   {line.unit_price?.formatted}
                   {line.compare_at ? <s className="ml-2 text-neutral-400">{line.compare_at.formatted}</s> : null}
                 </span>
-                {line.issues.map((issue) => (
+                {(line.issues.includes("not_in_market") ? ["not_in_market"] : line.issues).map((issue) => (
                   <span key={issue} className="text-red-600" data-issue={issue}>
                     {ISSUES[issue] ?? issue}
                   </span>

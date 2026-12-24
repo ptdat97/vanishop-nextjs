@@ -8,7 +8,7 @@ import Script from "next/script";
 export async function TrackingScripts() {
   const tracking = await getTracking();
   if (!tracking?.config || !tracking.script_url) return null;
-  // `<` thoát thành < để chuỗi cấu hình (vd. biểu thức đồng ý) không đóng được thẻ script.
+  // `<` thoát thành < để chuỗi cấu hình không đóng được thẻ script.
   const config = JSON.stringify(tracking.config).replace(/</g, "\\u003c");
   return (
     <>

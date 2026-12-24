@@ -5,6 +5,7 @@ import { DEVICE, signedIn } from "./auth";
 import { guestCartRef } from "./cart";
 import { clientOf, pluginApi, unwrap } from "./client";
 import type { paths } from "./generated/plugins/PhoneOtpLogin";
+import { currentMarket } from "./market";
 
 /** Plugin `vani.phone-otp-login`: đăng nhập bằng mã OTP gửi tới SĐT (SĐT chưa có tài khoản → tạo mới). */
 export const PHONE_OTP_LOGIN_PLUGIN = "vani.phone-otp-login";
@@ -12,7 +13,7 @@ export const PHONE_OTP_LOGIN_PLUGIN = "vani.phone-otp-login";
 export type OtpRequested = paths["/otp/request"]["post"]["responses"]["202"]["content"]["application/json"]["data"];
 
 async function api(cartToken?: string | null) {
-  return pluginApi<paths>("/x/vani-phone-otp-login", { cartToken, client: clientOf(await headers()) });
+  return pluginApi<paths>("/x/vani-phone-otp-login", { cartToken, client: clientOf(await headers()), market: await currentMarket() });
 }
 
 /** Gửi mã; trả kênh đã gửi và số giây mã còn hiệu lực. */

@@ -4,6 +4,8 @@ export type CurrencyFormat = {
   thousands_separator: string;
   decimal_separator: string;
   symbol: string;
+  /** Ký hiệu đứng trước số ("$51.60"); cửa hàng tiếng Việt đặt sau. */
+  symbol_first: boolean;
 };
 
 /**
@@ -18,5 +20,6 @@ export function formatAmount(amount: number, currency: CurrencyFormat): string {
   const whole = currency.exponent > 0 ? digits.slice(0, -currency.exponent) : digits;
   const fraction = currency.exponent > 0 ? digits.slice(-currency.exponent) : "";
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, currency.thousands_separator);
-  return `${negative ? "-" : ""}${grouped}${fraction ? currency.decimal_separator + fraction : ""} ${currency.symbol}`;
+  const number = `${negative ? "-" : ""}${grouped}${fraction ? currency.decimal_separator + fraction : ""}`;
+  return currency.symbol_first ? `${currency.symbol}${number}` : `${number} ${currency.symbol}`;
 }

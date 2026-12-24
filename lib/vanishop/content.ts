@@ -8,6 +8,7 @@ import type { paths as Bundles } from "./generated/plugins/Bundles";
 import type { paths as Cms } from "./generated/plugins/Cms";
 import type { paths as Lookbook } from "./generated/plugins/Lookbook";
 import type { paths as PricingCampaign } from "./generated/plugins/PricingCampaign";
+import { currentMarket } from "./market";
 
 /**
  * Plugin nội dung (N5): CMS (trang, bài viết), Lookbook, Combo (Bundles), Ưu đãi (PricingCampaign). Đọc công khai, cache
@@ -41,13 +42,15 @@ async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
   }
 }
 
-const cms = () => pluginApi<Cms>("/x/vani-cms");
-const lookbook = () => pluginApi<Lookbook>("/x/vani-lookbook");
+const cms = async () => pluginApi<Cms>("/x/vani-cms", { market: await currentMarket() });
+const lookbook = async () => pluginApi<Lookbook>("/x/vani-lookbook", { market: await currentMarket() });
 
 export const getPosts = cache((page: number, category?: string) =>
   orNull(async () =>
     unwrap(
-      await cms().GET("/posts", {
+      await (
+        await cms()
+      ).GET("/posts", {
         params: { query: { page, ...(category ? { category } : {}) } },
         fetch: cached(["cms", "cms:posts"]),
       }),
@@ -56,36 +59,44 @@ export const getPosts = cache((page: number, category?: string) =>
 );
 
 export const getPostCategories = cache(() =>
-  orNull(async () => unwrap(await cms().GET("/categories", { fetch: cached(["cms", "cms:categories"]) })).data),
+  orNull(async () => unwrap(await (await cms()).GET("/categories", { fetch: cached(["cms", "cms:categories"]) })).data),
 );
 
 export const getPost = cache((slug: string) =>
   orNull(
-    async () => unwrap(await cms().GET("/posts/{slug}", { params: { path: { slug } }, fetch: cached(["cms", `cms:post:${slug}`]) })).data,
+    async () =>
+      unwrap(await (await cms()).GET("/posts/{slug}", { params: { path: { slug } }, fetch: cached(["cms", `cms:post:${slug}`]) })).data,
   ),
 );
 
 export const getCmsPage = cache((slug: string) =>
   orNull(
-    async () => unwrap(await cms().GET("/pages/{slug}", { params: { path: { slug } }, fetch: cached(["cms", `cms:page:${slug}`]) })).data,
+    async () =>
+      unwrap(await (await cms()).GET("/pages/{slug}", { params: { path: { slug } }, fetch: cached(["cms", `cms:page:${slug}`]) })).data,
   ),
 );
 
 export const getLookbooks = cache((page: number) =>
-  orNull(async () => unwrap(await lookbook().GET("/lookbooks", { params: { query: { page } }, fetch: cached(["lookbook"]) }))),
+  orNull(async () => unwrap(await (await lookbook()).GET("/lookbooks", { params: { query: { page } }, fetch: cached(["lookbook"]) }))),
 );
 
 export const getLookbook = cache((slug: string) =>
   orNull(
     async () =>
-      unwrap(await lookbook().GET("/lookbooks/{slug}", { params: { path: { slug } }, fetch: cached(["lookbook", `lookbook:${slug}`]) }))
-        .data,
+      unwrap(
+        await (await lookbook()).GET("/lookbooks/{slug}", { params: { path: { slug } }, fetch: cached(["lookbook", `lookbook:${slug}`]) }),
+      ).data,
   ),
 );
 
 export const getBundles = cache((page: number) =>
   orNull(async () =>
-    unwrap(await pluginApi<Bundles>("/x/vani-bundles").GET("/bundles", { params: { query: { page } }, fetch: cached(["bundles"]) })),
+    unwrap(
+      await pluginApi<Bundles>("/x/vani-bundles", { market: await currentMarket() }).GET("/bundles", {
+        params: { query: { page } },
+        fetch: cached(["bundles"]),
+      }),
+    ),
   ),
 );
 
@@ -94,7 +105,7 @@ export const getProductBundles = cache((productId: number) =>
   orNull(
     async () =>
       unwrap(
-        await pluginApi<Bundles>("/x/vani-bundles").GET("/bundles", {
+        await pluginApi<Bundles>("/x/vani-bundles", { market: await currentMarket() }).GET("/bundles", {
           params: { query: { product: productId } },
           fetch: cached(["bundles"]),
         }),
@@ -123,7 +134,7 @@ export const getCampaigns = cache((status?: CampaignQuery["status"], sort?: Camp
   orNull(
     async () =>
       unwrap(
-        await pluginApi<PricingCampaign>("/x/vani-pricing-campaign").GET("/campaigns", {
+        await pluginApi<PricingCampaign>("/x/vani-pricing-campaign", { market: await currentMarket() }).GET("/campaigns", {
           params: { query: { ...(status ? { status } : {}), ...(sort ? { sort } : {}) } },
           fetch: cached(["campaigns"], 15),
         }),

@@ -1,8 +1,7 @@
 import { ProductGrid } from "components/product/product-card";
 import { SUGGESTED } from "lib/catalog/screens";
 import { isKnownBlock, type BlockOf } from "lib/vanishop/blocks";
-import { getCategories, listProducts, type Category } from "lib/vanishop/catalog";
-import { cached, storefrontApi, unwrap } from "lib/vanishop/client";
+import { getCategories, getHome, listProducts, type Category } from "lib/vanishop/catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -13,13 +12,7 @@ export const metadata: Metadata = { title: "Danh mục" };
  * trang chủ làm banner, sản phẩm gợi ý.
  */
 export default async function CategoriesPage() {
-  const [categories, home, suggested] = await Promise.all([
-    getCategories(),
-    storefrontApi()
-      .GET("/pages/home", { fetch: cached(["home"]) })
-      .then(unwrap),
-    listProducts({ per_page: SUGGESTED }),
-  ]);
+  const [categories, home, suggested] = await Promise.all([getCategories(), getHome(), listProducts({ per_page: SUGGESTED })]);
   const hero = (home.data ?? []).filter(isKnownBlock).find((block): block is BlockOf<"hero"> => block.type === "hero")?.data;
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8">

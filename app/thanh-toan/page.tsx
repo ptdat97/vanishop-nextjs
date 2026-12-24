@@ -6,6 +6,7 @@ import { getCart } from "lib/vanishop/cart";
 import { getProvinces, quote } from "lib/vanishop/checkout";
 import { COUPON_CODE_PLUGIN, getWallet } from "lib/vanishop/coupons";
 import { getMe } from "lib/vanishop/account";
+import { getShipTo } from "lib/vanishop/market";
 import { getStore, pluginSettings } from "lib/vanishop/store";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -20,7 +21,13 @@ export const metadata: Metadata = { title: "Thanh toán", robots: { index: false
 export default async function CheckoutPage() {
   const cart = await getCart();
   if (!cart || !cart.checkout_ready) redirect("/gio-hang");
-  const [provinces, initial, store] = await Promise.all([getProvinces(), quote({}), getStore()]);
+  const shipTo = await getShipTo();
+  const country = shipTo.current?.country ?? null;
+  const [provinces, initial, store] = await Promise.all([
+    getProvinces(),
+    quote({ shipping_address: { country_code: country } }),
+    getStore(),
+  ]);
   if (!initial) redirect("/gio-hang");
   const wallet = pluginSettings(store, COUPON_CODE_PLUGIN) ? await getWallet() : null;
   const me = await getMe();
@@ -41,6 +48,8 @@ export default async function CheckoutPage() {
       {store.guest_checkout || me ? (
         <CheckoutForm
           provinces={provinces}
+          countries={shipTo.options}
+          country={country ?? ""}
           initialQuote={initial}
           wallet={wallet}
           voucherCodes={cart.voucher_codes}

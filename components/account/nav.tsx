@@ -13,6 +13,7 @@ const LINKS = [
 export const PLUGIN_ACCOUNT_PAGES: Record<string, string> = {
   "vani.loyalty:loyalty": "/tai-khoan/diem-thuong",
   "vani.wishlist:wishlist": "/tai-khoan/yeu-thich",
+  "vani.back-in-stock:back-in-stock": "/tai-khoan/bao-co-hang",
   "vani.coupon-code:vouchers": "/tai-khoan/ma-giam-gia",
 };
 

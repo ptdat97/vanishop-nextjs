@@ -5,6 +5,7 @@ import { clientOf, pluginApi, unwrap } from "./client";
 import { VaniApiError } from "./errors";
 import { extensionOf } from "./extensions";
 import type { paths } from "./generated/plugins/Loyalty";
+import { currentMarket } from "./market";
 import { customerToken } from "./session";
 
 /**
@@ -20,7 +21,11 @@ export type LoyaltyLedger = paths["/me/ledger"]["get"]["responses"]["200"]["cont
 export async function getLoyalty(page: number): Promise<{ summary: LoyaltySummary; ledger: LoyaltyLedger } | null> {
   const token = await customerToken();
   if (!token) return null;
-  const api = pluginApi<paths>("/x/vani-loyalty", { customerToken: token, client: clientOf(await headers()) });
+  const api = pluginApi<paths>("/x/vani-loyalty", {
+    customerToken: token,
+    client: clientOf(await headers()),
+    market: await currentMarket(),
+  });
   try {
     const [summary, ledger] = await Promise.all([api.GET("/me"), api.GET("/me/ledger", { params: { query: { page } } })]);
     return { summary: unwrap(summary).data, ledger: unwrap(ledger) };

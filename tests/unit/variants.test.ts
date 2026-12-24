@@ -100,6 +100,11 @@ describe("chọn biến thể", () => {
     expect(valueState(product, { color: 1, size: 10 }, "color", 2)).toBe("unavailable");
   });
 
+  it("chưa bán ở nơi giao đang chọn: không coi là mua được, cũng không ghi hết hàng (G49)", () => {
+    const variants = product.variants.map((v) => (v.sku === "BLK-M" ? { ...v, availability: "not_in_market" as const } : v));
+    expect(valueState({ ...product, variants }, { color: 1, size: 10 }, "size", 11)).toBe("unavailable");
+  });
+
   it("đổi màu mà size không có → chuyển sang SKU có màu đó", () => {
     expect(selectValue(product, { color: 1, size: 10 }, "color", 2)).toEqual({ color: 2, size: 11 });
     expect(selectValue(product, { color: 2, size: 11 }, "color", 1)).toEqual({ color: 1, size: 11 });

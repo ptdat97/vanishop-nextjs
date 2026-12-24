@@ -54,7 +54,7 @@ export async function Listing({
       {header}
       <div className="mt-6 grid gap-8 md:grid-cols-[220px_1fr]">
         <aside>
-          <Filters filters={meta.filters} pathname={pathname} params={params} />
+          <Filters filters={meta.filters} pathname={pathname} params={params} exponent={store.currency.exponent} />
         </aside>
         <div>
           <div className="mb-4 flex items-center justify-between">

@@ -6,6 +6,7 @@ import { guestCartRef } from "./cart";
 import { cached, clientOf, storefrontApi, unwrap } from "./client";
 import { storefrontOrigin } from "./config";
 import type { paths } from "./generated/storefront";
+import { currentMarket } from "./market";
 
 export type SocialProvider = paths["/auth/social"]["get"]["responses"]["200"]["content"]["application/json"]["data"][number];
 
@@ -26,7 +27,7 @@ export function callbackUrl(provider: string): string {
 /** Bắt đầu: lấy URL của nhà cung cấp, giữ `state` + trang quay về trong cookie. */
 export async function startSocial(provider: string, back: string): Promise<string> {
   const { data } = unwrap(
-    await storefrontApi({ client: clientOf(await headers()) }).POST("/auth/social/{provider}/start", {
+    await storefrontApi({ client: clientOf(await headers()), market: await currentMarket() }).POST("/auth/social/{provider}/start", {
       params: { path: { provider } },
       body: { redirect_uri: callbackUrl(provider) },
     }),
@@ -57,10 +58,13 @@ export async function completeSocial(provider: string, query: URLSearchParams): 
   const params = Object.fromEntries([...query.entries()].filter(([key]) => key !== "state"));
   const cart = await guestCartRef();
   const result = unwrap(
-    await storefrontApi({ cartToken: cart?.token, client: clientOf(await headers()) }).POST("/auth/social/{provider}/complete", {
-      params: { path: { provider } },
-      body: { state, params, device: DEVICE, cart_id: cart?.id ?? null },
-    }),
+    await storefrontApi({ cartToken: cart?.token, client: clientOf(await headers()), market: await currentMarket() }).POST(
+      "/auth/social/{provider}/complete",
+      {
+        params: { path: { provider } },
+        body: { state, params, device: DEVICE, cart_id: cart?.id ?? null },
+      },
+    ),
   );
   await signedIn(result.meta.token, cart !== null);
   return pending.back;

@@ -20,7 +20,7 @@ export type Variant = {
   is_default?: boolean;
   option_values: { option: string; value_id: number }[];
   media: { primary_image_id?: number | null; image_ids: number[] };
-  availability?: "in_stock" | "low_stock" | "out_of_stock" | null;
+  availability?: "in_stock" | "low_stock" | "out_of_stock" | "not_in_market" | null;
 };
 export type GalleryItem = { id: number };
 export type VariantProduct = { options: ProductOption[]; variants: Variant[]; media: { gallery: GalleryItem[] } };
@@ -29,6 +29,8 @@ export type Selection = Record<string, number>;
 export type ValueState = "available" | "out_of_stock" | "unavailable";
 
 const sellable = (variant: Variant) => variant.is_active;
+/** Mua được theo trạng thái server tính; `not_in_market` = chưa bán ở nơi giao đang chọn (không phải hết hàng). */
+export const purchasable = (variant: Variant) => variant.availability !== "out_of_stock" && variant.availability !== "not_in_market";
 
 function valueOf(variant: Variant, option: string): number | undefined {
   return variant.option_values.find((ov) => ov.option === option)?.value_id;
@@ -46,10 +48,7 @@ function selectionOf(variant: Variant): Selection {
 export function initialSelection(product: VariantProduct, sku?: string | null): Selection {
   const active = product.variants.filter(sellable);
   const variant =
-    (sku ? active.find((v) => v.sku === sku) : undefined) ??
-    active.find((v) => v.is_default) ??
-    active.find((v) => v.availability !== "out_of_stock") ??
-    active[0];
+    (sku ? active.find((v) => v.sku === sku) : undefined) ?? active.find((v) => v.is_default) ?? active.find(purchasable) ?? active[0];
   return variant ? selectionOf(variant) : {};
 }
 
@@ -64,7 +63,8 @@ export function valueState(product: VariantProduct, selection: Selection, option
   const candidate = { ...selection, [option]: valueId };
   const found = product.variants.filter((v) => sellable(v) && matches(v, candidate));
   if (found.length === 0) return "unavailable";
-  return found.some((v) => v.availability !== "out_of_stock") ? "available" : "out_of_stock";
+  if (found.some(purchasable)) return "available";
+  return found.some((v) => v.availability === "out_of_stock") ? "out_of_stock" : "unavailable";
 }
 
 /**
@@ -75,7 +75,7 @@ export function selectValue(product: VariantProduct, selection: Selection, optio
   const candidate = { ...selection, [option]: valueId };
   if (product.variants.some((v) => sellable(v) && matches(v, candidate))) return candidate;
   const withValue = product.variants.filter((v) => sellable(v) && valueOf(v, option) === valueId);
-  const best = withValue.find((v) => v.availability !== "out_of_stock") ?? withValue[0];
+  const best = withValue.find(purchasable) ?? withValue[0];
   return best ? selectionOf(best) : candidate;
 }
 

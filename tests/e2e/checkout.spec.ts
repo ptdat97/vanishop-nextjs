@@ -57,11 +57,13 @@ test.describe(() => {
   test.skip(process.env.VANISHOP_CONTRACT_WRITE !== "1", "đặt hàng ghi dữ liệu thật: đặt VANISHOP_CONTRACT_WRITE=1");
 
   test("đặt hàng COD → trang đơn; tải lại vẫn xem được", async ({ page }) => {
+    // Số mới mỗi lần chạy: giá ưu đãi giới hạn số suất theo khách.
+    const phone = `09${Date.now().toString().slice(-8)}`;
     await addToCart(page);
     await page.goto("/thanh-toan");
 
     await page.getByLabel("Họ tên").fill("Khách E2E");
-    await page.getByLabel("Số điện thoại").fill("0912345678");
+    await page.getByLabel("Số điện thoại").fill(phone);
     const province = page.getByLabel("Tỉnh/Thành phố");
     await province.selectOption({ index: 1 });
     const ward = page.getByLabel("Phường/Xã");
@@ -86,14 +88,14 @@ test.describe(() => {
     const orderUrl = page.url();
     await page.goto("/tra-cuu-don");
     await page.getByLabel("Số đơn").fill((number ?? "").replace("Đơn ", ""));
-    await page.getByLabel("Số điện thoại đặt hàng").fill("0912345678");
+    await page.getByLabel("Số điện thoại đặt hàng").fill(phone);
     await page.getByRole("button", { name: "Tra cứu" }).click();
     await expect(page.getByRole("heading", { level: 2, name: number ?? "" })).toBeVisible();
 
     await page.goto(orderUrl);
+    // Huỷ xong trang làm mới: khối huỷ không còn, trạng thái đơn đổi.
     await page.getByLabel("Lý do").selectOption("changed_mind");
     await page.getByRole("button", { name: "Huỷ đơn" }).click();
-    // Huỷ xong trang làm mới: khối huỷ không còn, trạng thái đơn đổi.
     await expect(page.getByText(/^Đã huỷ · /)).toBeVisible();
     await expect(page.getByRole("button", { name: "Huỷ đơn" })).toHaveCount(0);
   });

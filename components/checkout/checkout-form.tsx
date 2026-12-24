@@ -1,21 +1,30 @@
 "use client";
 
 import { applyVouchers } from "app/actions/cart";
+import { setShipToAction } from "app/actions/market";
 import { quoteCheckout, submitOrder, type CheckoutIssue } from "app/actions/checkout";
 import { VoucherWallet } from "components/cart/voucher-wallet";
 import { ChevronDownIcon, ChevronLeftIcon, ShoppingBagIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
+import { ImportDuties } from "components/order/order-summary";
+import { LineComponents } from "components/order/line-components";
 import { notifyCartChanged } from "lib/cart-events";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ExtraFields, type ExtraValues } from "./extra-fields";
 import type { CheckoutInput, Division, Quote } from "lib/vanishop/checkout";
 import type { Wallet } from "lib/vanishop/coupons";
+import type { ShipToOption } from "lib/vanishop/market";
 import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 type Form = {
   full_name: string;
   phone: string;
   email: string;
+  country_code: string;
+  city: string;
+  region: string;
+  postal_code: string;
   province_code: string;
   ward_code: string;
   street_line: string;
@@ -29,6 +38,10 @@ const EMPTY: Form = {
   full_name: "",
   phone: "",
   email: "",
+  country_code: "",
+  city: "",
+  region: "",
+  postal_code: "",
   province_code: "",
   ward_code: "",
   street_line: "",
@@ -50,12 +63,17 @@ const newKey = () => crypto.randomUUID();
  */
 export function CheckoutForm({
   provinces,
+  countries,
+  country,
   initialQuote,
   wallet,
   voucherCodes,
   contact,
 }: {
   provinces: Division[];
+  /** Các nước cửa hàng giao tới và nước đang chọn ở "Giao đến". */
+  countries: ShipToOption[];
+  country: string;
   initialQuote: Quote;
   /** Ví voucher của plugin `vani.coupon-code` khi đang bật. */
   wallet: Wallet | null;
@@ -63,7 +81,7 @@ export function CheckoutForm({
   /** Khách đăng nhập: điền sẵn người nhận từ hồ sơ. */
   contact: { full_name: string; phone: string; email: string } | null;
 }) {
-  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...contact }));
+  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...contact, country_code: country }));
   const [wards, setWards] = useState<Division[]>([]);
   const [current, setQuote] = useState<Quote>(initialQuote);
   const [issues, setIssues] = useState<CheckoutIssue[]>([]);
@@ -81,16 +99,25 @@ export function CheckoutForm({
 
   const set = <K extends keyof Form>(field: K, value: Form[K]) => setForm((f) => ({ ...f, [field]: value }));
 
+  // Bộ ô địa chỉ và ô bắt buộc theo nước giao (`store.market.options`, G48).
+  const destination = countries.find((option) => option.country === form.country_code);
+  const international = destination?.international ?? false;
+
   const input = useMemo((): CheckoutInput => {
     const province = provinces.find((p) => p.code === form.province_code);
     const ward = wards.find((w) => w.code === form.ward_code);
     return {
       contact: { full_name: form.full_name || null, phone: form.phone || null, email: form.email || null },
       shipping_address: {
-        province_code: province?.code ?? null,
-        province_name: province?.name ?? null,
-        ward_code: ward?.code ?? null,
-        ward_name: ward?.name ?? null,
+        country_code: form.country_code || null,
+        ...(international
+          ? { city: form.city || null, region: form.region || null, postal_code: form.postal_code || null }
+          : {
+              province_code: province?.code ?? null,
+              province_name: province?.name ?? null,
+              ward_code: ward?.code ?? null,
+              ward_name: ward?.name ?? null,
+            }),
         street_line: form.street_line || null,
       },
       shipping_method: form.shipping_method || null,
@@ -99,7 +126,7 @@ export function CheckoutForm({
       marketing_email: form.marketing_email,
       extra: Object.keys(extra).length ? extra : null,
     };
-  }, [form, provinces, wards, extra]);
+  }, [form, provinces, wards, extra, international]);
 
   useEffect(() => {
     setWards([]);
@@ -119,7 +146,7 @@ export function CheckoutForm({
   }, [extraKey]);
 
   // Quote lại khi đổi thứ ảnh hưởng tổng tiền (địa chỉ, phương thức giao, mã giảm giá, trường của plugin).
-  const quoteKey = `${form.province_code}|${form.ward_code}|${form.shipping_method}|${form.payment_method}|${voucherRevision}|${quotedExtra}`;
+  const quoteKey = `${form.country_code}|${form.province_code}|${form.ward_code}|${form.shipping_method}|${form.payment_method}|${voucherRevision}|${quotedExtra}`;
   useEffect(() => {
     let cancelled = false;
     void quoteCheckout({
@@ -137,6 +164,17 @@ export function CheckoutForm({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteKey]);
+
+  // Đổi nước: tiền tệ, phí giao, cách trả tiền và ô địa chỉ đều đổi theo → tính lại giỏ trước, rồi mới đổi form để quote.
+  const router = useRouter();
+  const changeCountry = (next: string) =>
+    start(async () => {
+      await setShipToAction(next);
+      setForm((f) => ({ ...f, country_code: next, shipping_method: "", payment_method: "" }));
+      setIssues([]);
+      setMessage(null);
+      router.refresh();
+    });
 
   const issueFor = (field: string) => issues.find((i) => i.field === field || i.field?.endsWith(`.${field}`))?.message;
 
@@ -236,6 +274,7 @@ export function CheckoutForm({
                   value={form.phone}
                   onChange={(e) => set("phone", e.target.value)}
                   autoComplete="tel"
+                  placeholder={international ? "+1 415 555 0100" : undefined}
                 />
               </Field>
               <Field label="Email (không bắt buộc)" error={issueFor("email")}>
@@ -257,39 +296,79 @@ export function CheckoutForm({
 
           <fieldset className="grid gap-3">
             <legend className="mb-3 text-xl font-semibold">Địa chỉ nhận hàng</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Tỉnh/Thành phố" error={issueFor("province_code")}>
+            {countries.length > 1 ? (
+              <Field label="Quốc gia" error={issueFor("country_code")}>
                 <select
                   className={field}
-                  required
-                  value={form.province_code}
-                  onChange={(e) => setForm((f) => ({ ...f, province_code: e.target.value, ward_code: "" }))}
+                  value={form.country_code}
+                  disabled={pending}
+                  onChange={(e) => changeCountry(e.target.value)}
+                  autoComplete="country"
                 >
-                  <option value="">Chọn tỉnh/thành</option>
-                  {provinces.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.name}
+                  {countries.map((option) => (
+                    <option key={option.country} value={option.country}>
+                      {option.label} ({option.currency})
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Phường/Xã" error={issueFor("ward_code")}>
-                <select
-                  className={field}
-                  required
-                  value={form.ward_code}
-                  onChange={(e) => set("ward_code", e.target.value)}
-                  disabled={!wards.length}
-                >
-                  <option value="">Chọn phường/xã</option>
-                  {wards.map((w) => (
-                    <option key={w.code} value={w.code}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </div>
+            ) : null}
+            {international ? (
+              <div className="grid gap-3 sm:grid-cols-3">
+                {(
+                  [
+                    ["city", "Thành phố", 120, "address-level2", true],
+                    ["region", "Bang/Vùng", 120, "address-level1", destination?.region_required ?? false],
+                    ["postal_code", "Mã bưu chính", 16, "postal-code", destination?.postal_code_required ?? false],
+                  ] as const
+                ).map(([name, label, maxLength, autoComplete, required]) => (
+                  <Field key={name} label={required ? label : `${label} (không bắt buộc)`} error={issueFor(name)}>
+                    <input
+                      className={field}
+                      required={required}
+                      maxLength={maxLength}
+                      value={form[name]}
+                      onChange={(e) => set(name, e.target.value)}
+                      autoComplete={autoComplete}
+                    />
+                  </Field>
+                ))}
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Tỉnh/Thành phố" error={issueFor("province_code")}>
+                  <select
+                    className={field}
+                    required
+                    value={form.province_code}
+                    onChange={(e) => setForm((f) => ({ ...f, province_code: e.target.value, ward_code: "" }))}
+                  >
+                    <option value="">Chọn tỉnh/thành</option>
+                    {provinces.map((p) => (
+                      <option key={p.code} value={p.code}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Phường/Xã" error={issueFor("ward_code")}>
+                  <select
+                    className={field}
+                    required
+                    value={form.ward_code}
+                    onChange={(e) => set("ward_code", e.target.value)}
+                    disabled={!wards.length}
+                  >
+                    <option value="">Chọn phường/xã</option>
+                    {wards.map((w) => (
+                      <option key={w.code} value={w.code}>
+                        {w.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+            )}
             <Field label="Số nhà, đường" error={issueFor("street_line")}>
               <input
                 className={field}
@@ -330,6 +409,11 @@ export function CheckoutForm({
           <fieldset>
             <legend className="mb-1 text-xl font-semibold">Thanh toán</legend>
             <p className="mb-3 text-sm text-neutral-500">Mọi giao dịch đều được bảo mật.</p>
+            {current.payment_methods.length === 0 ? (
+              <p className="rounded-md bg-neutral-100 p-4 text-sm text-neutral-600">
+                Cửa hàng chưa có phương thức thanh toán nào cho nơi giao này.
+              </p>
+            ) : null}
             <Choices>
               {current.payment_methods.map((method) => (
                 <Choice key={method.code} checked={form.payment_method === method.code}>
@@ -446,6 +530,7 @@ function OrderSummary({
             <span className="min-w-0 flex-1">
               <span className="block font-medium">{line.name}</span>
               {line.variant_label ? <span className="block text-xs text-neutral-500">{line.variant_label}</span> : null}
+              <LineComponents items={line.components} />
             </span>
             <span className="shrink-0">{line.total.formatted}</span>
           </li>
@@ -525,6 +610,7 @@ function OrderSummary({
           </span>
         </dd>
       </dl>
+      {quote.import_duties_excluded ? <ImportDuties /> : null}
     </section>
   );
 }

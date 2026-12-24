@@ -116,3 +116,23 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("sau bán (ghi dữ 
     }
   });
 });
+
+describe("hạn mức thao tác đơn", () => {
+  it("G50 (đã sửa ở Core 2026-12-24): lượt xem sản phẩm không trừ vào hạn mức huỷ đơn", async () => {
+    const base = `${process.env.VANISHOP_URL ?? "http://vanishop.test"}/api/storefront/v1`;
+    // IP tài liệu (RFC 5737) để không tiêu hạn mức của test khác; chỉ có tác dụng khi VaniShop tin proxy là máy chạy test.
+    const headers = {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-Forwarded-For": `203.0.113.${1 + Math.floor(Math.random() * 254)}`,
+    };
+    const post = (path: string, body: object) =>
+      fetch(`${base}${path}`, { method: "POST", headers, body: JSON.stringify(body), redirect: "error" });
+
+    // `product_id: 0` không ghi lượt xem, chỉ đi qua throttle. Đơn không tồn tại: throttle chạy trước khi tìm đơn.
+    for (let i = 0; i < 3; i += 1) await post("/products/views", { product_id: 0 });
+    const cancel = await post("/orders/00000000000000000000000000/cancel", {});
+    const limit = Number(cancel.headers.get("x-ratelimit-limit"));
+    expect(Number(cancel.headers.get("x-ratelimit-remaining"))).toBe(limit - 1);
+  });
+});

@@ -16,6 +16,8 @@ import { getProduct, listProducts } from "lib/vanishop/catalog";
 import { LOYALTY_PLUGIN, estimatedPoints } from "lib/vanishop/loyalty";
 import Link from "next/link";
 import { getProductBundles } from "lib/vanishop/content";
+import { contactChannels } from "lib/vanishop/back-in-stock";
+import { getShipTo } from "lib/vanishop/market";
 import { getStore, pluginSettings } from "lib/vanishop/store";
 import type { Metadata } from "next";
 import { Fragment } from "react";
@@ -42,14 +44,19 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (result.kind === "discontinued") return <Discontinued name={result.name} categorySlug={result.categorySlug} />;
   const product = result.data;
   const sku = query.sku;
-  const [store, bundles] = await Promise.all([getStore(), getProductBundles(product.id)]);
+  const [store, bundles, shipTo] = await Promise.all([getStore(), getProductBundles(product.id), getShipTo()]);
   const specs = (product.attributes ?? []).filter((spec) => spec.value_label !== null);
   const points = estimatedPoints(product);
 
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-6">
       <Breadcrumb items={seoCrumbs(product.seo)} />
-      <ProductView product={product as PdpProduct} sku={typeof sku === "string" ? sku : undefined} />
+      <ProductView
+        product={product as PdpProduct}
+        sku={typeof sku === "string" ? sku : undefined}
+        shipTo={shipTo.options.length > 1 ? (shipTo.current?.label ?? null) : null}
+        backInStock={contactChannels(store)}
+      />
       {points ? (
         <p className="mt-4 text-sm text-emerald-700" data-plugin={LOYALTY_PLUGIN}>
           Tích từ {points.toLocaleString("vi-VN")} điểm khi mua sản phẩm này.

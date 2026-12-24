@@ -5,6 +5,7 @@ import { cached, storefrontApi, unwrap } from "./client";
 import { extensionOf, type Extensions } from "./extensions";
 import type { paths } from "./generated/storefront";
 import { toStorefrontHref } from "./links";
+import { currentMarket } from "./market";
 
 type StoreResponse = paths["/store"]["get"]["responses"]["200"]["content"]["application/json"];
 export type Store = StoreResponse["data"];
@@ -18,7 +19,13 @@ export type MenuItem = {
   badge: string | null;
   imageUrl: string | null;
   children: MenuItem[];
+  /** Mục cấp 1 hiển thị kiểu mega-menu (`display: "mega"`), kèm banner ảnh. */
+  mega: boolean;
+  banners: MenuBanner[];
 };
+export type MenuBanner = Omit<NonNullable<ApiMenuItem["banners"]>[number], "url"> & { href: string | null };
+/** `title`: tiêu đề cột chân trang do Admin đặt; null khi không đặt. */
+export type Menu = { title: string | null; items: MenuItem[] };
 
 /** Vỏ cửa hàng: tên, ngôn ngữ, tiền tệ, chế độ hiện giá, vị trí menu, đầu/chân trang. */
 /**
@@ -66,16 +73,17 @@ export function storeAnnouncement(store: Store): Announcement | null {
 }
 
 export const getStore = cache(async (locale?: string): Promise<Store> => {
-  return unwrap(await storefrontApi({ locale }).GET("/store", { fetch: cached(["store"]) })).data;
+  return unwrap(await storefrontApi({ locale, market: await currentMarket() }).GET("/store", { fetch: cached(["store"]) })).data;
 });
 
-/** Menu đã xuất bản của một vị trí; chưa xuất bản → []. Link đã đổi về đường dẫn của storefront này. */
-export const getMenu = cache(async (location: string, locale?: string): Promise<MenuItem[]> => {
-  const result = await storefrontApi({ locale }).GET("/menus/{location}", {
+/** Menu đã xuất bản của một vị trí; chưa xuất bản → không có mục. Link đã đổi về đường dẫn của storefront này. */
+export const getMenu = cache(async (location: string, locale?: string): Promise<Menu> => {
+  const result = await storefrontApi({ locale, market: await currentMarket() }).GET("/menus/{location}", {
     params: { path: { location } },
     fetch: cached(["menus", `menu:${location}`]),
   });
-  return unwrap(result).data.map(toMenuItem);
+  const { data, meta } = unwrap(result);
+  return { title: meta.title || null, items: data.map(toMenuItem) };
 });
 
 function toMenuItem(item: ApiMenuItem): MenuItem {
@@ -85,5 +93,7 @@ function toMenuItem(item: ApiMenuItem): MenuItem {
     badge: item.badge ?? null,
     imageUrl: item.image_url ?? null,
     children: (item.children ?? []).map((child) => toMenuItem(child as ApiMenuItem)),
+    mega: item.display === "mega",
+    banners: (item.banners ?? []).map(({ url, ...banner }) => ({ ...banner, href: toStorefrontHref(url) })),
   };
 }

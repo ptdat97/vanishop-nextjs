@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   galleryFor,
   initialSelection,
+  purchasable,
   resolveVariant,
   selectValue,
   valueImage,
@@ -13,13 +14,17 @@ import {
   type VariantProduct,
 } from "lib/catalog/variants";
 import { AddToCart } from "components/cart/add-to-cart";
+import type { ContactChannels } from "lib/vanishop/back-in-stock";
+import { BackInStockForm } from "./back-in-stock-form";
 import { useMemberPrices } from "./member-prices";
 import { PriceRange, VariantPrice } from "./price";
+import { SetContents, type SetComponent } from "./set-contents";
 
 type Money = { amount: number; currency: string; formatted: string };
 type Media = { id: number; kind?: "image" | "video"; url: string; srcset?: string | null; poster_url?: string | null; alt?: string | null };
 type PdpVariant = VariantProduct["variants"][number] & {
   price: { amount: Money; compare_at: Money | null; discount_percent: number | null } | null;
+  components: SetComponent[];
 };
 
 export type PdpProduct = Omit<VariantProduct, "variants" | "media"> & {
@@ -38,7 +43,19 @@ const AVAILABILITY: Record<string, string> = { in_stock: "Còn hàng", low_stock
  * Ảnh + bộ chọn biến thể + giá theo SKU. Mọi con số (giá, tồn) lấy từ API; ở đây chỉ ghép lựa chọn với SKU.
  * SKU đang chọn ghi vào `?sku=` bằng history (không tải lại trang) để chia sẻ link đúng biến thể như Blade.
  */
-export function ProductView({ product, sku }: { product: PdpProduct; sku?: string }) {
+export function ProductView({
+  product,
+  sku,
+  shipTo,
+  backInStock,
+}: {
+  product: PdpProduct;
+  sku?: string;
+  /** Nước đang chọn ở "Giao đến"; null khi cửa hàng chỉ có một thị trường. */
+  shipTo: string | null;
+  /** Ô liên hệ của plugin `vani.back-in-stock`; null khi plugin tắt. */
+  backInStock: ContactChannels | null;
+}) {
   const pathname = usePathname();
   const [selection, setSelection] = useState<Selection>(() => initialSelection(product, sku));
   const variant = resolveVariant(product, selection) as PdpVariant | null;
@@ -60,7 +77,9 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
   }
 
   const availability = variant?.availability ?? null;
-  const canBuy = product.purchase.is_purchasable && variant !== null && availability !== "out_of_stock";
+  const notSoldHere = availability === "not_in_market";
+  const contents = variant ?? product.variants.find((v) => v.is_active && v.is_default) ?? product.variants.find((v) => v.is_active);
+  const canBuy = product.purchase.is_purchasable && variant !== null && purchasable(variant);
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
@@ -166,7 +185,13 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
         })}
 
         <p className="text-sm text-neutral-600">
-          {variant ? (availability ? AVAILABILITY[availability] : null) : "Chọn đủ tuỳ chọn để xem tình trạng"}
+          {notSoldHere
+            ? `Chưa bán ở ${shipTo ?? "nơi giao đang chọn"}`
+            : variant
+              ? availability
+                ? AVAILABILITY[availability]
+                : null
+              : "Chọn đủ tuỳ chọn để xem tình trạng"}
           {variant ? <span className="ml-2 text-neutral-400">SKU {variant.sku}</span> : null}
         </p>
 
@@ -183,10 +208,34 @@ export function ProductView({ product, sku }: { product: PdpProduct; sku?: strin
               : null
           }
           disabledReason={
-            product.price_hidden && !member ? "Đăng nhập để mua" : variant === null ? "Chọn đủ tuỳ chọn" : !canBuy ? "Hết hàng" : null
+            product.price_hidden && !member
+              ? "Đăng nhập để mua"
+              : variant === null
+                ? "Chọn đủ tuỳ chọn"
+                : notSoldHere
+                  ? `Chưa bán ở ${shipTo ?? "nơi giao đang chọn"}`
+                  : !canBuy
+                    ? "Hết hàng"
+                    : null
           }
         />
+        {backInStock && variant && availability === "out_of_stock" ? (
+          <BackInStockForm key={variant.id} variantId={variant.id} label={optionLabel(product, variant)} channels={backInStock} />
+        ) : null}
+        <SetContents items={contents?.components ?? []} chosen={variant !== null} />
       </div>
     </div>
   );
+}
+
+/** Size/màu của SKU, vd. "Đen / M"; rỗng khi sản phẩm không có tuỳ chọn. */
+function optionLabel(product: PdpProduct, variant: PdpVariant): string {
+  return product.options
+    .map((option) => {
+      const picked = variant.option_values.find((v) => v.option === option.code)?.value_id;
+      const value = option.values.find((v) => v.id === picked);
+      return value?.name ?? value?.code;
+    })
+    .filter(Boolean)
+    .join(" / ");
 }

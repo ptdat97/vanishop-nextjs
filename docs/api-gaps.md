@@ -475,8 +475,46 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Đề xuất sửa Core: như khối trang chủ (G15) — plugin công bố schema `extension.<resource>` trong `openapi.json`, test hợp đồng kiểm enricher theo schema đó.
 - Đã sửa: plugin có enricher khai `components.schemas["extension.<resource>"]` trong `openapi.json`; `StorefrontEnricherContract` đối chiếu dữ liệu ở chế độ đóng, arch test bắt plugin thiếu schema. Bảy plugin đã công bố: `vani.loyalty`, `vani.preorder`, `vani.scarcity-signals`, `vani.size-chart`, `vani.einvoice`, `vani.tracking-pixels`, `vani.store-contents`. Next: kiểu ở `lib/vanishop/extensions.ts`, `Contract` kiểm `extensions` của mọi response. Bằng chứng: `tests/unit/contract.test.ts` (G47), `tests/contract/content.test.ts` (G47).
 
+### G48 — `market.options[]` không cho biết nước nào dùng địa chỉ quốc tế và ô nào bắt buộc
+
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-24)** / N2
+- Endpoint: `GET /store` → `market.options[]`
+- Thực tế: mỗi lựa chọn chỉ có nước, tên và tiền tệ. Blade lấy thêm `international`, `region_required`, `postal_code_required` từ `modules/Storefront/Application/AddressOptions.php` (`Countries::requiresRegion`, `requiresPostalCode`), API không có. Client không biết khi nào hiện ô tỉnh/phường, khi nào hiện thành phố/bang/mã bưu chính, và ô nào cần đánh dấu bắt buộc.
+- Đề xuất sửa Core: thêm ba trường đó vào mỗi phần tử `market.options[]`, cùng nguồn `AddressOptions` với Blade.
+- Workaround tạm (đã bỏ): Next coi mọi nước khác `VN` là quốc tế.
+- Đã sửa: ba trường đó có trong `market.options[]`, cùng nguồn `Countries::addressFormat()` với form Blade. Next: checkout và sổ địa chỉ chọn bộ ô, đánh dấu ô bắt buộc theo đó. Bằng chứng: `StorefrontMarketTest` (G48), `tests/contract/market.test.ts` (G48).
+
+### G49 — SKU chưa có giá ở thị trường đang xem trả về `out_of_stock`
+
+- Mức / Trạng thái / Giai đoạn: minor / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-24)** / N1
+- Endpoint: `GET /products/{slug}` với `X-Vani-Market` → `variants[].availability`
+- Thực tế: SKU còn hàng nhưng chưa có giá ở thị trường đó trả `price: null`, `availability: "out_of_stock"`. Client dễ báo "Hết hàng" và mời đăng ký báo có hàng; gửi đăng ký thì nhận `422` `already_in_stock`. Đọc code thì slot Blade của `vani.back-in-stock` cũng chỉ xét `availability === 'out_of_stock'` nên có cùng lỗi (chưa thử trên Blade).
+- Đề xuất sửa Core: thêm giá trị `availability` riêng (vd. `not_in_market`, cùng tên với dòng giỏ), hoặc một cờ riêng; Blade dùng chung.
+- Workaround tạm (đã bỏ): suy ra từ `price` null.
+- Đã sửa: `variants[].availability` và `inventory.availability_status` thêm `not_in_market`, chỉ khi xem bằng tiền tệ khác tiền tệ cửa hàng (cùng quy tắc với dòng giỏ; SKU thiếu giá ở tiền tệ cửa hàng vẫn là `out_of_stock`). Blade ghi "Chưa bán ở nơi giao đang chọn" và không mời đăng ký báo có hàng. Bằng chứng: `StorefrontMarketTest`, `BackInStockTest` (G49), `tests/contract/market.test.ts` (G49).
+
+### G50 — Xem sản phẩm, mở ví voucher làm khách bị 429 khi huỷ đơn hoặc thanh toán lại
+
+- Mức / Trạng thái / Giai đoạn: major / **Closed (Core 0.5.248 + "Chưa phát hành", 2026-12-24)** / N4
+- Endpoint: `POST /orders/{order}/cancel`, `/received`, `/payment/retry`, `/returns/{return}/cancel|photos|shipped`, `POST /me/orders/{order}/cancel` (đều `throttle:10,1`)
+- Kịch bản: khách xem 10 trang sản phẩm trong một phút rồi bấm huỷ đơn.
+- Mong đợi: hạn mức 10 lần/phút tính riêng cho thao tác đó.
+- Thực tế: `429 http.429`. Với `throttle:N,1` không đặt tên, khoá đếm của Laravel là `sha1(domain|ip)`, không gồm route (`ThrottleRequests::resolveRequestSignature`). Mọi route dùng dạng này chung một bộ đếm, trong đó có `POST /products/views` (120), ví voucher (60), `vani.wishlist` (60). Khách dùng chung IP (NAT nhà mạng, hoặc BFF chưa chuyển IP khách) cộng dồn vào nhau. Các route Blade `order.pay`, `order.received` cũng dùng `throttle:10,1`.
+- Bằng chứng: gọi huỷ đơn ngay sau khi xoá bộ đếm → `422` (còn 9/10); sau 10 lần `POST /products/views` → `429`. Test: `tests/contract/after-sale.test.ts` (G50); `tests/e2e/checkout.spec.ts` từng gặp lỗi này khi chạy cả bộ. `modules/Storefront/Http/routes/storefront-api.php:35,75-82,91`, `storefront-web.php:68-71`.
+- Đề xuất sửa Core: dùng limiter có tên như `vani-checkout` (hoặc tham số tiền tố của throttle: `throttle:10,1,order-cancel`), gồm cả route của plugin; thêm arch test cấm `throttle:<số>,<số>` không tiền tố ở route storefront.
+- Workaround: không có.
+- Đã sửa: route công khai của Core, `vani.coupon-code`, `vani.wishlist` và báo cáo CSP có tiền tố throttle riêng, số lần cho phép không đổi; arch test cấm throttle số thiếu tiền tố ở route công khai. Bằng chứng: `StorefrontRateLimitTest`, `StorefrontApiFirstTest` (G50), `tests/contract/after-sale.test.ts` (G50).
+
 ## Đợt đồng bộ 2026-12-18 (Core 0.5.199 → 0.5.248 + "Chưa phát hành", vanishop `4423d302`)
 
 Đã theo trong Next: token Sanctum (ADR-057), `email` trong link đặt lại mật khẩu / xác minh email, bỏ `meta.dropped_vouchers`, `GET /collections`, `responsive_image`, `label_image_url`, `extra_fields[].min`, plugin `vani.loyalty`. Rà mọi GET công khai của Core và plugin nội dung: ngoài G44, G45 không còn trường ngoài schema (G43–G47 đã sửa ở Core cùng ngày, đã đồng bộ lại).
 
 `image_mobile_url` của menu chưa dùng vì menu Next không hiện ảnh. G7 đã xác minh xong cùng ngày.
+
+## Đợt đồng bộ 2026-12-24 (Core 0.5.248 + "Chưa phát hành", vanishop `ae045360` → `f2483cd2`)
+
+Đã theo trong Next: nhiều thị trường (ADR-061: "Giao đến" với cookie `vani_ship_to` và header `X-Vani-Market`, giá theo tiền tệ, `symbol_first`, `PUT /carts/{cart}/market`, `not_in_market`, địa chỉ quốc tế, ghi chú thuế nhập khẩu), set nhiều món (`components`, ADR-059), mega-menu (`display`, `banners`), tiêu đề cột chân trang (`meta.title`), plugin `vani.back-in-stock` (form ở trang sản phẩm, `/tai-khoan/bao-co-hang`, `/huy-bao-co-hang`), `consent_cookie` của `vani.tracking-pixels`.
+
+Gap mới: G48, G49, G50 (đã sửa ở Core cùng ngày, đã đồng bộ lại). Kiểm trên một bản sao của vanishop `ae045360` có thêm thị trường Mỹ (USD). Chưa kiểm được đặt đơn quốc tế tới cùng: chưa có cổng thanh toán nhận USD (ADR-061), nên chỉ kiểm tới bước báo giá.
+
+Mọi trang đọc cookie "Giao đến" nên render theo request; cache dữ liệu API vẫn dùng như trước.

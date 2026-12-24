@@ -13,6 +13,8 @@ export type StorefrontPaths = paths;
 export type RequestContext = {
   /** Ngôn ngữ nội dung (`X-Vani-Locale`). Không dùng Accept-Language của trình duyệt (api.md §1). */
   locale?: string;
+  /** Mã thị trường khách chọn ở "Giao đến" (`X-Vani-Market`, ADR-061); bỏ trống → thị trường mặc định của ngôn ngữ. */
+  market?: string;
   /** Bearer token của khách — chỉ có ở BFF (cookie httpOnly), không bao giờ gửi xuống trình duyệt. */
   customerToken?: string | null;
   /**
@@ -50,6 +52,7 @@ function contextMiddleware(context: RequestContext): Middleware {
       request.headers.set("Accept", "application/json");
       request.headers.set("X-Vani-Source", "web");
       if (context.locale) request.headers.set("X-Vani-Locale", context.locale);
+      if (context.market) request.headers.set("X-Vani-Market", context.market);
       if (context.customerToken) request.headers.set("Authorization", `Bearer ${context.customerToken}`);
       if (context.cartToken) request.headers.set("X-Vani-Cart-Token", context.cartToken);
       if (context.orderToken) request.headers.set("X-Vani-Order-Token", context.orderToken);

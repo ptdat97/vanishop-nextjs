@@ -1,4 +1,6 @@
+import { orderAddressLine } from "lib/catalog/address";
 import type { Order } from "lib/vanishop/checkout";
+import { LineComponents } from "./line-components";
 
 /** Dòng hàng, tổng tiền và địa chỉ giao của một đơn (`order.v1`) — trang đơn khách vãng lai và trang tài khoản. */
 export function OrderSummary({ order }: { order: Order }) {
@@ -9,6 +11,7 @@ export function OrderSummary({ order }: { order: Order }) {
           <li key={line.id} className="flex justify-between gap-4 py-3">
             <span>
               {line.name} {line.variant_label ? <span className="text-neutral-500">({line.variant_label})</span> : null} × {line.quantity}
+              <LineComponents items={line.components} />
             </span>
             <span>{line.total?.formatted}</span>
           </li>
@@ -28,12 +31,20 @@ export function OrderSummary({ order }: { order: Order }) {
         <dt className="font-semibold">Tổng</dt>
         <dd className="text-right font-semibold">{order.total?.formatted}</dd>
       </dl>
+      {order.import_duties_excluded ? <ImportDuties /> : null}
       <section className="text-sm">
         <h2 className="mb-1 font-semibold">Giao đến</h2>
-        <p>
-          {order.shipping_address.street_line}, {order.shipping_address.ward_name}, {order.shipping_address.province_name}
-        </p>
+        <p>{orderAddressLine(order.shipping_address, "vi")}</p>
       </section>
     </>
+  );
+}
+
+/** Đơn giao ra nước ngoài (`import_duties_excluded`, ADR-061 §8): khách phải thấy câu này trước khi đặt. */
+export function ImportDuties() {
+  return (
+    <p className="text-xs text-neutral-600" data-import-duties>
+      Tổng tiền chưa gồm thuế nhập khẩu, thuế nội địa và phí hải quan tại nước nhận. Người nhận trả các khoản này.
+    </p>
   );
 }

@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { forgetCart, guestCartRef } from "./cart";
 import { clientOf, storefrontApi, unwrap } from "./client";
 import type { paths } from "./generated/storefront";
+import { currentMarket } from "./market";
 import { customerToken, endSession, startSession } from "./session";
 
 export type Customer = paths["/me"]["get"]["responses"]["200"]["content"]["application/json"]["data"];
@@ -14,7 +15,7 @@ export const DEVICE = "vanishop-nextjs";
 
 /** Client cho bước đăng nhập: gửi kèm token giỏ vãng lai để VaniShop gộp giỏ vào tài khoản. */
 async function authApi(cartToken?: string | null) {
-  return storefrontApi({ cartToken, client: clientOf(await headers()) });
+  return storefrontApi({ cartToken, client: clientOf(await headers()), market: await currentMarket() });
 }
 
 /** Sau khi có token: lưu phiên, bỏ cookie giỏ vãng lai (giỏ đã gộp vào tài khoản, đọc qua `/me/cart`). */
@@ -90,7 +91,7 @@ export async function logout(): Promise<void> {
   const token = await customerToken();
   if (token) {
     // Token đã hết hạn cũng coi như đăng xuất xong.
-    await storefrontApi({ customerToken: token, client: clientOf(await headers()) })
+    await storefrontApi({ customerToken: token, client: clientOf(await headers()), market: await currentMarket() })
       .POST("/auth/logout", {})
       .catch(() => undefined);
   }

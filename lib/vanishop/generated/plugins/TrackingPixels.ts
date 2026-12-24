@@ -63,7 +63,11 @@ export interface components {
                     gtm: string | null;
                     /** @enum {string} */
                     consent: "banner" | "custom" | "none";
-                    consent_expression: string | null;
+                    /** @description Khi consent = custom: cookie của công cụ đồng ý khác và mục trong giá trị nghĩa là khách đồng ý; null = coi như chưa đồng ý. */
+                    consent_cookie: {
+                        name: string;
+                        value: string;
+                    } | null;
                     cookie: string;
                     currency_exponent: number;
                     debug: boolean;

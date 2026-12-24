@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { currentCartRef } from "./cart";
 import { clientOf, pluginApi, unwrap } from "./client";
+import { currentMarket } from "./market";
 import { customerToken } from "./session";
 import type { paths } from "./generated/plugins/CouponCode";
 
@@ -22,6 +23,7 @@ export async function getWallet(): Promise<Wallet | null> {
     cartToken: ref.token,
     customerToken: await customerToken(),
     client: clientOf(await headers()),
+    market: await currentMarket(),
   });
   return unwrap(await api.GET("/carts/{cart}/wallet", { params: { path: { cart: ref.id } } }));
 }
@@ -30,6 +32,10 @@ export async function getWallet(): Promise<Wallet | null> {
 export async function getMyVouchers(): Promise<MyVouchers | null> {
   const token = await customerToken();
   if (!token) return null;
-  const api = pluginApi<paths>("/x/vani-coupon-code", { customerToken: token, client: clientOf(await headers()) });
+  const api = pluginApi<paths>("/x/vani-coupon-code", {
+    customerToken: token,
+    client: clientOf(await headers()),
+    market: await currentMarket(),
+  });
   return unwrap(await api.GET("/mine")).data;
 }

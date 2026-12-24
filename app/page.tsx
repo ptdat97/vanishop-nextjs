@@ -1,10 +1,9 @@
 import { HomeBlocks } from "components/home/blocks";
 import { ProductGrid } from "components/product/product-card";
 import { SUGGESTED } from "lib/catalog/screens";
-import { getBrands, getCategories, listProducts } from "lib/vanishop/catalog";
+import { getBrands, getCategories, getHome, listProducts } from "lib/vanishop/catalog";
 import Link from "next/link";
 import { PaymentReturnNotice } from "components/home/payment-return-notice";
-import { cached, storefrontApi, unwrap } from "lib/vanishop/client";
 import { Suspense } from "react";
 
 /**
@@ -12,7 +11,7 @@ import { Suspense } from "react";
  * danh mục, thương hiệu, sản phẩm mới.
  */
 export default async function HomePage() {
-  const home = unwrap(await storefrontApi().GET("/pages/home", { fetch: cached(["home"]) }));
+  const home = await getHome();
   return (
     <>
       <Suspense>

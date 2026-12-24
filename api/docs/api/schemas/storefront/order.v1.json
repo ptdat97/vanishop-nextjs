@@ -24,6 +24,7 @@
         "fees",
         "fees_total",
         "tax_included",
+        "import_duties_excluded",
         "total",
         "pricing",
         "timeline",
@@ -120,7 +121,8 @@
             "required": [
                 "province_name",
                 "ward_name",
-                "street_line"
+                "street_line",
+                "country_code"
             ],
             "properties": {
                 "province_name": {
@@ -137,8 +139,22 @@
                 },
                 "ward_code": {
                     "type": "string"
+                },
+                "country_code": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "region": {
+                    "type": "string"
+                },
+                "postal_code": {
+                    "type": "string"
                 }
-            }
+            },
+            "description": "Nước không dùng tỉnh/phường: tỉnh/phường là chuỗi rỗng, có `city`, `region`, `postal_code`."
         },
         "shipping_method": {
             "type": [
@@ -342,6 +358,38 @@
                                 ]
                             }
                         }
+                    },
+                    "components": {
+                        "type": "array",
+                        "description": "Món của set chụp lúc đặt (ADR-059), số lượng đã nhân số set của dòng; rỗng với SKU thường. Tiền chỉ nằm ở dòng set.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "variant_id",
+                                "sku",
+                                "name",
+                                "variant",
+                                "quantity"
+                            ],
+                            "properties": {
+                                "variant_id": {
+                                    "type": "integer"
+                                },
+                                "sku": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "variant": {
+                                    "type": "string",
+                                    "description": "Phân loại của món, vd. \"Trắng / M\"; rỗng khi món không có tuỳ chọn."
+                                },
+                                "quantity": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -539,6 +587,10 @@
                     "type": "string"
                 }
             }
+        },
+        "import_duties_excluded": {
+            "type": "boolean",
+            "description": "true: đơn giao ra nước ngoài, total chưa gồm thuế nhập khẩu và phí hải quan ở nước nhận; người nhận trả (ADR-061 §8). Phải hiện cho khách trước khi đặt hàng."
         },
         "total": {
             "type": "object",

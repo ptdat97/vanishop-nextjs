@@ -1,6 +1,8 @@
 import { messagesFor } from "lib/messages";
 import { getMenu, themeSettings, type Store } from "lib/vanishop/store";
+import { getShipTo } from "lib/vanishop/market";
 import { MenuLink } from "./menu-link";
+import { ShipToSelect } from "./ship-to";
 
 const FOOTER_COLUMNS = ["footer_1", "footer_2", "footer_3", "footer_4"] as const;
 const SOCIAL = [
@@ -16,7 +18,7 @@ export async function Footer({ store }: { store: Store }) {
   const t = messagesFor(locale);
   // Chỉ dựng các cột menu mà theme khai báo trong `menu_locations`.
   const locations = FOOTER_COLUMNS.filter((code) => store.menu_locations.some((l) => l.code === code));
-  const columns = await Promise.all(locations.map((code) => getMenu(code, locale)));
+  const [shipTo, ...columns] = await Promise.all([getShipTo(), ...locations.map((code) => getMenu(code, locale))]);
   const settings = themeSettings(store).footer ?? {};
   const payments = (settings.payment_methods ?? "")
     .split("\n")
@@ -26,9 +28,10 @@ export async function Footer({ store }: { store: Store }) {
   return (
     <footer className="border-t border-neutral-200 text-sm text-neutral-600">
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-12 md:grid-cols-5 md:px-4">
-        {columns.map((items, index) =>
+        {columns.map(({ title, items }, index) =>
           items.length ? (
-            <nav key={locations[index]}>
+            <nav key={locations[index]} aria-label={title ?? undefined}>
+              {title ? <p className="mb-2 font-medium text-black">{title}</p> : null}
               <ul className="grid gap-2">
                 {items.map((item, itemIndex) => (
                   <li key={`${item.label}-${itemIndex}`}>
@@ -65,9 +68,14 @@ export async function Footer({ store }: { store: Store }) {
           ) : null}
         </div>
       </div>
-      {settings.copyright ? (
+      {settings.copyright || shipTo.options.length > 1 ? (
         <div className="border-t border-neutral-200 py-6">
-          <p className="mx-auto max-w-7xl px-6 md:px-4">{settings.copyright}</p>
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 md:px-4">
+            <p>{settings.copyright}</p>
+            {shipTo.options.length > 1 && shipTo.current ? (
+              <ShipToSelect options={shipTo.options} current={shipTo.current.country} label={t.ship_to} />
+            ) : null}
+          </div>
         </div>
       ) : null}
     </footer>

@@ -1,6 +1,6 @@
 # vanishop-nextjs — Kế hoạch storefront Next.js và kiểm thử Storefront API
 
-> Ngày lập: 2026-12-04 · Trạng thái: **Đã duyệt** (D1 → [ADR-054](../../vanishop/docs/19-adr/ADR-054-headless-contract-client.md), 2026-12-04) · N0, N1 xong 2026-12-04 · N2, N3, N4 xong 2026-12-05 · Đồng bộ Core 0.5.248 ngày 2026-12-18 (gap mới G44–G47; mọi gap đã đóng)
+> Ngày lập: 2026-12-04 · Trạng thái: **Đã duyệt** (D1 → [ADR-054](../../vanishop/docs/19-adr/ADR-054-headless-contract-client.md), 2026-12-04) · N0, N1 xong 2026-12-04 · N2, N3, N4 xong 2026-12-05 · Đồng bộ Core 0.5.248 ngày 2026-12-18 (gap mới G44–G47; mọi gap đã đóng) · Đồng bộ vanishop `f2483cd2` ngày 2026-12-24 (gap mới G48–G50; mọi gap đã đóng)
 > Đối tượng: VaniShop Core 0.5.150, Storefront API `/api/storefront/v1` (OpenAPI `vanishop/docs/api/openapi/storefront-v1.json`) cùng 7 plugin có `openapi.json`.
 
 ## 1. Mục tiêu
