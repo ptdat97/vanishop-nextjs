@@ -313,6 +313,11 @@ export interface components {
             } | null;
             price_hidden: boolean;
             in_stock: boolean;
+            /**
+             * @description Trạng thái để ghi nhãn thẻ; null khi không có SKU đang bán. `not_in_market` = sản phẩm chưa bán ở thị trường đang xem (chưa SKU nào có giá ở tiền tệ đó): không ghi hết hàng. Mức `low_stock` chỉ có ở trang chi tiết.
+             * @enum {string|null}
+             */
+            availability_status: "in_stock" | "out_of_stock" | "not_in_market" | null;
             /** @description Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này. */
             extensions?: {
                 [key: string]: unknown;

@@ -1,6 +1,7 @@
 import type { components as EInvoice } from "./generated/plugins/EInvoice";
 import type { components as Loyalty } from "./generated/plugins/Loyalty";
 import type { components as Preorder } from "./generated/plugins/Preorder";
+import type { components as PromotionRules } from "./generated/plugins/PromotionRules";
 import type { components as ScarcitySignals } from "./generated/plugins/ScarcitySignals";
 import type { components as SizeChart } from "./generated/plugins/SizeChart";
 import type { components as StoreContents } from "./generated/plugins/StoreContents";
@@ -14,6 +15,7 @@ type Schemas<C extends { schemas: object }, P extends string> = {
 export type Extensions = Schemas<EInvoice, "vani.einvoice"> &
   Schemas<Loyalty, "vani.loyalty"> &
   Schemas<Preorder, "vani.preorder"> &
+  Schemas<PromotionRules, "vani.promotion-rules"> &
   Schemas<ScarcitySignals, "vani.scarcity-signals"> &
   Schemas<SizeChart, "vani.size-chart"> &
   Schemas<StoreContents, "vani.store-contents"> &

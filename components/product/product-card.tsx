@@ -23,7 +23,11 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
         ) : null}
         {hoverImage ? (
           <picture className="vani-product-card-hover" aria-hidden="true" data-vani-card-hover>
-            <source media="(hover: hover) and (pointer: fine)" srcSet={hoverImage.srcset || hoverImage.url} sizes={hoverImage.srcset ? sizes : undefined} />
+            <source
+              media="(hover: hover) and (pointer: fine)"
+              srcSet={hoverImage.srcset || hoverImage.url}
+              sizes={hoverImage.srcset ? sizes : undefined}
+            />
             <img
               src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
               alt=""
@@ -34,7 +38,11 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
             />
           </picture>
         ) : null}
-        {!product.in_stock ? <span className="absolute top-2 left-2 rounded bg-white/90 px-2 py-0.5 text-xs">Hết hàng</span> : null}
+        {!product.in_stock ? (
+          <span className="absolute top-2 left-2 rounded bg-white/90 px-2 py-0.5 text-xs" data-stock-label>
+            {product.availability_status === "not_in_market" ? "Chưa bán ở nơi giao đang chọn" : "Hết hàng"}
+          </span>
+        ) : null}
       </div>
       <div className="mt-2 grid gap-1">
         {product.brand ? <p className="text-xs tracking-wide text-neutral-500 uppercase">{product.brand.name}</p> : null}

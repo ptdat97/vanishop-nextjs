@@ -1,5 +1,6 @@
 "use client";
 
+import { FreeShippingProgress } from "components/order/free-shipping-progress";
 import { PromotionHints } from "components/order/promotion-hints";
 import { applyVouchers } from "app/actions/cart";
 import { setShipToAction } from "app/actions/market";
@@ -14,6 +15,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ExtraFields, type ExtraValues } from "./extra-fields";
 import type { CheckoutInput, Division, Quote } from "lib/vanishop/checkout";
+import { extensionOf } from "lib/vanishop/extensions";
 import type { Wallet } from "lib/vanishop/coupons";
 import type { ShipToOption } from "lib/vanishop/market";
 import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -253,6 +255,7 @@ export function CheckoutForm({
 
       <div className="bg-white lg:col-start-1 lg:row-start-1">
         <div className="ml-auto grid w-full max-w-[36rem] content-start gap-8 px-4 py-6 lg:px-10 lg:py-12">
+          <FreeShippingProgress progress={extensionOf(current, "quote", "vani.promotion-rules")?.free_shipping_progress} />
           <fieldset className="grid gap-3">
             <legend className="mb-3 text-xl font-semibold">Liên hệ</legend>
             <Field label="Họ tên" error={issueFor("full_name")}>

@@ -1,6 +1,6 @@
 {
   "core_version": "0.5.248",
-  "commit": "f2483cd2",
+  "commit": "6b174b20",
   "dirty": false,
   "plugins": [
     "BackInStock",
@@ -13,6 +13,7 @@
     "PhoneOtpLogin",
     "Preorder",
     "PricingCampaign",
+    "PromotionRules",
     "ScarcitySignals",
     "SizeChart",
     "StoreContents",
@@ -31,6 +32,7 @@
     "PhoneOtpLogin": "vani.phone-otp-login",
     "Preorder": "vani.preorder",
     "PricingCampaign": "vani.pricing-campaign",
+    "PromotionRules": "vani.promotion-rules",
     "ScarcitySignals": "vani.scarcity-signals",
     "SizeChart": "vani.size-chart",
     "StoreContents": "vani.store-contents",

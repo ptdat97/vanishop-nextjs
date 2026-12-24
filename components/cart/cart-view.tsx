@@ -1,10 +1,12 @@
 "use client";
 
+import { FreeShippingProgress } from "components/order/free-shipping-progress";
 import { PromotionHints } from "components/order/promotion-hints";
 import { applyVouchers, changeQuantity, deleteLine, selectAll, toggleLine, type CartActionResult } from "app/actions/cart";
 import { LineComponents } from "components/order/line-components";
 import { notifyCartChanged } from "lib/cart-events";
 import type { Cart } from "lib/vanishop/cart";
+import { extensionOf } from "lib/vanishop/extensions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -41,7 +43,8 @@ export function CartView({ cart, wallet }: { cart: Cart; wallet?: ReactNode }) {
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_320px]" aria-busy={pending}>
       <div>
-        <label className="mb-3 flex items-center gap-2 text-sm">
+        <FreeShippingProgress progress={extensionOf(cart, "cart", "vani.promotion-rules")?.free_shipping_progress} />
+        <label className="my-3 flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={allSelected}

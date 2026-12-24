@@ -53,6 +53,19 @@ test("thêm vào giỏ, dùng mã từ ví voucher, sang thanh toán", async ({ 
   await expect(page.locator("footer")).toHaveCount(0);
 });
 
+test("thanh tiến độ miễn phí giao ở giỏ và thanh toán, chỉ nhắc một lần", async ({ page }) => {
+  const { data } = (await (await fetch(`${API}/store`)).json()) as { data: { plugins: Record<string, unknown> } };
+  test.skip(!data.plugins["vani.promotion-rules"], "cửa hàng tắt plugin khuyến mãi");
+  await addToCart(page);
+  for (const path of ["/gio-hang", "/thanh-toan"]) {
+    await page.goto(path);
+    const bar = page.locator("[data-free-shipping-progress]");
+    test.skip((await bar.count()) === 0 && path === "/gio-hang", "cửa hàng không có khuyến mãi phí giao tự động");
+    await expect(bar.getByRole("progressbar")).toHaveAttribute("aria-valuenow", /^\d+$/);
+    await expect(page.locator("[data-promotion-hints]")).toHaveCount(0);
+  }
+});
+
 test("trang giỏ có sản phẩm đã xem gần đây, trừ món đang trong giỏ", async ({ page }) => {
   const { data } = (await (await fetch(`${API}/store`)).json()) as { data: { plugins: Record<string, { recent_on_cart?: boolean }> } };
   test.skip(!data.plugins["vani.recently-viewed"]?.recent_on_cart, "cửa hàng không bật mục này ở trang giỏ");

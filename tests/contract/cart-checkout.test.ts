@@ -5,6 +5,7 @@
 import { pluginApi, storefrontApi, unwrap } from "lib/vanishop/client";
 import type { paths as CouponPaths } from "lib/vanishop/generated/plugins/CouponCode";
 import { VaniApiError } from "lib/vanishop/errors";
+import { extensionOf } from "lib/vanishop/extensions";
 import { describe, expect, it } from "vitest";
 
 const guest = storefrontApi();
@@ -32,6 +33,24 @@ async function expectError(promise: Promise<unknown>, status: number, code: stri
 }
 
 describe("giỏ vãng lai", () => {
+  it("G52 (đã sửa ở Core 2026-12-24): thanh tiến độ miễn phí giao có ở lệnh xem giỏ và báo giá, khớp gợi ý phí giao", async (ctx) => {
+    const { id, api } = await newCart();
+    const path = { cart: id };
+    await api.POST("/carts/{cart}/lines", { params: { path }, body: { variant_id: await buyableVariant(), quantity: 1 } });
+    const cart = unwrap(await api.GET("/carts/{cart}", { params: { path } })).data;
+    const quote = unwrap(await api.POST("/checkout/{cart}/quote", { params: { path }, body: {} })).data;
+    const shipping = cart.promotion_hints?.filter((hint) => hint.target === "shipping") ?? [];
+    if (shipping.length === 0 && !cart.shipping_discount?.amount) return ctx.skip(); // cửa hàng không có khuyến mãi phí giao tự động
+
+    for (const progress of [
+      extensionOf(cart, "cart", "vani.promotion-rules")?.free_shipping_progress,
+      extensionOf(quote, "quote", "vani.promotion-rules")?.free_shipping_progress,
+    ]) {
+      expect(progress).toMatchObject({ achieved: shipping.length === 0 });
+      expect(progress!.remaining.amount).toBe(shipping.length === 0 ? 0 : Math.min(...shipping.map((hint) => hint.shortfall.amount)));
+    }
+  });
+
   it("tạo, thêm (cộng dồn), đổi số lượng, chọn dòng, xoá; thiếu token → 404", async () => {
     const variantId = await buyableVariant();
     const { id, api } = await newCart();

@@ -132,7 +132,7 @@ describe.skipIf(!abroad)("thị trường thứ hai", () => {
     expect(cart.checkout_ready).toBe(false);
   });
 
-  it.fails("GAP-G51: thẻ sản phẩm chưa bán ở thị trường đang xem phân biệt được với hết hàng", async () => {
+  it("G51 (đã sửa ở Core 2026-12-24): thẻ sản phẩm chưa bán ở thị trường đang xem phân biệt được với hết hàng", async () => {
     const cards = unwrap(await there.GET("/products", { params: { query: { per_page: 48 } } })).data;
     const local = new Map(unwrap(await api.GET("/products", { params: { query: { per_page: 48 } } })).data.map((p) => [p.id, p.in_stock]));
     const unsold = cards.filter((card) => !card.price && !card.price_hidden && local.get(card.id));
