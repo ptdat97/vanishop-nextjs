@@ -1,3 +1,4 @@
+import { storeDate } from "lib/catalog/date";
 import { AccountNav } from "components/account/nav";
 import { getOrders, requireMe } from "lib/vanishop/account";
 import type { Metadata } from "next";
@@ -34,7 +35,7 @@ export default async function AccountOrdersPage({ searchParams }: Props) {
                     {order.number}
                   </Link>
                 </td>
-                <td>{order.placed_at ? new Date(order.placed_at).toLocaleDateString("vi-VN") : "—"}</td>
+                <td>{order.placed_at ? storeDate(order.placed_at) : "—"}</td>
                 <td>{order.status.label}</td>
                 <td className="text-right">{order.total?.formatted}</td>
               </tr>

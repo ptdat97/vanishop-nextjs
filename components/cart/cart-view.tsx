@@ -1,5 +1,6 @@
 "use client";
 
+import { PromotionHints } from "components/order/promotion-hints";
 import { applyVouchers, changeQuantity, deleteLine, selectAll, toggleLine, type CartActionResult } from "app/actions/cart";
 import { LineComponents } from "components/order/line-components";
 import { notifyCartChanged } from "lib/cart-events";
@@ -175,6 +176,7 @@ export function CartView({ cart, wallet }: { cart: Cart; wallet?: ReactNode }) {
             </>
           ) : null}
         </dl>
+        <PromotionHints hints={cart.promotion_hints} />
         {/* Khuyến mãi tự động không áp thêm vì sản phẩm đã giảm tối đa (VaniShop 0.5.199). */}
         {(cart.skipped_promotions ?? []).map((skipped) => (
           <p key={skipped.name} className="text-xs text-neutral-500" data-pricing-note>

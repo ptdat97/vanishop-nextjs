@@ -1,5 +1,6 @@
 "use client";
 
+import { storeDateTime } from "lib/catalog/date";
 import { trackOrderAction, type TrackResult } from "app/actions/orders";
 import { useActionState } from "react";
 import type { Order } from "lib/vanishop/checkout";
@@ -40,7 +41,7 @@ function TrackedOrder({ order }: { order: Order }) {
     <section className="grid gap-3 rounded border p-4 text-sm" aria-label={`Đơn ${order.number}`}>
       <h2 className="text-lg font-semibold">Đơn {order.number}</h2>
       <p className="text-neutral-600">
-        {order.status.label} · {order.payment_method} · {new Date(order.placed_at).toLocaleString("vi-VN")}
+        {order.status.label} · {order.payment_method} · {storeDateTime(order.placed_at)}
       </p>
       <ul className="divide-y border-y">
         {order.lines.map((line) => (
@@ -62,7 +63,7 @@ function TrackedOrder({ order }: { order: Order }) {
           <ol className="text-neutral-600">
             {(shipment.events ?? []).map((event) => (
               <li key={`${event.at}:${event.status}`}>
-                {new Date(event.at).toLocaleString("vi-VN")} — {event.description ?? event.status}
+                {storeDateTime(event.at)} — {event.description ?? event.status}
               </li>
             ))}
           </ol>

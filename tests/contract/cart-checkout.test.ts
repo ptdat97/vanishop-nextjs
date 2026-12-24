@@ -163,6 +163,8 @@ describe.runIf(process.env.VANISHOP_CONTRACT_WRITE === "1")("đặt hàng (ghi d
       await storefrontApi({ orderToken: placed.access_token }).GET("/orders/{order}", { params: { path: { order: placed.id } } }),
     ).data;
     expect(order.number).toBe(placed.number);
+    // Next in thẳng phần ngày giờ (`lib/catalog/date.ts`), nên giờ phải là giờ cửa hàng, không phải UTC.
+    expect(order.placed_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-](?!00:00)\d\d:\d\d$/);
     // G21, G22 (đóng ở Core 0.5.157): trang đơn có khoản thanh toán như lúc đặt; tiền có `formatted`.
     expect(placed.total.formatted).toBe(order.total?.formatted);
     expect(order.payment ?? null).toEqual(placed.payment ?? null);

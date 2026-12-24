@@ -17,7 +17,7 @@ export async function GET(request: Request) {
         categories: data.categories.map((c) => ({ name: c.name ?? c.slug, href: href(c.url) })),
         brands: data.brands.map((b) => ({ name: b.name, href: href(b.url) })),
       },
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     const status = error instanceof VaniApiError ? error.status : 502;
     return NextResponse.json({ data: { products: [], categories: [], brands: [] } }, { status: status === 429 ? 429 : 200 });

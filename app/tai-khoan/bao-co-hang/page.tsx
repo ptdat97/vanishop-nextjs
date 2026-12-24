@@ -1,3 +1,4 @@
+import { storeDate } from "lib/catalog/date";
 import { AccountNav, pluginPageEnabled } from "components/account/nav";
 import { WaitingCancel } from "components/account/waiting-cancel";
 import { requireMe } from "lib/vanishop/account";
@@ -7,9 +8,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export const metadata: Metadata = { title: "Báo khi có hàng" };
-
-/** `2026-12-24T…` (giờ cửa hàng) → `24/12/2026`, không đổi múi giờ. */
-const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 
 /** Plugin `vani.back-in-stock`: sản phẩm khách đang chờ (`GET /x/vani-back-in-stock/subscriptions`), cùng URL với Blade. */
 export default async function WaitingPage() {
@@ -38,7 +36,9 @@ export default async function WaitingPage() {
                 )}
                 {item.variant_label ? <span className="text-neutral-500">{item.variant_label}</span> : null}
                 <span className="text-xs text-neutral-500">
-                  {item.notified_at ? `Đã báo có hàng ngày ${day(item.notified_at)}` : `Đang chờ từ ngày ${day(item.created_at)}`}
+                  {item.notified_at
+                    ? `Đã báo có hàng ngày ${storeDate(item.notified_at)}`
+                    : `Đang chờ từ ngày ${storeDate(item.created_at)}`}
                 </span>
               </div>
               {item.status === "waiting" ? <WaitingCancel id={item.id} /> : null}

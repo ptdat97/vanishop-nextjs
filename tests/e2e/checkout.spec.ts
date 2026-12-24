@@ -53,6 +53,22 @@ test("thêm vào giỏ, dùng mã từ ví voucher, sang thanh toán", async ({ 
   await expect(page.locator("footer")).toHaveCount(0);
 });
 
+test("trang giỏ có sản phẩm đã xem gần đây, trừ món đang trong giỏ", async ({ page }) => {
+  const { data } = (await (await fetch(`${API}/store`)).json()) as { data: { plugins: Record<string, { recent_on_cart?: boolean }> } };
+  test.skip(!data.plugins["vani.recently-viewed"]?.recent_on_cart, "cửa hàng không bật mục này ở trang giỏ");
+  const list = (await (await fetch(`${API}/products?per_page=30`)).json()) as { data: Card[] };
+  const { slug } = await buyableSku();
+  const seen = list.data.find((card) => card.slug !== slug)!;
+  const viewed = page.waitForResponse((response) => response.url().endsWith("/api/product-views"));
+  await page.goto(`/san-pham/${seen.slug}`);
+  await viewed;
+  await addToCart(page);
+  await page.goto("/gio-hang");
+  const recent = page.locator('[data-plugin="vani.recently-viewed"]');
+  await expect(recent.locator(`[data-vani-product="${seen.slug}"]`)).toBeVisible();
+  await expect(recent.locator(`[data-vani-product="${slug}"]`)).toHaveCount(0);
+});
+
 test.describe(() => {
   test.skip(process.env.VANISHOP_CONTRACT_WRITE !== "1", "đặt hàng ghi dữ liệu thật: đặt VANISHOP_CONTRACT_WRITE=1");
 
@@ -91,6 +107,10 @@ test.describe(() => {
     await page.getByLabel("Số điện thoại đặt hàng").fill(phone);
     await page.getByRole("button", { name: "Tra cứu" }).click();
     await expect(page.getByRole("heading", { level: 2, name: number ?? "" })).toBeVisible();
+    // Giờ cửa hàng dù máy chủ Next hay trình duyệt ở múi giờ khác.
+    const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
+    const [day, time] = today.format(new Date()).split(", ");
+    await expect(page.getByLabel(number ?? "", { exact: true }).getByText(`${day} ${time!.slice(0, 2)}:`)).toHaveCount(1);
 
     await page.goto(orderUrl);
     // Huỷ xong trang làm mới: khối huỷ không còn, trạng thái đơn đổi.

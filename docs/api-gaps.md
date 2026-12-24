@@ -505,6 +505,22 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Workaround: không có.
 - Đã sửa: route công khai của Core, `vani.coupon-code`, `vani.wishlist` và báo cáo CSP có tiền tố throttle riêng, số lần cho phép không đổi; arch test cấm throttle số thiếu tiền tố ở route công khai. Bằng chứng: `StorefrontRateLimitTest`, `StorefrontApiFirstTest` (G50), `tests/contract/after-sale.test.ts` (G50).
 
+### G51 — Thẻ sản phẩm không phân biệt "chưa bán ở thị trường này" với "hết hàng"
+
+- Mức / Trạng thái / Giai đoạn: minor / **Proposed — chờ Owner duyệt** / N1
+- Endpoint: mọi nơi trả `product-card.v1` (`GET /products`, khối trang chủ, `links[].products`…) với `X-Vani-Market`
+- Thực tế: sản phẩm còn hàng nhưng chưa có giá ở thị trường đang xem trả `price: null`, `in_stock: false` (`ProductViews::cards()` chỉ tính tồn cho SKU có giá). Blade (`partials/product-card`) và Next đều ghi "Hết hàng", trong khi trang chi tiết ghi "Chưa bán ở nơi giao đang chọn" (G49).
+- Đề xuất sửa Core: thẻ thêm `availability_status`, cùng giá trị và quy tắc với `inventory.availability_status` của trang chi tiết; Blade đổi nhãn theo đó.
+- Workaround: không có. Test: `tests/contract/market.test.ts` (`it.fails`).
+
+### G52 — Cài đặt thanh tiến độ miễn phí giao không có trên API
+
+- Mức / Trạng thái / Giai đoạn: minor / **Proposed — chờ Owner duyệt** / N2
+- Endpoint: `GET /store` → `plugins["vani.promotion-rules"]` (đang là `{}`)
+- Thực tế: slot Blade của plugin dùng `progress_enabled`, `progress_on_cart`, `progress_on_checkout`, `progress_color` và câu chữ riêng theo ngôn ngữ do Admin đặt. API chỉ có `promotion_hints` và `shipping_discount` của Core, nên storefront ngoài không biết Admin đã tắt thanh này hay đổi câu chữ.
+- Đề xuất: plugin công bố kết quả của `FreeShippingProgress::forPresented()` qua enricher `cart` (`extensions["vani.promotion-rules"].free_shipping_progress`, null khi tắt). Báo giá chưa có enricher, nên cần thêm resource `quote` hoặc chỉ làm ở giỏ.
+- Next: hiện `promotion_hints[].message` ở giỏ và thanh toán (`components/order/promotion-hints.tsx`), không có thanh phần trăm.
+
 ## Đợt đồng bộ 2026-12-18 (Core 0.5.199 → 0.5.248 + "Chưa phát hành", vanishop `4423d302`)
 
 Đã theo trong Next: token Sanctum (ADR-057), `email` trong link đặt lại mật khẩu / xác minh email, bỏ `meta.dropped_vouchers`, `GET /collections`, `responsive_image`, `label_image_url`, `extra_fields[].min`, plugin `vani.loyalty`. Rà mọi GET công khai của Core và plugin nội dung: ngoài G44, G45 không còn trường ngoài schema (G43–G47 đã sửa ở Core cùng ngày, đã đồng bộ lại).
@@ -518,3 +534,10 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 Gap mới: G48, G49, G50 (đã sửa ở Core cùng ngày, đã đồng bộ lại). Kiểm trên một bản sao của vanishop `ae045360` có thêm thị trường Mỹ (USD). Chưa kiểm được đặt đơn quốc tế tới cùng: chưa có cổng thanh toán nhận USD (ADR-061), nên chỉ kiểm tới bước báo giá.
 
 Mọi trang đọc cookie "Giao đến" nên render theo request; cache dữ liệu API vẫn dùng như trước.
+
+### Rà soát tiếp 2026-12-24
+
+- Next, đã sửa: ngày giờ in theo giờ cửa hàng thay vì múi giờ máy chủ; `recent_on_cart` ở trang giỏ; `promotion_hints` ở giỏ và thanh toán.
+- Đã rà: mọi URL tiếng Việt của Blade có trong Next (link huỷ nhận tin dùng `/huy-nhan-tin/{token}`); 76 trang không có link hỏng hay lỗi console. Thêm test cho `/robots`, `/sitemap`, `/payments/{gateway}/return`.
+- Next không gọi `GET /payments/{payment}` và `POST /me/orders/{order}/cancel`: trang đơn đọc `order.payment`, huỷ đơn qua `/orders/{order}/cancel` (G38).
+- Còn lại: G51, G52 (chờ Owner), URL `/en` (N6).

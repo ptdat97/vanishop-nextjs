@@ -1,5 +1,6 @@
 "use client";
 
+import { PromotionHints } from "components/order/promotion-hints";
 import { applyVouchers } from "app/actions/cart";
 import { setShipToAction } from "app/actions/market";
 import { quoteCheckout, submitOrder, type CheckoutIssue } from "app/actions/checkout";
@@ -610,6 +611,7 @@ function OrderSummary({
           </span>
         </dd>
       </dl>
+      <PromotionHints hints={quote.promotion_hints} />
       {quote.import_duties_excluded ? <ImportDuties /> : null}
     </section>
   );

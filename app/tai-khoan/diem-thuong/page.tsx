@@ -1,3 +1,4 @@
+import { storeDate } from "lib/catalog/date";
 import { AccountNav, pluginPageEnabled } from "components/account/nav";
 import { Pagination } from "components/catalog/filters";
 import { pageParam } from "lib/catalog/page-param";
@@ -11,9 +12,6 @@ export const metadata: Metadata = { title: "Điểm thưởng" };
 type Props = { searchParams: Promise<{ page?: string | string[] }> };
 
 const number = (value: number) => value.toLocaleString("vi-VN");
-/** Ngày theo chuỗi ISO giờ cửa hàng (không đổi theo múi giờ máy chủ Next). */
-const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
-
 /** Plugin `vani.loyalty`: hạng, điểm, lịch sử (`GET /x/vani-loyalty/me`, `/me/ledger`), như trang Blade của plugin. */
 export default async function LoyaltyPage({ searchParams }: Props) {
   if (!(await pluginPageEnabled("/tai-khoan/diem-thuong"))) notFound();
@@ -41,7 +39,7 @@ export default async function LoyaltyPage({ searchParams }: Props) {
         <p className="text-neutral-600">Chi tiêu 12 tháng gần nhất: {summary.spend_12m.formatted}</p>
         {summary.expiring.map((lot) => (
           <p key={`${lot.expires_at}-${lot.points}`} className="text-amber-700">
-            {number(lot.points)} điểm hết hạn ngày {day(lot.expires_at)}.
+            {number(lot.points)} điểm hết hạn ngày {storeDate(lot.expires_at)}.
           </p>
         ))}
         <p className="text-xs text-neutral-500">
@@ -57,7 +55,7 @@ export default async function LoyaltyPage({ searchParams }: Props) {
             <li key={entry.id} className="flex justify-between gap-3 py-2">
               <span>
                 <time dateTime={entry.created_at} className="text-neutral-500">
-                  {day(entry.created_at)}
+                  {storeDate(entry.created_at)}
                 </time>{" "}
                 · {entry.label}
               </span>

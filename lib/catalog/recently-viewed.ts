@@ -1,6 +1,6 @@
 /** Lịch sử xem lưu trong trình duyệt (như plugin `vani.recently-viewed`: không lưu ở server). */
 export const RECENT_KEY = "vs_recently_viewed";
-export const RECENT_LIMIT = 12;
+export const RECENT_LIMIT = 20;
 
 /** Đưa sản phẩm vừa xem lên đầu, bỏ trùng, giữ tối đa `limit`. */
 export function pushRecent(ids: number[], id: number, limit = RECENT_LIMIT): number[] {

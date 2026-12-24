@@ -1,3 +1,4 @@
+import { storeDateTime } from "lib/catalog/date";
 import type { Payment } from "lib/vanishop/checkout";
 import { PaymentRetry } from "./payment-retry";
 
@@ -47,9 +48,7 @@ export function PaymentAction({ payment, orderNumber }: { payment: Payment; orde
           ))}
         </dl>
       ) : null}
-      {payment.expires_at ? (
-        <p className="text-neutral-500">Hạn thanh toán: {new Date(payment.expires_at).toLocaleString("vi-VN")}</p>
-      ) : null}
+      {payment.expires_at ? <p className="text-neutral-500">Hạn thanh toán: {storeDateTime(payment.expires_at)}</p> : null}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { storeDate } from "lib/catalog/date";
 import {
   addReturnPhotosAction,
   cancelOrderAction,
@@ -11,7 +12,7 @@ import type { Order } from "lib/vanishop/checkout";
 import type { OrderReturn, ReturnForm } from "lib/vanishop/orders";
 
 const PHOTO_TYPES = "image/jpeg,image/png,image/webp";
-const date = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("vi-VN") : null);
+const date = (iso: string | null | undefined) => (iso ? storeDate(iso) : null);
 
 /**
  * Sau bán trên một đơn (N4): huỷ, xác nhận đã nhận, yêu cầu đổi/trả và thao tác trên yêu cầu — như trang đơn Blade.

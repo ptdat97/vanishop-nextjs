@@ -132,6 +132,14 @@ describe.skipIf(!abroad)("thị trường thứ hai", () => {
     expect(cart.checkout_ready).toBe(false);
   });
 
+  it.fails("GAP-G51: thẻ sản phẩm chưa bán ở thị trường đang xem phân biệt được với hết hàng", async () => {
+    const cards = unwrap(await there.GET("/products", { params: { query: { per_page: 48 } } })).data;
+    const local = new Map(unwrap(await api.GET("/products", { params: { query: { per_page: 48 } } })).data.map((p) => [p.id, p.in_stock]));
+    const unsold = cards.filter((card) => !card.price && !card.price_hidden && local.get(card.id));
+    expect(unsold.length, "dữ liệu cần một sản phẩm chưa có giá ở thị trường này").toBeGreaterThan(0);
+    for (const card of unsold) expect(card).toMatchObject({ availability_status: "not_in_market" });
+  });
+
   it("G49 (đã sửa ở Core 2026-12-24): SKU còn hàng nhưng chưa bán ở thị trường đang xem không được mang `out_of_stock`", async () => {
     const local = new Map((await products(api)).flatMap((p) => p.variants.map((v) => [v.id, v.availability])));
     for (const product of await products(there)) {
