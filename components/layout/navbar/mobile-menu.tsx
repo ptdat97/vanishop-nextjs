@@ -2,14 +2,16 @@
 
 import { Dialog, DialogPanel, Transition, TransitionChild } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import type { Messages } from "lib/messages";
+import { useT } from "lib/i18n/client";
 import type { MenuItem } from "lib/vanishop/store";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useEffect, useState } from "react";
 import { MenuLink } from "../menu-link";
+import { LanguageSwitcher, type Language } from "../language-switcher";
 import Search, { SearchSkeleton } from "./search";
 
-export default function MobileMenu({ menu, t }: { menu: MenuItem[]; t: Messages }) {
+export default function MobileMenu({ menu, languages }: { menu: MenuItem[]; languages: Language[] }) {
+  const t = useT();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
@@ -27,7 +29,7 @@ export default function MobileMenu({ menu, t }: { menu: MenuItem[]; t: Messages 
     <>
       <button
         onClick={() => setIsOpen(true)}
-        aria-label={t.open_menu}
+        aria-label={t("Mở menu")}
         className="flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-black transition-colors md:hidden"
       >
         <Bars3Icon className="h-4" />
@@ -59,16 +61,19 @@ export default function MobileMenu({ menu, t }: { menu: MenuItem[]; t: Messages 
                 <button
                   className="mb-4 flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-black"
                   onClick={close}
-                  aria-label={t.close_menu}
+                  aria-label={t("Đóng menu")}
                 >
                   <XMarkIcon className="h-6" />
                 </button>
                 <div className="mb-4 w-full">
-                  <Suspense fallback={<SearchSkeleton placeholder={t.search_placeholder} />}>
-                    <Search placeholder={t.search_placeholder} />
+                  <Suspense fallback={<SearchSkeleton />}>
+                    <Search />
                   </Suspense>
                 </div>
                 <MobileTree items={menu} onNavigate={close} />
+                <div className="mt-6">
+                  <LanguageSwitcher languages={languages} />
+                </div>
               </div>
             </DialogPanel>
           </TransitionChild>

@@ -5,10 +5,7 @@ import { STOREFRONT_API_PREFIX, vanishopOrigin } from "./config";
 
 export async function storefrontSeoDocument(name: "robots" | "sitemap", page?: string): Promise<Response> {
   const url = new URL(STOREFRONT_API_PREFIX + "/" + name, vanishopOrigin());
-  if (name === "sitemap") {
-    url.searchParams.set("default_locale_only", "1");
-    if (page) url.searchParams.set("page", page);
-  }
+  if (name === "sitemap" && page) url.searchParams.set("page", page);
   const contentType = name === "robots" ? "text/plain" : "application/xml";
   try {
     const upstream = await cached([name], 60)(new Request(url, { redirect: "error", headers: { Accept: contentType } }));

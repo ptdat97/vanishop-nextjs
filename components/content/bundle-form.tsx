@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "lib/i18n/client";
 import { addBundle } from "app/actions/cart";
 import { notifyCartChanged } from "lib/cart-events";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ export type BundleItemChoice = {
 
 /** Chọn phân loại từng món rồi thêm cả combo vào giỏ (như `bundle.blade.php` + bundles.js). */
 export function BundleForm({ items, available, children }: { items: BundleItemChoice[]; available: boolean; children: React.ReactNode }) {
+  const t = useT();
   const router = useRouter();
   const [choice, setChoice] = useState<(number | null)[]>(items.map((item) => item.selectedVariantId));
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -26,14 +28,14 @@ export function BundleForm({ items, available, children }: { items: BundleItemCh
       onSubmit={(event) => {
         event.preventDefault();
         if (choice.some((id) => id === null)) {
-          setMessage({ ok: false, text: "Chọn phân loại cho từng món." });
+          setMessage({ ok: false, text: t("Chọn phân loại cho từng món.") });
           return;
         }
         start(async () => {
           const result = await addBundle(items.map((item, index) => ({ variantId: choice[index]!, quantity: item.quantity })));
           if (result.ok) {
             notifyCartChanged(result.itemCount);
-            setMessage({ ok: true, text: "Đã thêm combo vào giỏ." });
+            setMessage({ ok: true, text: t("Đã thêm combo vào giỏ.") });
             router.refresh();
           } else {
             setMessage({ ok: false, text: result.message });
@@ -45,7 +47,7 @@ export function BundleForm({ items, available, children }: { items: BundleItemCh
         {items.map((item, index) => (
           <li key={`${item.slug}-${index}`} className="py-3 text-sm">
             <label className="grid gap-1">
-              <span className="sr-only">Chọn phân loại cho {item.name}</span>
+              <span className="sr-only">{t("Chọn phân loại cho {name}", { name: item.name })}</span>
               <select
                 required
                 disabled={!item.available}
@@ -55,11 +57,13 @@ export function BundleForm({ items, available, children }: { items: BundleItemCh
                 }
                 className="rounded border px-2 py-1.5"
               >
-                <option value="">Chọn phân loại — {item.name}</option>
+                <option value="">
+                  {t("Chọn phân loại —")} {item.name}
+                </option>
                 {item.variants.map((variant) => (
                   <option key={variant.id} value={variant.id} disabled={!variant.available}>
                     {variant.label}
-                    {variant.available ? "" : " — hết hàng"}
+                    {variant.available ? "" : t(" — hết hàng")}
                   </option>
                 ))}
               </select>
@@ -74,7 +78,7 @@ export function BundleForm({ items, available, children }: { items: BundleItemCh
           disabled={!available || pending}
           className="rounded-full bg-black px-6 py-2 text-white disabled:bg-neutral-300"
         >
-          {available ? "Thêm cả combo vào giỏ" : "Combo tạm hết hàng"}
+          {available ? t("Thêm cả combo vào giỏ") : t("Combo tạm hết hàng")}
         </button>
       </div>
       {message ? (

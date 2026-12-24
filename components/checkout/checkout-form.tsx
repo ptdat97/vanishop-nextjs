@@ -1,5 +1,6 @@
 "use client";
 
+import { useHref, useT } from "lib/i18n/client";
 import { FreeShippingProgress } from "components/order/free-shipping-progress";
 import { PromotionHints } from "components/order/promotion-hints";
 import { applyVouchers } from "app/actions/cart";
@@ -8,10 +9,10 @@ import { quoteCheckout, submitOrder, type CheckoutIssue } from "app/actions/chec
 import { VoucherWallet } from "components/cart/voucher-wallet";
 import { ChevronDownIcon, ChevronLeftIcon, ShoppingBagIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
-import { ImportDuties } from "components/order/order-summary";
+import { ImportDuties } from "components/order/import-duties";
 import { LineComponents } from "components/order/line-components";
 import { notifyCartChanged } from "lib/cart-events";
-import Link from "next/link";
+import Link from "components/link";
 import { useRouter } from "next/navigation";
 import { ExtraFields, type ExtraValues } from "./extra-fields";
 import type { CheckoutInput, Division, Quote } from "lib/vanishop/checkout";
@@ -84,6 +85,8 @@ export function CheckoutForm({
   /** Khách đăng nhập: điền sẵn người nhận từ hồ sơ. */
   contact: { full_name: string; phone: string; email: string } | null;
 }) {
+  const href = useHref();
+  const t = useT();
   const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...contact, country_code: country }));
   const [wards, setWards] = useState<Division[]>([]);
   const [current, setQuote] = useState<Quote>(initialQuote);
@@ -134,7 +137,7 @@ export function CheckoutForm({
   useEffect(() => {
     setWards([]);
     if (!form.province_code) return;
-    fetch(`/api/address/provinces/${encodeURIComponent(form.province_code)}/wards`)
+    fetch(href(`/api/address/provinces/${encodeURIComponent(form.province_code)}/wards`))
       .then((r) => r.json() as Promise<{ data: Division[] }>)
       .then((body) => setWards(body.data ?? []))
       .catch(() => undefined);
@@ -190,7 +193,7 @@ export function CheckoutForm({
         result = await submitOrder({ ...input, expected_total: current.total.amount }, key.current);
       } catch {
         // Lỗi mạng: giữ key — gửi lại sẽ không tạo đơn thứ hai.
-        setMessage("Không gửi được đơn. Vui lòng thử lại.");
+        setMessage(t("Không gửi được đơn. Vui lòng thử lại."));
         return;
       }
       if (!result) return; // thành công: server action đã chuyển sang trang đơn
@@ -237,7 +240,7 @@ export function CheckoutForm({
       >
         <span className="flex items-center gap-2 font-medium">
           <ShoppingBagIcon className="size-4" aria-hidden />
-          {summaryOpen ? "Ẩn tóm tắt đơn hàng" : "Hiện tóm tắt đơn hàng"}
+          {summaryOpen ? t("Ẩn tóm tắt đơn hàng") : t("Hiện tóm tắt đơn hàng")}
           <ChevronDownIcon className={clsx("size-4 transition-transform", summaryOpen && "rotate-180")} aria-hidden />
         </span>
         <span className="text-base font-semibold">{current.total.formatted}</span>
@@ -257,8 +260,8 @@ export function CheckoutForm({
         <div className="ml-auto grid w-full max-w-[36rem] content-start gap-8 px-4 py-6 lg:px-10 lg:py-12">
           <FreeShippingProgress progress={extensionOf(current, "quote", "vani.promotion-rules")?.free_shipping_progress} />
           <fieldset className="grid gap-3">
-            <legend className="mb-3 text-xl font-semibold">Liên hệ</legend>
-            <Field label="Họ tên" error={issueFor("full_name")}>
+            <legend className="mb-3 text-xl font-semibold">{t("Liên hệ")}</legend>
+            <Field label={t("Họ tên")} error={issueFor("full_name")}>
               <input
                 className={field}
                 required
@@ -269,7 +272,7 @@ export function CheckoutForm({
               />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Số điện thoại" error={issueFor("phone")}>
+              <Field label={t("Số điện thoại")} error={issueFor("phone")}>
                 <input
                   className={field}
                   required
@@ -281,7 +284,7 @@ export function CheckoutForm({
                   placeholder={international ? "+1 415 555 0100" : undefined}
                 />
               </Field>
-              <Field label="Email (không bắt buộc)" error={issueFor("email")}>
+              <Field label={t("Email (không bắt buộc)")} error={issueFor("email")}>
                 <input
                   className={field}
                   maxLength={190}
@@ -294,14 +297,14 @@ export function CheckoutForm({
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={form.marketing_email} onChange={(e) => set("marketing_email", e.target.checked)} />
-              Nhận ưu đãi và tin mới qua email
+              {t("Nhận ưu đãi và tin mới qua email")}
             </label>
           </fieldset>
 
           <fieldset className="grid gap-3">
-            <legend className="mb-3 text-xl font-semibold">Địa chỉ nhận hàng</legend>
+            <legend className="mb-3 text-xl font-semibold">{t("Địa chỉ nhận hàng")}</legend>
             {countries.length > 1 ? (
-              <Field label="Quốc gia" error={issueFor("country_code")}>
+              <Field label={t("Quốc gia")} error={issueFor("country_code")}>
                 <select
                   className={field}
                   value={form.country_code}
@@ -321,12 +324,12 @@ export function CheckoutForm({
               <div className="grid gap-3 sm:grid-cols-3">
                 {(
                   [
-                    ["city", "Thành phố", 120, "address-level2", true],
-                    ["region", "Bang/Vùng", 120, "address-level1", destination?.region_required ?? false],
-                    ["postal_code", "Mã bưu chính", 16, "postal-code", destination?.postal_code_required ?? false],
+                    ["city", t("Thành phố"), 120, "address-level2", true],
+                    ["region", t("Bang/Vùng"), 120, "address-level1", destination?.region_required ?? false],
+                    ["postal_code", t("Mã bưu chính"), 16, "postal-code", destination?.postal_code_required ?? false],
                   ] as const
                 ).map(([name, label, maxLength, autoComplete, required]) => (
-                  <Field key={name} label={required ? label : `${label} (không bắt buộc)`} error={issueFor(name)}>
+                  <Field key={name} label={required ? label : t("{label} (không bắt buộc)", { label })} error={issueFor(name)}>
                     <input
                       className={field}
                       required={required}
@@ -340,14 +343,14 @@ export function CheckoutForm({
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Tỉnh/Thành phố" error={issueFor("province_code")}>
+                <Field label={t("Tỉnh/Thành phố")} error={issueFor("province_code")}>
                   <select
                     className={field}
                     required
                     value={form.province_code}
                     onChange={(e) => setForm((f) => ({ ...f, province_code: e.target.value, ward_code: "" }))}
                   >
-                    <option value="">Chọn tỉnh/thành</option>
+                    <option value="">{t("Chọn tỉnh/thành")}</option>
                     {provinces.map((p) => (
                       <option key={p.code} value={p.code}>
                         {p.name}
@@ -355,7 +358,7 @@ export function CheckoutForm({
                     ))}
                   </select>
                 </Field>
-                <Field label="Phường/Xã" error={issueFor("ward_code")}>
+                <Field label={t("Phường/Xã")} error={issueFor("ward_code")}>
                   <select
                     className={field}
                     required
@@ -363,7 +366,7 @@ export function CheckoutForm({
                     onChange={(e) => set("ward_code", e.target.value)}
                     disabled={!wards.length}
                   >
-                    <option value="">Chọn phường/xã</option>
+                    <option value="">{t("Chọn phường/xã")}</option>
                     {wards.map((w) => (
                       <option key={w.code} value={w.code}>
                         {w.name}
@@ -373,7 +376,7 @@ export function CheckoutForm({
                 </Field>
               </div>
             )}
-            <Field label="Số nhà, đường" error={issueFor("street_line")}>
+            <Field label={t("Số nhà, đường")} error={issueFor("street_line")}>
               <input
                 className={field}
                 required
@@ -386,9 +389,9 @@ export function CheckoutForm({
           </fieldset>
 
           <fieldset>
-            <legend className="mb-3 text-xl font-semibold">Phương thức vận chuyển</legend>
+            <legend className="mb-3 text-xl font-semibold">{t("Phương thức vận chuyển")}</legend>
             {current.shipping_options.length === 0 ? (
-              <p className="rounded-md bg-neutral-100 p-4 text-sm text-neutral-600">Nhập địa chỉ để xem cách giao.</p>
+              <p className="rounded-md bg-neutral-100 p-4 text-sm text-neutral-600">{t("Nhập địa chỉ để xem cách giao.")}</p>
             ) : (
               <Choices>
                 {current.shipping_options.map((option) => (
@@ -411,11 +414,11 @@ export function CheckoutForm({
           </fieldset>
 
           <fieldset>
-            <legend className="mb-1 text-xl font-semibold">Thanh toán</legend>
-            <p className="mb-3 text-sm text-neutral-500">Mọi giao dịch đều được bảo mật.</p>
+            <legend className="mb-1 text-xl font-semibold">{t("Thanh toán|trả tiền")}</legend>
+            <p className="mb-3 text-sm text-neutral-500">{t("Mọi giao dịch đều được bảo mật.")}</p>
             {current.payment_methods.length === 0 ? (
               <p className="rounded-md bg-neutral-100 p-4 text-sm text-neutral-600">
-                Cửa hàng chưa có phương thức thanh toán nào cho nơi giao này.
+                {t("Cửa hàng chưa có phương thức thanh toán nào cho nơi giao này.")}
               </p>
             ) : null}
             <Choices>
@@ -443,12 +446,14 @@ export function CheckoutForm({
             errorFor={(name) => issues.find((i) => i.field === name)?.message}
           />
 
-          <Field label="Ghi chú" error={issueFor("note")}>
+          <Field label={t("Ghi chú")} error={issueFor("note")}>
             <textarea className={field} rows={2} maxLength={500} value={form.note} onChange={(e) => set("note", e.target.value)} />
           </Field>
 
           {current.rejected_vouchers.length ? (
-            <p className="text-sm text-amber-700">Mã không dùng được: {current.rejected_vouchers.map((v) => v.code).join(", ")}</p>
+            <p className="text-sm text-amber-700">
+              {t("Mã không dùng được:")} {current.rejected_vouchers.map((v) => v.code).join(", ")}
+            </p>
           ) : null}
           {message ? (
             <p role="alert" className="text-sm text-red-600">
@@ -459,14 +464,14 @@ export function CheckoutForm({
           <div className="flex flex-col-reverse items-center gap-4 border-t border-neutral-200 pt-6 sm:flex-row sm:justify-between">
             <Link href="/gio-hang" className="flex items-center gap-1 text-sm hover:underline">
               <ChevronLeftIcon className="size-4" aria-hidden />
-              Quay lại giỏ hàng
+              {t("Quay lại giỏ hàng")}
             </Link>
             <button
               type="submit"
               disabled={pending || !current.cart_ready}
               className="w-full rounded-md bg-black px-8 py-4 font-medium text-white hover:bg-neutral-800 disabled:opacity-50 sm:w-auto"
             >
-              {pending ? "Đang đặt hàng…" : "Đặt hàng"}
+              {pending ? t("Đang đặt hàng…") : t("Đặt hàng")}
             </button>
           </div>
         </div>
@@ -487,6 +492,7 @@ function OrderSummary({
   onCodes: (codes: string[]) => void;
   wallet: React.ReactNode;
 }) {
+  const t = useT();
   const [code, setCode] = useState("");
   const [voucherMessage, setVoucherMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -507,7 +513,7 @@ function OrderSummary({
     });
 
   return (
-    <section className="grid gap-5 text-sm" aria-label="Tóm tắt đơn hàng">
+    <section className="grid gap-5 text-sm" aria-label={t("Tóm tắt đơn hàng")}>
       <ul className="grid gap-4">
         {quote.lines.map((line) => (
           <li key={line.variant_id} className="flex items-center gap-4">
@@ -526,7 +532,7 @@ function OrderSummary({
               )}
               <span
                 className="absolute -top-2 -right-2 min-w-5 rounded-full bg-neutral-600 px-1.5 text-center text-xs leading-5 font-medium text-white"
-                aria-label={`Số lượng ${line.quantity}`}
+                aria-label={t("Số lượng {quantity}", { quantity: line.quantity })}
               >
                 {line.quantity}
               </span>
@@ -551,8 +557,8 @@ function OrderSummary({
               e.preventDefault();
               if (code.trim()) apply([...codes, code]);
             }}
-            placeholder="Mã giảm giá"
-            aria-label="Mã giảm giá"
+            placeholder={t("Mã giảm giá")}
+            aria-label={t("Mã giảm giá")}
             maxLength={64}
             className="min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-3 py-2.5 outline-none focus:border-black focus:ring-1 focus:ring-black"
           />
@@ -562,7 +568,7 @@ function OrderSummary({
             onClick={() => apply([...codes, code])}
             className="rounded-md border border-neutral-300 bg-white px-4 font-medium disabled:opacity-50"
           >
-            Áp dụng
+            {t("Áp dụng")}
           </button>
         </div>
         {codes.length ? (
@@ -570,7 +576,11 @@ function OrderSummary({
             {codes.map((applied) => (
               <li key={applied} className="flex items-center gap-1 rounded bg-neutral-200 px-2 py-1 text-xs font-medium">
                 {applied}
-                <button type="button" aria-label={`Bỏ mã ${applied}`} onClick={() => apply(codes.filter((c) => c !== applied))}>
+                <button
+                  type="button"
+                  aria-label={t("Bỏ mã {code}", { code: applied })}
+                  onClick={() => apply(codes.filter((c) => c !== applied))}
+                >
                   ×
                 </button>
               </li>
@@ -586,7 +596,7 @@ function OrderSummary({
       </div>
 
       <dl className="grid grid-cols-[1fr_auto] gap-2 border-t border-neutral-200 pt-5">
-        <dt>Tạm tính</dt>
+        <dt>{t("Tạm tính")}</dt>
         <dd className="text-right">{quote.subtotal.formatted}</dd>
         {quote.adjustments.map((a) => (
           <Fragment key={`${a.type}:${a.code}`}>
@@ -604,9 +614,9 @@ function OrderSummary({
             {skipped.message}
           </dd>
         ))}
-        <dt>Phí giao</dt>
-        <dd className="text-right">{quote.shipping_fee?.formatted ?? "Nhập địa chỉ"}</dd>
-        <dt className="pt-3 text-lg font-semibold">Tổng</dt>
+        <dt>{t("Phí giao")}</dt>
+        <dd className="text-right">{quote.shipping_fee?.formatted ?? t("Nhập địa chỉ")}</dd>
+        <dt className="pt-3 text-lg font-semibold">{t("Tổng")}</dt>
         <dd className="flex items-baseline justify-end gap-2 pt-3">
           <span className="text-xs text-neutral-500">{quote.total.currency}</span>
           <span className="text-lg font-semibold" data-total={quote.total.amount}>

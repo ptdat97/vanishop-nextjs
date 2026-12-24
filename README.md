@@ -46,4 +46,6 @@ Link trong email tài khoản phải trỏ về Next: đặt ở VaniShop `VANI_
 ### Cache và SEO headless
 
 - Cấu hình VaniShop gửi webhook đến `/api/internal/revalidate` của Next.js. Dùng bí mật HMAC riêng với `VANISHOP_REVALIDATE_SECRET`, khớp `VANI_STOREFRONT_REVALIDATE_SECRET` ở Laravel. Webhook chạy qua queue, làm mới cache dữ liệu công khai khi sửa catalog, menu hoặc nội dung.
-- `/robots.txt`, `/sitemap.xml` và các phần sitemap đọc từ Storefront API. Sitemap Next.js công bố ngôn ngữ mặc định.
+- `/robots.txt`, `/sitemap.xml` và các phần sitemap đọc từ Storefront API. Sitemap gồm mọi ngôn ngữ cửa hàng bật.
+- Tiếng Anh ở `/en/…` khi `en` bật trong Admin, cùng đường dẫn với Blade (ADR-038). Mã viết theo đường dẫn và câu tiếng Việt: `proxy.ts` đổi `/en/products/x` về `app/san-pham/[slug]`, `components/link.tsx` đổi link, `localHref()` cho `redirect()`, `useHref()` cho `fetch("/api/…")`. Thêm trang thì thêm dòng ở `lib/i18n/paths.ts`; thêm chữ thì bọc `t("…")` và thêm bản dịch ở `lib/i18n/en.ts` (thiếu thì không biên dịch được, `npm test` báo chuỗi chưa bọc).
+- Ngôn ngữ mặc định của cửa hàng phải là `vi`: đường dẫn không tiền tố của Next luôn là tiếng Việt.

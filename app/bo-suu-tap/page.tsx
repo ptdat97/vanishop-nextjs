@@ -1,18 +1,24 @@
+import { pageAlternates } from "lib/i18n/metadata";
+import { getT } from "lib/i18n/server";
 import { ProductGrid } from "components/product/product-card";
 import { SUGGESTED } from "lib/catalog/screens";
 import { getCollections, listProducts } from "lib/vanishop/catalog";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "components/link";
 
-export const metadata: Metadata = { title: "Bộ sưu tập", alternates: { canonical: "/bo-suu-tap" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Bộ sưu tập"), ...(await pageAlternates("/bo-suu-tap")) };
+}
 
 /** Tất cả bộ sưu tập (`GET /collections`) và sản phẩm gợi ý, như trang Blade. */
 export default async function CollectionsPage() {
+  const t = await getT();
   const [collections, suggested] = await Promise.all([getCollections(), listProducts({ per_page: SUGGESTED })]);
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8">
       <div>
-        <h1 className="mb-6 text-2xl font-semibold">Bộ sưu tập</h1>
+        <h1 className="mb-6 text-2xl font-semibold">{t("Bộ sưu tập")}</h1>
         {collections.length ? (
           <ul className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {collections.map((collection) => (
@@ -38,12 +44,12 @@ export default async function CollectionsPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-neutral-600">Chưa có bộ sưu tập.</p>
+          <p className="text-neutral-600">{t("Chưa có bộ sưu tập.")}</p>
         )}
       </div>
       {suggested.data.length ? (
         <section>
-          <h2 className="mb-4 text-xl font-semibold">Có thể bạn thích</h2>
+          <h2 className="mb-4 text-xl font-semibold">{t("Có thể bạn thích")}</h2>
           <ProductGrid products={suggested.data} />
         </section>
       ) : null}

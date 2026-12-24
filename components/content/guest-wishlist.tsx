@@ -1,5 +1,6 @@
 "use client";
 
+import { useHref, useT } from "lib/i18n/client";
 import { ProductCard } from "components/product/product-card";
 import { readLocalWishlist, toggleWishlist, writeLocalWishlist } from "lib/catalog/wishlist-local";
 import type { ProductCard as Card } from "lib/vanishop/catalog";
@@ -10,6 +11,8 @@ import { useEffect, useState } from "react";
  * (`GET /products?ids=` qua BFF) — như trang `guest` của plugin `vani.wishlist`. Mẫu không còn bán thì không hiện.
  */
 export function GuestWishlist() {
+  const href = useHref();
+  const t = useT();
   const [cards, setCards] = useState<Card[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -20,7 +23,7 @@ export function GuestWishlist() {
       return;
     }
     setFailed(false);
-    fetch(`/api/products/cards?ids=${ids.join(",")}`)
+    fetch(href(`/api/products/cards?ids=${ids.join(",")}`))
       .then((response) =>
         response.ok ? (response.json() as Promise<{ data: Card[] }>) : Promise.reject(new Error(String(response.status))),
       )
@@ -35,15 +38,15 @@ export function GuestWishlist() {
   if (failed) {
     return (
       <p role="alert" className="text-sm text-red-600">
-        Không tải được danh sách.{" "}
+        {t("Không tải được danh sách.")}{" "}
         <button type="button" onClick={load} className="underline">
-          Thử lại
+          {t("Thử lại")}
         </button>
       </p>
     );
   }
-  if (cards === null) return <p className="text-neutral-500">Đang tải…</p>;
-  if (cards.length === 0) return <p className="text-neutral-600">Chưa có sản phẩm yêu thích.</p>;
+  if (cards === null) return <p className="text-neutral-500">{t("Đang tải…")}</p>;
+  if (cards.length === 0) return <p className="text-neutral-600">{t("Chưa có sản phẩm yêu thích.")}</p>;
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4" aria-live="polite">
       {cards.map((card) => (
@@ -57,7 +60,7 @@ export function GuestWishlist() {
               setCards((current) => (current ?? []).filter((c) => c.id !== card.id));
             }}
           >
-            Bỏ khỏi yêu thích
+            {t("Bỏ khỏi yêu thích")}
           </button>
         </li>
       ))}

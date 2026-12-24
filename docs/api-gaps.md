@@ -95,7 +95,7 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
   | Mọi email marketing                  | `/huy-nhan-tin/{token}`                      | Mở link chưa huỷ; bấm nút mới huỷ                             |
   | Quy trình tự động (biến `order_url`) | `/tai-khoan/don-hang/{id}`                   | Chưa đăng nhập → trang đăng nhập, giữ đường quay lại đúng đơn |
 
-- Mẫu đơn hàng, giao hàng và điểm thưởng không có link. Cửa hàng chỉ chạy `vi`; bật thêm `en` thì link email thành `/en/…`, Next chưa có (N6).
+- Mẫu đơn hàng, giao hàng và điểm thưởng không có link. Bật thêm `en` thì link email thành `/en/…`; Next có từ N6 (2026-12-24).
 - Cần nhớ khi vận hành: URL viết tay trong mẫu tuỳ chỉnh không tự đổi theo storefront. Ở production, origin storefront phải có trong `vanishop.storefront.allowed_origins` (hoặc `VANI_STOREFRONT_URL`), nếu không link trỏ về host VaniShop — `vani:security:check` báo `url_unapproved`. Chưa thử gửi qua SMTP/Zalo thật.
 
 ### G8 — Link trong response là URL tuyệt đối theo host của VaniShop
@@ -521,6 +521,16 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 - Đề xuất: plugin công bố kết quả của `FreeShippingProgress::forPresented()` qua enricher `cart` (`extensions["vani.promotion-rules"].free_shipping_progress`, null khi tắt). Báo giá chưa có enricher, nên cần thêm resource `quote` hoặc chỉ làm ở giỏ.
 - Đã sửa: enricher `cart` (lệnh xem giỏ) và resource mới `quote` có `extensions["vani.promotion-rules"].free_shipping_progress{remaining, percent, achieved, message, color}`, theo công tắc và câu chữ Admin; slot Blade in cùng dữ liệu. Next: `components/order/free-shipping-progress.tsx`; `promotion_hints` chỉ còn hiện gợi ý giảm tiền hàng. Bằng chứng: `PromotionRulesPluginTest` (G52), `tests/contract/cart-checkout.test.ts` (G52).
 
+### G53 — Nội dung của `vani.cms` và `vani.lookbook` không cho biết ngôn ngữ đã dịch và slug từng ngôn ngữ
+
+- Mức / Trạng thái / Giai đoạn: minor / **Open** / N6
+- Endpoint: `GET /x/vani-cms/posts/{slug}`, `/categories`, `/pages/{slug}`, `GET /x/vani-lookbook/lookbooks/{slug}`
+- Kỳ vọng: có `slugs` và `locales` như sản phẩm, danh mục, bộ sưu tập. Blade khai báo hreflang và `noindex` từ `slugIn()` và `translatedLocales()`.
+- Thực tế: response chỉ có `slug`, `url` của ngôn ngữ đang xem. Next không biết bản tiếng Anh đã dịch hay đang hiện bản tiếng Việt, cũng không biết slug ở ngôn ngữ kia. Mở slug tiếng Anh với `X-Vani-Locale: vi` trả 404.
+- Tạm thời trong Next: các trang này chỉ có canonical tự trỏ, không hreflang, không `noindex` khi chưa dịch. Đổi từ tiếng Anh sang tiếng Việt thì bài viết và chuyên mục về `/tin-tuc`, trang nội dung về trang chủ; chuyên mục đổi sang tiếng Anh về `/en/news`.
+- Đề xuất: thêm `slugs` (ngôn ngữ → slug) và `locales` vào bài viết, chuyên mục, trang nội dung và chi tiết lookbook, lấy từ hai hàm trên. Chỉ thêm trường, không phá hợp đồng v1.
+- Test: `it.fails("GAP-G53…")` trong `tests/contract/locale.test.ts`.
+
 ## Đợt đồng bộ 2026-12-18 (Core 0.5.199 → 0.5.248 + "Chưa phát hành", vanishop `4423d302`)
 
 Đã theo trong Next: token Sanctum (ADR-057), `email` trong link đặt lại mật khẩu / xác minh email, bỏ `meta.dropped_vouchers`, `GET /collections`, `responsive_image`, `label_image_url`, `extra_fields[].min`, plugin `vani.loyalty`. Rà mọi GET công khai của Core và plugin nội dung: ngoài G44, G45 không còn trường ngoài schema (G43–G47 đã sửa ở Core cùng ngày, đã đồng bộ lại).
@@ -540,4 +550,10 @@ Mọi trang đọc cookie "Giao đến" nên render theo request; cache dữ li�
 - Next, đã sửa: ngày giờ in theo giờ cửa hàng thay vì múi giờ máy chủ; `recent_on_cart` ở trang giỏ; `promotion_hints` ở giỏ và thanh toán.
 - Đã rà: mọi URL tiếng Việt của Blade có trong Next (link huỷ nhận tin dùng `/huy-nhan-tin/{token}`); 76 trang không có link hỏng hay lỗi console. Thêm test cho `/robots`, `/sitemap`, `/payments/{gateway}/return`.
 - Next không gọi `GET /payments/{payment}` và `POST /me/orders/{order}/cancel`: trang đơn đọc `order.payment`, huỷ đơn qua `/orders/{order}/cancel` (G38).
-- G51, G52 đã sửa ở Core cùng ngày. Còn lại: URL `/en` (N6).
+- G51, G52 đã sửa ở Core cùng ngày.
+
+### N6: trang `/en` (2026-12-24, vanishop `6b174b20`)
+
+- Kiểm trên bản sao của vanishop bật `vi,en`, thêm bản dịch thử cho hai sản phẩm, một danh mục, một bộ sưu tập, một bài viết: 79 đường dẫn `/en` không có link hỏng, không có link rời `/en`, không còn chữ giao diện tiếng Việt.
+- Nội dung chưa dịch hiện bản tiếng Việt kèm `noindex` như Blade. Mục menu nhập tay (`/lookbook`) API trả nguyên, Next tự thêm `/en`.
+- Gap mới: G53.

@@ -5,7 +5,7 @@ import { MenuLink } from "components/layout/menu-link";
 import { ProductGrid } from "components/product/product-card";
 import { isKnownBlock, type HomeBlock, type UnknownBlock } from "lib/vanishop/blocks";
 import { toStorefrontHref } from "lib/vanishop/links";
-import Link from "next/link";
+import Link from "components/link";
 import { HeroVideo } from "./hero-video";
 import { ProductTabs } from "./product-tabs";
 

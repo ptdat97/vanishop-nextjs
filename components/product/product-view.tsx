@@ -1,5 +1,7 @@
 "use client";
 
+import type { MessageKey } from "lib/i18n/translate";
+import { useT } from "lib/i18n/client";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
@@ -37,7 +39,7 @@ export type PdpProduct = Omit<VariantProduct, "variants" | "media"> & {
   media: { gallery: Media[] };
 };
 
-const AVAILABILITY: Record<string, string> = { in_stock: "Còn hàng", low_stock: "Sắp hết hàng", out_of_stock: "Hết hàng" };
+const AVAILABILITY: Record<string, MessageKey> = { in_stock: "Còn hàng", low_stock: "Sắp hết hàng", out_of_stock: "Hết hàng" };
 
 /**
  * Ảnh + bộ chọn biến thể + giá theo SKU. Mọi con số (giá, tồn) lấy từ API; ở đây chỉ ghép lựa chọn với SKU.
@@ -56,6 +58,7 @@ export function ProductView({
   /** Ô liên hệ của plugin `vani.back-in-stock`; null khi plugin tắt. */
   backInStock: ContactChannels | null;
 }) {
+  const t = useT();
   const pathname = usePathname();
   const [selection, setSelection] = useState<Selection>(() => initialSelection(product, sku));
   const variant = resolveVariant(product, selection) as PdpVariant | null;
@@ -105,7 +108,7 @@ export function ProductView({
                 <button
                   type="button"
                   onClick={() => setActive(index)}
-                  aria-label={`Ảnh ${index + 1}`}
+                  aria-label={t("Ảnh {number}", { number: index + 1 })}
                   aria-current={index === active}
                   className={`h-20 w-14 overflow-hidden rounded border ${index === active ? "border-black" : "border-transparent"}`}
                 >
@@ -126,7 +129,10 @@ export function ProductView({
               <span>{memberVariantPrice.formatted}</span>
               {variant?.price ? <s className="text-base font-normal text-neutral-400">{variant.price.amount.formatted}</s> : null}
             </p>
-            <p className="text-xs text-emerald-700">Giá thành viên{member?.group ? ` (${member.group})` : ""}</p>
+            <p className="text-xs text-emerald-700">
+              {t("Giá thành viên")}
+              {member?.group ? ` (${member.group})` : ""}
+            </p>
           </div>
         ) : product.price_hidden ? (
           <PriceRange price={memberRange ?? null} hidden={!memberRange} size="lg" />
@@ -158,7 +164,13 @@ export function ProductView({
                       type="button"
                       onClick={() => choose(option.code, value.id)}
                       aria-pressed={selected}
-                      title={state === "out_of_stock" ? `${label} — hết hàng` : state === "unavailable" ? `${label} — không có` : label}
+                      title={
+                        state === "out_of_stock"
+                          ? t("{label} — hết hàng", { label })
+                          : state === "unavailable"
+                            ? t("{label} — không có", { label })
+                            : label
+                      }
                       className={
                         image
                           ? `w-12 overflow-hidden rounded ${base} ${faded}`
@@ -186,12 +198,14 @@ export function ProductView({
 
         <p className="text-sm text-neutral-600">
           {notSoldHere
-            ? `Chưa bán ở ${shipTo ?? "nơi giao đang chọn"}`
+            ? shipTo
+              ? t("Chưa bán ở {place}", { place: shipTo })
+              : t("Chưa bán ở nơi giao đang chọn")
             : variant
-              ? availability
-                ? AVAILABILITY[availability]
+              ? availability && AVAILABILITY[availability]
+                ? t(AVAILABILITY[availability])
                 : null
-              : "Chọn đủ tuỳ chọn để xem tình trạng"}
+              : t("Chọn đủ tuỳ chọn để xem tình trạng")}
           {variant ? <span className="ml-2 text-neutral-400">SKU {variant.sku}</span> : null}
         </p>
 
@@ -209,13 +223,15 @@ export function ProductView({
           }
           disabledReason={
             product.price_hidden && !member
-              ? "Đăng nhập để mua"
+              ? t("Đăng nhập để mua")
               : variant === null
-                ? "Chọn đủ tuỳ chọn"
+                ? t("Chọn đủ tuỳ chọn")
                 : notSoldHere
-                  ? `Chưa bán ở ${shipTo ?? "nơi giao đang chọn"}`
+                  ? shipTo
+                    ? t("Chưa bán ở {place}", { place: shipTo })
+                    : t("Chưa bán ở nơi giao đang chọn")
                   : !canBuy
-                    ? "Hết hàng"
+                    ? t("Hết hàng")
                     : null
           }
         />

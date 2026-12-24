@@ -1,14 +1,20 @@
+import { pageAlternates } from "lib/i18n/metadata";
+import { getT } from "lib/i18n/server";
 import { getBrands } from "lib/vanishop/catalog";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "components/link";
 
-export const metadata: Metadata = { title: "Thương hiệu" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Thương hiệu"), ...(await pageAlternates("/thuong-hieu")) };
+}
 
 export default async function BrandsPage() {
+  const t = await getT();
   const brands = await getBrands();
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold">Thương hiệu</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{t("Thương hiệu")}</h1>
       <ul className="grid grid-cols-2 gap-6 md:grid-cols-4">
         {brands.map((brand) => (
           <li key={brand.id}>

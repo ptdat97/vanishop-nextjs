@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "lib/i18n/client";
 import { savedContactAction, waitForStockAction } from "app/actions/back-in-stock";
 import type { FormResult } from "lib/action-result";
 import type { ContactChannels } from "lib/vanishop/back-in-stock";
@@ -7,6 +8,7 @@ import { useEffect, useState, useTransition } from "react";
 
 /** Form "Báo khi có hàng lại" của plugin `vani.back-in-stock` cho SKU đang chọn (đặt `key` theo SKU). */
 export function BackInStockForm({ variantId, label, channels }: { variantId: number; label: string; channels: ContactChannels }) {
+  const t = useT();
   const [contact, setContact] = useState({ email: "", phone: "" });
   const [result, setResult] = useState<FormResult | null>(null);
   const [pending, start] = useTransition();
@@ -30,7 +32,7 @@ export function BackInStockForm({ variantId, label, channels }: { variantId: num
   return (
     <section aria-labelledby="back-in-stock-title" data-plugin="vani.back-in-stock" className="grid gap-3 rounded-lg border p-4 text-sm">
       <h2 id="back-in-stock-title" className="font-medium">
-        Báo khi {label ? `${label} ` : ""}có hàng lại
+        {label ? t("Báo khi {label} có hàng lại", { label }) : t("Báo khi có hàng lại")}
       </h2>
       {result?.ok ? (
         <p role="status">{result.message}</p>
@@ -43,10 +45,10 @@ export function BackInStockForm({ variantId, label, channels }: { variantId: num
             start(async () => setResult(await waitForStockAction(variantId, form)));
           }}
         >
-          <p className="text-neutral-600">Để lại liên hệ, chúng tôi gửi một tin duy nhất khi có hàng.</p>
+          <p className="text-neutral-600">{t("Để lại liên hệ, chúng tôi gửi một tin duy nhất khi có hàng.")}</p>
           {channels.email ? (
             <label className="grid gap-1">
-              Email
+              {t("Email")}
               <input
                 name="email"
                 type="email"
@@ -61,7 +63,7 @@ export function BackInStockForm({ variantId, label, channels }: { variantId: num
           ) : null}
           {channels.phone ? (
             <label className="grid gap-1">
-              Số điện thoại
+              {t("Số điện thoại")}
               <input
                 name="phone"
                 type="tel"
@@ -75,7 +77,7 @@ export function BackInStockForm({ variantId, label, channels }: { variantId: num
             </label>
           ) : null}
           {channels.email && channels.phone ? (
-            <p className="text-xs text-neutral-500">Nhập email hoặc số điện thoại, không cần cả hai.</p>
+            <p className="text-xs text-neutral-500">{t("Nhập email hoặc số điện thoại, không cần cả hai.")}</p>
           ) : null}
           {error ? (
             <p role="alert" className="text-red-600">
@@ -83,7 +85,7 @@ export function BackInStockForm({ variantId, label, channels }: { variantId: num
             </p>
           ) : null}
           <button type="submit" disabled={pending} className="rounded-full border border-black px-6 py-2.5 disabled:opacity-50">
-            Báo tôi khi có hàng
+            {t("Báo tôi khi có hàng")}
           </button>
         </form>
       )}

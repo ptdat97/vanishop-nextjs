@@ -1,10 +1,12 @@
+import { getT } from "lib/i18n/server";
 import { BundleForm } from "components/content/bundle-form";
 import { PriceRange } from "components/product/price";
 import type { Bundle } from "lib/vanishop/content";
-import Link from "next/link";
+import Link from "components/link";
 
 /** Một combo (`vani-bundles::bundle`): ảnh, món, giá trọn bộ và form chọn phân loại — dùng ở `/combo` và trang sản phẩm. */
-export function BundleCard({ bundle, heading: Heading = "h2" }: { bundle: Bundle; heading?: "h2" | "h3" }) {
+export async function BundleCard({ bundle, heading: Heading = "h2" }: { bundle: Bundle; heading?: "h2" | "h3" }) {
+  const t = await getT();
   return (
     <section className="rounded-lg border p-5" aria-label={bundle.name} data-bundle={bundle.id}>
       {bundle.image_url ? (
@@ -13,7 +15,9 @@ export function BundleCard({ bundle, heading: Heading = "h2" }: { bundle: Bundle
       ) : null}
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <Heading className="text-lg font-medium">{bundle.name}</Heading>
-        <span className="rounded bg-black px-2 py-0.5 text-xs text-white">Tiết kiệm {bundle.discount_percent}%</span>
+        <span className="rounded bg-black px-2 py-0.5 text-xs text-white">
+          {t("Tiết kiệm {amount}", { amount: `${bundle.discount_percent}%` })}
+        </span>
       </div>
       {bundle.description ? <p className="mb-4 text-sm text-neutral-600">{bundle.description}</p> : null}
       <ul className="mb-2 grid gap-3">
@@ -50,10 +54,12 @@ export function BundleCard({ bundle, heading: Heading = "h2" }: { bundle: Bundle
       >
         {bundle.total ? (
           <p className="text-sm">
-            <span className="text-neutral-500">Trọn bộ từ </span>
+            <span className="text-neutral-500">{t("Trọn bộ từ")} </span>
             <span className="text-lg font-medium tabular-nums">{bundle.total.formatted}</span>
             {bundle.compare_at ? <s className="ms-1 text-neutral-500 tabular-nums">{bundle.compare_at.formatted}</s> : null}
-            {bundle.saving ? <span className="block text-xs text-neutral-500">Tiết kiệm {bundle.saving.formatted}</span> : null}
+            {bundle.saving ? (
+              <span className="block text-xs text-neutral-500">{t("Tiết kiệm {amount}", { amount: bundle.saving.formatted })}</span>
+            ) : null}
           </p>
         ) : (
           <span />

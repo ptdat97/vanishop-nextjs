@@ -1,8 +1,9 @@
 "use client";
 
+import { useHref, useT } from "lib/i18n/client";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import Form from "next/form";
-import Link from "next/link";
+import Link from "components/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
@@ -12,7 +13,9 @@ type Suggestions = { products: Suggestion[]; categories: Suggestion[]; brands: S
 const EMPTY: Suggestions = { products: [], categories: [], brands: [] };
 
 /** Ô tìm kiếm gửi tới /tim-kiem (cùng scheme URL với Blade — PLAN D2); gợi ý qua BFF `/api/search/suggestions`. */
-export default function Search({ placeholder }: { placeholder: string }) {
+export default function Search() {
+  const href = useHref();
+  const t = useT();
   const searchParams = useSearchParams();
   const [q, setQ] = useState(searchParams?.get("q") ?? "");
   const [open, setOpen] = useState(false);
@@ -27,7 +30,7 @@ export default function Search({ placeholder }: { placeholder: string }) {
     }
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      fetch(`/api/search/suggestions?q=${encodeURIComponent(term)}`, { signal: controller.signal })
+      fetch(href(`/api/search/suggestions?q=${encodeURIComponent(term)}`), { signal: controller.signal })
         .then((r) => r.json() as Promise<{ data: Suggestions }>)
         .then((body) => setResult(body.data ?? EMPTY))
         .catch(() => undefined);
@@ -36,16 +39,16 @@ export default function Search({ placeholder }: { placeholder: string }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q]);
+  }, [q, href]);
 
   const groups = [
-    { label: "Sản phẩm", items: result.products },
-    { label: "Danh mục", items: result.categories },
-    { label: "Thương hiệu", items: result.brands },
+    { label: t("Sản phẩm"), items: result.products },
+    { label: t("Danh mục"), items: result.categories },
+    { label: t("Thương hiệu"), items: result.brands },
   ].filter((g) => g.items.length > 0);
 
   return (
-    <Form action="/tim-kiem" className="relative w-full max-w-[550px] lg:w-80 xl:w-full" onSubmit={() => setOpen(false)}>
+    <Form action={href("/tim-kiem")} className="relative w-full max-w-[550px] lg:w-80 xl:w-full" onSubmit={() => setOpen(false)}>
       <input
         type="text"
         name="q"
@@ -57,7 +60,7 @@ export default function Search({ placeholder }: { placeholder: string }) {
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-        placeholder={placeholder}
+        placeholder={t("Tìm sản phẩm…")}
         autoComplete="off"
         role="combobox"
         aria-expanded={open && groups.length > 0}
@@ -93,11 +96,12 @@ export default function Search({ placeholder }: { placeholder: string }) {
   );
 }
 
-export function SearchSkeleton({ placeholder }: { placeholder: string }) {
+export function SearchSkeleton() {
+  const t = useT();
   return (
     <form className="relative w-full max-w-[550px] lg:w-80 xl:w-full">
       <input
-        placeholder={placeholder}
+        placeholder={t("Tìm sản phẩm…")}
         className="w-full rounded-lg border bg-white px-4 py-2 text-sm text-black placeholder:text-neutral-500"
       />
       <div className="absolute top-0 right-0 mr-3 flex h-full items-center">

@@ -1,3 +1,4 @@
+import { getT } from "lib/i18n/server";
 import { getTracking } from "lib/vanishop/tracking";
 import Script from "next/script";
 
@@ -6,6 +7,7 @@ import Script from "next/script";
  * (`[data-vani-consent]`, hiện khi khách chưa chọn). Chưa cấu hình mã hoặc plugin tắt → không in gì.
  */
 export async function TrackingScripts() {
+  const t = await getT();
   const tracking = await getTracking();
   if (!tracking?.config || !tracking.script_url) return null;
   // `<` thoát thành < để chuỗi cấu hình không đóng được thẻ script.
@@ -19,16 +21,16 @@ export async function TrackingScripts() {
           data-vani-consent=""
           hidden
           role="region"
-          aria-label="Đồng ý cookie"
+          aria-label={t("Đồng ý cookie")}
           className="fixed inset-x-0 bottom-0 z-50 border-t bg-white p-4 text-sm shadow-lg"
         >
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3">
             <p className="flex-1">{tracking.consent_text}</p>
             <button type="button" data-vani-consent-deny="" className="rounded border px-3 py-1.5">
-              Từ chối
+              {t("Từ chối")}
             </button>
             <button type="button" data-vani-consent-accept="" className="rounded bg-black px-3 py-1.5 text-white">
-              Đồng ý
+              {t("Đồng ý")}
             </button>
           </div>
         </div>

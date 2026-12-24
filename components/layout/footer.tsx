@@ -1,5 +1,7 @@
-import { messagesFor } from "lib/messages";
-import { getMenu, themeSettings, type Store } from "lib/vanishop/store";
+import { Suspense } from "react";
+import { LanguageSwitcher } from "./language-switcher";
+import { getT } from "lib/i18n/server";
+import { getMenu, storeLanguages, themeSettings, type Store } from "lib/vanishop/store";
 import { getShipTo } from "lib/vanishop/market";
 import { MenuLink } from "./menu-link";
 import { ShipToSelect } from "./ship-to";
@@ -14,11 +16,11 @@ const SOCIAL = [
 ] as const;
 
 export async function Footer({ store }: { store: Store }) {
-  const locale = store.locale.current;
-  const t = messagesFor(locale);
+  const t = await getT();
   // Chỉ dựng các cột menu mà theme khai báo trong `menu_locations`.
   const locations = FOOTER_COLUMNS.filter((code) => store.menu_locations.some((l) => l.code === code));
-  const [shipTo, ...columns] = await Promise.all([getShipTo(), ...locations.map((code) => getMenu(code, locale))]);
+  const [shipTo, ...columns] = await Promise.all([getShipTo(), ...locations.map((code) => getMenu(code))]);
+  const languages = storeLanguages(store);
   const settings = themeSettings(store).footer ?? {};
   const payments = (settings.payment_methods ?? "")
     .split("\n")
@@ -45,7 +47,7 @@ export async function Footer({ store }: { store: Store }) {
           ) : null,
         )}
         <div className="grid content-start gap-2 md:col-start-5">
-          <p className="font-medium text-black">{t.contact}</p>
+          <p className="font-medium text-black">{t("Liên hệ")}</p>
           {settings.contact_phone ? <a href={`tel:${settings.contact_phone.replace(/\s+/g, "")}`}>{settings.contact_phone}</a> : null}
           {settings.contact_email ? <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a> : null}
           {settings.contact_address ? <p>{settings.contact_address}</p> : null}
@@ -62,19 +64,24 @@ export async function Footer({ store }: { store: Store }) {
           </ul>
           {payments.length ? (
             <>
-              <p className="mt-2 font-medium text-black">{t.payment_methods}</p>
+              <p className="mt-2 font-medium text-black">{t("Thanh toán|trả tiền")}</p>
               <p>{payments.join(" · ")}</p>
             </>
           ) : null}
         </div>
       </div>
-      {settings.copyright || shipTo.options.length > 1 ? (
+      {settings.copyright || shipTo.options.length > 1 || languages.length > 1 ? (
         <div className="border-t border-neutral-200 py-6">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 md:px-4">
             <p>{settings.copyright}</p>
-            {shipTo.options.length > 1 && shipTo.current ? (
-              <ShipToSelect options={shipTo.options} current={shipTo.current.country} label={t.ship_to} />
-            ) : null}
+            <div className="flex flex-wrap items-center gap-6">
+              <Suspense fallback={null}>
+                <LanguageSwitcher languages={languages} />
+              </Suspense>
+              {shipTo.options.length > 1 && shipTo.current ? (
+                <ShipToSelect options={shipTo.options} current={shipTo.current.country} label={t("Giao đến")} />
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}

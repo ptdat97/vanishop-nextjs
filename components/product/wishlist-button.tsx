@@ -1,8 +1,9 @@
 "use client";
 
+import { useHref, useT } from "lib/i18n/client";
 import { mergeWishlistAction, setWishlistedAction } from "app/actions/account";
 import { readLocalWishlist, toggleWishlist, writeLocalWishlist } from "lib/catalog/wishlist-local";
-import Link from "next/link";
+import Link from "components/link";
 import { useEffect, useState, useTransition } from "react";
 
 type State = { signedIn: boolean; ids: number[] };
@@ -13,12 +14,14 @@ type State = { signedIn: boolean; ids: number[] };
  * cache chung nên trạng thái hỏi sau qua BFF.
  */
 export function WishlistButton({ productId }: { productId: number }) {
+  const href = useHref();
+  const t = useT();
   const [state, setState] = useState<State | undefined>(undefined);
   const [pending, start] = useTransition();
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/account/wishlist", { cache: "no-store" })
+    fetch(href("/api/account/wishlist"), { cache: "no-store" })
       .then((response) => (response.ok ? (response.json() as Promise<{ ids: number[] | null }>) : { ids: null }))
       .catch(() => ({ ids: null }))
       .then(async ({ ids }) => {
@@ -34,7 +37,7 @@ export function WishlistButton({ productId }: { productId: number }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [href]);
 
   if (state === undefined) return null;
   const saved = state.ids.includes(productId);
@@ -58,11 +61,11 @@ export function WishlistButton({ productId }: { productId: number }) {
         }
         className="rounded-full border px-4 py-2 text-sm disabled:opacity-50"
       >
-        {saved ? "♥ Đã yêu thích" : "♡ Yêu thích"}
+        {saved ? t("♥ Đã yêu thích") : t("♡ Yêu thích")}
       </button>
       {!state.signedIn && saved ? (
         <Link href="/yeu-thich" className="text-xs text-neutral-500 underline">
-          Xem danh sách yêu thích
+          {t("Xem danh sách yêu thích")}
         </Link>
       ) : null}
     </div>

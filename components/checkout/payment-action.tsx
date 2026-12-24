@@ -1,3 +1,4 @@
+import { getLocale, getT } from "lib/i18n/server";
 import { storeDateTime } from "lib/catalog/date";
 import type { Payment } from "lib/vanishop/checkout";
 import { PaymentRetry } from "./payment-retry";
@@ -8,9 +9,10 @@ import { PaymentRetry } from "./payment-retry";
  * `redirect`: khách sang cổng; cổng trả về endpoint Storefront API của VaniShop, VaniShop chuyển về `/don-hang/{id}?thanh-toan=…`
  * của storefront này (G1, Core 0.5.164).
  */
-export function PaymentAction({ payment, orderNumber }: { payment: Payment; orderNumber: string }) {
+export async function PaymentAction({ payment, orderNumber }: { payment: Payment; orderNumber: string }) {
+  const t = await getT();
   if (payment.status === "paid") {
-    return <p className="rounded bg-emerald-50 px-4 py-2 text-sm text-emerald-800">Đã nhận thanh toán.</p>;
+    return <p className="rounded bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{t("Đã nhận thanh toán.")}</p>;
   }
   const action = payment.action;
   if (payment.retryable && (payment.status === "failed" || !action)) {
@@ -22,10 +24,12 @@ export function PaymentAction({ payment, orderNumber }: { payment: Payment; orde
     if (!action.url?.startsWith("https://")) return null;
     return (
       <section className="grid gap-3 rounded border p-4 text-sm">
-        <h2 className="font-semibold">Thanh toán {payment.amount?.formatted}</h2>
-        <p className="text-neutral-600">Bạn sẽ được chuyển sang trang của cổng thanh toán, xong sẽ quay lại đơn {orderNumber}.</p>
+        <h2 className="font-semibold">{t("Thanh toán {amount}", { amount: payment.amount?.formatted ?? "" })}</h2>
+        <p className="text-neutral-600">
+          {t("Bạn sẽ được chuyển sang trang của cổng thanh toán, xong sẽ quay lại đơn {number}.", { number: orderNumber })}
+        </p>
         <a href={action.url} className="justify-self-start rounded-full bg-black px-6 py-2.5 text-white">
-          Đến cổng thanh toán
+          {t("Đến cổng thanh toán")}
         </a>
       </section>
     );
@@ -33,10 +37,10 @@ export function PaymentAction({ payment, orderNumber }: { payment: Payment; orde
 
   return (
     <section className="grid gap-3 rounded border p-4 text-sm">
-      <h2 className="font-semibold">Thanh toán {payment.amount?.formatted}</h2>
+      <h2 className="font-semibold">{t("Thanh toán {amount}", { amount: payment.amount?.formatted ?? "" })}</h2>
       {action.type === "qr" && action.qr?.startsWith("https://") ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={action.qr} alt={`Mã QR thanh toán đơn ${orderNumber}`} className="h-56 w-56" />
+        <img src={action.qr} alt={t("Mã QR thanh toán đơn {orderNumber}", { orderNumber })} className="h-56 w-56" />
       ) : null}
       {action.instructions ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -48,7 +52,9 @@ export function PaymentAction({ payment, orderNumber }: { payment: Payment; orde
           ))}
         </dl>
       ) : null}
-      {payment.expires_at ? <p className="text-neutral-500">Hạn thanh toán: {storeDateTime(payment.expires_at)}</p> : null}
+      {payment.expires_at ? (
+        <p className="text-neutral-500">{t("Hạn thanh toán: {date}", { date: storeDateTime(payment.expires_at, await getLocale()) })}</p>
+      ) : null}
     </section>
   );
 }

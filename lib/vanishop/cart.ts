@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getT } from "lib/i18n/server";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { clientOf, storefrontApi, unwrap } from "./client";
@@ -161,7 +162,7 @@ export async function setVouchers(codes: string[]): Promise<{ cart: Cart; reject
 
 async function requireCart(): Promise<CartRef> {
   const ref = await cartRef();
-  if (!ref) throw new VaniApiError(404, "cart.not_found", "Giỏ hàng không còn.");
+  if (!ref) throw new VaniApiError(404, "cart.not_found", (await getT())("Giỏ hàng không còn."));
   return ref;
 }
 

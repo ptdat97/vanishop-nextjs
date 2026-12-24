@@ -1,5 +1,5 @@
 import { isExternalHref } from "lib/vanishop/links";
-import Link from "next/link";
+import Link from "components/link";
 import type { ReactNode } from "react";
 
 /** Link của menu: đường dẫn nội bộ dùng next/link, link ngoài mở bằng thẻ a. Mục không có link chỉ là nhãn. */

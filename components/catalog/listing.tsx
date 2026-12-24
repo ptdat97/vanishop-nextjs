@@ -1,3 +1,4 @@
+import { getT } from "lib/i18n/server";
 import { clientOf } from "lib/vanishop/client";
 import { headers } from "next/headers";
 import { ProductGrid } from "components/product/product-card";
@@ -32,6 +33,7 @@ export async function Listing({
   /** Từ khoá tìm kiếm → sự kiện `search`. */
   searchTerm?: string;
 }) {
+  const t = await getT();
   const query = { ...toListingQuery(params), ...scope } as ProductQuery;
   const client = query.q ? clientOf(await headers()) : undefined;
   const [list, store] = await Promise.all([listProducts(query, locale, client), getStore(locale)]);
@@ -58,13 +60,13 @@ export async function Listing({
         </aside>
         <div>
           <div className="mb-4 flex items-center justify-between">
-            <p className="text-sm text-neutral-500">{meta.total} sản phẩm</p>
+            <p className="text-sm text-neutral-500">{t("{total} sản phẩm", { total: meta.total })}</p>
             <SortLinks pathname={pathname} params={params} sortableByPrice={sortableByPrice} />
           </div>
           {list.data.length ? (
             <ProductGrid products={list.data} />
           ) : (
-            <p className="py-16 text-center text-neutral-500">Không có sản phẩm phù hợp.</p>
+            <p className="py-16 text-center text-neutral-500">{t("Không có sản phẩm phù hợp.")}</p>
           )}
           <Pagination pathname={pathname} params={params} page={meta.page} perPage={meta.per_page} total={meta.total} />
         </div>

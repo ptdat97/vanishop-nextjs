@@ -1,11 +1,13 @@
-import Link from "next/link";
+import { getT } from "lib/i18n/server";
+import Link from "components/link";
 
 export type Crumb = { name: string; href?: string };
 
 /** Breadcrumb hiển thị; JSON-LD `BreadcrumbList` đến từ `seo.json_ld` của VaniShop (`SeoJsonLd`). */
-export function Breadcrumb({ items }: { items: Crumb[] }) {
+export async function Breadcrumb({ items }: { items: Crumb[] }) {
+  const t = await getT();
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-neutral-500">
+    <nav aria-label={t("Breadcrumb")} className="mb-4 text-sm text-neutral-500">
       <ol className="flex flex-wrap gap-1">
         {items.map((item, index) => (
           <li key={index} className="flex gap-1">

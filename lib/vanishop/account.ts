@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getT, localHref } from "lib/i18n/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -25,7 +26,7 @@ export type DeletionCheck = Json<"/me/delete", "get", 200>["data"];
 
 async function meApi() {
   const token = await customerToken();
-  if (!token) throw new VaniApiError(401, "customer.unauthenticated", "Vui lòng đăng nhập.");
+  if (!token) throw new VaniApiError(401, "customer.unauthenticated", (await getT())("Vui lòng đăng nhập."));
   return storefrontApi({ customerToken: token, client: clientOf(await headers()) });
 }
 
@@ -43,7 +44,7 @@ export const getMe = cache(async (): Promise<Customer | null> => {
 /** Trang tài khoản: chưa đăng nhập → trang đăng nhập rồi quay lại. */
 export async function requireMe(back: string): Promise<Customer> {
   const me = await getMe();
-  if (!me) redirect(`/tai-khoan/dang-nhap?quay-lai=${encodeURIComponent(back)}`);
+  if (!me) redirect(await localHref(`/tai-khoan/dang-nhap?quay-lai=${encodeURIComponent(back)}`));
   return me;
 }
 

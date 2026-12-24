@@ -1,10 +1,11 @@
+import { getT } from "lib/i18n/server";
 import { Pagination } from "components/catalog/filters";
 import type { PostCategory, PostList } from "lib/vanishop/content";
 import { toStorefrontHref } from "lib/vanishop/links";
-import Link from "next/link";
+import Link from "components/link";
 
 /** Danh sách bài viết (trang `/tin-tuc` và danh mục bài viết `/tin-tuc/{danh mục}`), như Blade của plugin `vani.cms`. */
-export function PostListView({
+export async function PostListView({
   title,
   description,
   posts,
@@ -21,18 +22,19 @@ export function PostListView({
   pathname: string;
   page: number;
 }) {
+  const t = await getT();
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="text-2xl font-semibold">{title}</h1>
       {description ? <p className="mt-2 max-w-2xl text-neutral-600">{description}</p> : null}
       {categories.length ? (
-        <nav aria-label="Danh mục bài viết" className="mt-4 flex flex-wrap gap-2 text-sm">
+        <nav aria-label={t("Danh mục bài viết")} className="mt-4 flex flex-wrap gap-2 text-sm">
           <Link
             href="/tin-tuc"
             aria-current={current ? undefined : "page"}
             className="rounded-full border px-3 py-1 aria-[current=page]:border-black"
           >
-            Tất cả
+            {t("Tất cả")}
           </Link>
           {categories.map((category) => (
             <Link
@@ -47,7 +49,7 @@ export function PostListView({
         </nav>
       ) : null}
       {posts.data.length === 0 ? (
-        <p className="mt-8 text-neutral-600">Chưa có bài viết.</p>
+        <p className="mt-8 text-neutral-600">{t("Chưa có bài viết.")}</p>
       ) : (
         <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {posts.data.map((post) => (

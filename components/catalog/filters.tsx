@@ -1,11 +1,13 @@
+import type { MessageKey } from "lib/i18n/translate";
+import { getT } from "lib/i18n/server";
 import clsx from "clsx";
 import { hrefWith, selectedValues, toggleFilterHref, type SearchParams } from "lib/catalog/listing-params";
 import type { ProductFilter } from "lib/vanishop/catalog";
-import Link from "next/link";
+import Link from "components/link";
 import { PriceRangeForm } from "./price-range-form";
 
 /** Bộ lọc dựng từ `meta.filters` (thứ tự và kiểu hiển thị do Admin cấu hình). Link thuần: chạy cả khi chưa có JS. */
-export function Filters({
+export async function Filters({
   filters,
   pathname,
   params,
@@ -17,6 +19,7 @@ export function Filters({
   /** Số chữ số lẻ của tiền tệ đang xem (bộ lọc giá). */
   exponent: number;
 }) {
+  const t = await getT();
   if (!filters.length) return null;
   return (
     <div className="grid gap-6">
@@ -65,15 +68,24 @@ export function Filters({
         </fieldset>
       ))}
       <Link href={hrefWith(pathname, params.q ? { q: params.q } : {}, {})} className="text-sm underline">
-        Xoá bộ lọc
+        {t("Xoá bộ lọc")}
       </Link>
     </div>
   );
 }
 
-const SORT_LABELS: Record<string, string> = { newest: "Mới nhất", price_asc: "Giá tăng dần", price_desc: "Giá giảm dần" };
+const SORT_LABELS: Record<string, MessageKey> = { newest: "Mới nhất", price_asc: "Giá tăng dần", price_desc: "Giá giảm dần" };
 
-export function SortLinks({ pathname, params, sortableByPrice }: { pathname: string; params: SearchParams; sortableByPrice: boolean }) {
+export async function SortLinks({
+  pathname,
+  params,
+  sortableByPrice,
+}: {
+  pathname: string;
+  params: SearchParams;
+  sortableByPrice: boolean;
+}) {
+  const t = await getT();
   const current = (params.sort as string | undefined) ?? "newest";
   const sorts = sortableByPrice ? ["newest", "price_asc", "price_desc"] : ["newest"];
   return (
@@ -84,7 +96,7 @@ export function SortLinks({ pathname, params, sortableByPrice }: { pathname: str
             href={hrefWith(pathname, params, { sort: sort === "newest" ? undefined : sort, page: undefined })}
             className={clsx(current === sort ? "font-semibold" : "text-neutral-500 hover:text-black")}
           >
-            {SORT_LABELS[sort]}
+            {t(SORT_LABELS[sort]!)}
           </Link>
         </li>
       ))}
@@ -92,7 +104,7 @@ export function SortLinks({ pathname, params, sortableByPrice }: { pathname: str
   );
 }
 
-export function Pagination({
+export async function Pagination({
   pathname,
   params,
   page,
@@ -105,10 +117,11 @@ export function Pagination({
   perPage: number;
   total: number;
 }) {
+  const t = await getT();
   const pages = Math.ceil(total / perPage);
   if (pages <= 1) return null;
   return (
-    <nav aria-label="Phân trang" className="mt-10 flex justify-center gap-2 text-sm">
+    <nav aria-label={t("Phân trang")} className="mt-10 flex justify-center gap-2 text-sm">
       {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
         <Link
           key={n}

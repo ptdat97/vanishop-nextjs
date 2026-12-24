@@ -1,5 +1,6 @@
 "use client";
 
+import { useHref, useT } from "lib/i18n/client";
 import { saveAddressAction } from "app/actions/account";
 import type { Address } from "lib/vanishop/account";
 import type { Division } from "lib/vanishop/checkout";
@@ -12,6 +13,8 @@ import { ActionForm, FieldError, Input } from "./form";
  * phố, bang/vùng, mã bưu chính.
  */
 export function AddressForm({ address, provinces, shipTo }: { address: Address | null; provinces: Division[]; shipTo: ShipTo }) {
+  const href = useHref();
+  const t = useT();
   const [country, setCountry] = useState(address?.country_code ?? shipTo.current?.country ?? "");
   // Địa chỉ cũ ở nước đã ngừng giao vẫn phải hiện đúng nước của nó.
   const countries = shipTo.options.some((option) => option.country === country)
@@ -28,21 +31,21 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
   useEffect(() => {
     setWards([]);
     if (!province) return;
-    fetch(`/api/address/provinces/${encodeURIComponent(province)}/wards`)
+    fetch(href(`/api/address/provinces/${encodeURIComponent(province)}/wards`))
       .then((r) => r.json() as Promise<{ data: Division[] }>)
       .then((body) => setWards(body.data ?? []))
       .catch(() => undefined);
-  }, [province]);
+  }, [province, href]);
 
   return (
-    <ActionForm action={saveAddressAction} submit="Lưu địa chỉ">
+    <ActionForm action={saveAddressAction} submit={t("Lưu địa chỉ")}>
       {address ? <input type="hidden" name="id" value={address.id} /> : null}
-      <Input name="label" label="Tên gợi nhớ (không bắt buộc)" defaultValue={address?.label} maxLength={32} />
-      <Input name="full_name" label="Họ tên người nhận" defaultValue={address?.full_name} required maxLength={120} />
-      <Input name="phone" label="Số điện thoại" type="tel" defaultValue={address?.phone} required />
+      <Input name="label" label={t("Tên gợi nhớ (không bắt buộc)")} defaultValue={address?.label} maxLength={32} />
+      <Input name="full_name" label={t("Họ tên người nhận")} defaultValue={address?.full_name} required maxLength={120} />
+      <Input name="phone" label={t("Số điện thoại")} type="tel" defaultValue={address?.phone} required />
       {countries.length > 1 ? (
         <label className="grid gap-1 text-sm">
-          Quốc gia
+          {t("Quốc gia")}
           <select
             name="country_code"
             value={country}
@@ -63,10 +66,10 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
       )}
       {format.international ? (
         <>
-          <Input name="city" label="Thành phố" defaultValue={address?.city} required maxLength={120} autoComplete="address-level2" />
+          <Input name="city" label={t("Thành phố")} defaultValue={address?.city} required maxLength={120} autoComplete="address-level2" />
           <Input
             name="region"
-            label={format.region_required ? "Bang/Vùng" : "Bang/Vùng (không bắt buộc)"}
+            label={format.region_required ? t("Bang/Vùng") : t("Bang/Vùng (không bắt buộc)")}
             required={format.region_required}
             defaultValue={address?.region}
             maxLength={120}
@@ -74,7 +77,7 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
           />
           <Input
             name="postal_code"
-            label={format.postal_code_required ? "Mã bưu chính" : "Mã bưu chính (không bắt buộc)"}
+            label={format.postal_code_required ? t("Mã bưu chính") : t("Mã bưu chính (không bắt buộc)")}
             required={format.postal_code_required}
             defaultValue={address?.postal_code}
             maxLength={16}
@@ -84,7 +87,7 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
       ) : (
         <>
           <label className="grid gap-1 text-sm">
-            Tỉnh/Thành phố
+            {t("Tỉnh/Thành phố")}
             <select
               name="province_code"
               required
@@ -92,7 +95,7 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
               onChange={(e) => setProvince(e.target.value)}
               className="rounded border px-3 py-2"
             >
-              <option value="">Chọn tỉnh/thành</option>
+              <option value="">{t("Chọn tỉnh/thành")}</option>
               {provinces.map((p) => (
                 <option key={p.code} value={p.code}>
                   {p.name}
@@ -102,7 +105,7 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
             <FieldError name="province_code" />
           </label>
           <label className="grid gap-1 text-sm">
-            Phường/Xã
+            {t("Phường/Xã")}
             <select
               key={`${province}:${wards.length}`}
               name="ward_code"
@@ -111,7 +114,7 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
               disabled={!wards.length}
               className="rounded border px-3 py-2"
             >
-              <option value="">Chọn phường/xã</option>
+              <option value="">{t("Chọn phường/xã")}</option>
               {wards.map((w) => (
                 <option key={w.code} value={w.code}>
                   {w.name}
@@ -122,10 +125,10 @@ export function AddressForm({ address, provinces, shipTo }: { address: Address |
           </label>
         </>
       )}
-      <Input name="street_line" label="Số nhà, đường" defaultValue={address?.street_line} required maxLength={255} />
+      <Input name="street_line" label={t("Số nhà, đường")} defaultValue={address?.street_line} required maxLength={255} />
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="is_default" value="1" defaultChecked={address?.is_default ?? false} />
-        Đặt làm địa chỉ mặc định
+        {t("Đặt làm địa chỉ mặc định")}
       </label>
     </ActionForm>
   );

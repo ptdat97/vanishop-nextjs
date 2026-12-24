@@ -1,5 +1,6 @@
 "use client";
 
+import { useHref, useT } from "lib/i18n/client";
 import { parseRecent, pushRecent, RECENT_KEY } from "lib/catalog/recently-viewed";
 import type { ProductCard } from "lib/vanishop/catalog";
 import { useEffect, useState } from "react";
@@ -25,24 +26,26 @@ export function RecentlyViewedOnCart({ limit, exclude }: { limit: number; exclud
 
 /** "Đã xem gần đây"; chỉ dựng khi plugin `vani.recently-viewed` đang bật (trang kiểm `store.plugins`). */
 function RecentProducts({ ids, limit, exclude = [] }: { ids: number[]; limit?: number; exclude?: string[] }) {
+  const href = useHref();
+  const t = useT();
   const [products, setProducts] = useState<ProductCard[]>([]);
   const query = ids.join(",");
 
   useEffect(() => {
     if (!query) return;
     const controller = new AbortController();
-    fetch(`/api/products/cards?ids=${query}`, { signal: controller.signal })
+    fetch(href(`/api/products/cards?ids=${query}`), { signal: controller.signal })
       .then((r) => r.json() as Promise<{ data: ProductCard[] }>)
       .then((body) => setProducts(body.data ?? []))
       .catch(() => undefined);
     return () => controller.abort();
-  }, [query]);
+  }, [query, href]);
 
   const shown = products.filter((product) => !exclude.includes(product.slug)).slice(0, limit);
   if (shown.length === 0) return null;
   return (
     <section className="mt-12" data-plugin="vani.recently-viewed">
-      <h2 className="mb-4 text-lg font-semibold">Đã xem gần đây</h2>
+      <h2 className="mb-4 text-lg font-semibold">{t("Đã xem gần đây")}</h2>
       <ProductGrid products={shown} />
     </section>
   );

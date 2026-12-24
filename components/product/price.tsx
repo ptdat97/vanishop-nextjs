@@ -1,3 +1,4 @@
+import { T } from "lib/i18n/client";
 import type { ProductCard } from "lib/vanishop/catalog";
 
 type Money = { amount: number; formatted: string };
@@ -5,7 +6,12 @@ type Range = { min: Money; max: Money; compare_at?: Money | { min: Money; max: M
 
 /** Giá đã định dạng ở server (`formatted`); client không tự tính. Ẩn giá với khách chưa đăng nhập → nhắc đăng nhập. */
 export function PriceRange({ price, hidden, size = "sm" }: { price: Range | ProductCard["price"]; hidden?: boolean; size?: "sm" | "lg" }) {
-  if (hidden) return <p className="text-sm text-neutral-500">Đăng nhập để xem giá</p>;
+  if (hidden)
+    return (
+      <p className="text-sm text-neutral-500">
+        <T k="Đăng nhập để xem giá" />
+      </p>
+    );
   if (!price) return null;
   const range = price as NonNullable<Range>;
   const text = range.min.amount === range.max.amount ? range.min.formatted : `${range.min.formatted} – ${range.max.formatted}`;

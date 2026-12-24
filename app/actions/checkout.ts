@@ -1,5 +1,6 @@
 "use server";
 
+import { getT, localHref } from "lib/i18n/server";
 import { placeOrder, quote, retryPayment, type CheckoutInput, type Quote } from "lib/vanishop/checkout";
 import { VaniApiError } from "lib/vanishop/errors";
 import { revalidatePath } from "next/cache";
@@ -30,12 +31,14 @@ export async function quoteCheckout(input: CheckoutInput): Promise<{ ok: true; q
  * về VaniShop, VaniShop chuyển lại `/don-hang/{id}?thanh-toan=…` (G1).
  */
 export async function submitOrder(input: CheckoutInput, idempotencyKey: string): Promise<CheckoutFailure> {
+  const t = await getT();
   let target: string;
   try {
     const placed = await placeOrder(input, idempotencyKey);
-    if (!placed) return { ok: false, code: "cart.not_found", message: "Giỏ hàng không còn.", issues: [] };
+    if (!placed) return { ok: false, code: "cart.not_found", message: t("Giỏ hàng không còn."), issues: [] };
     const action = placed.payment?.action;
-    target = action?.type === "redirect" && action.url?.startsWith("https://") ? action.url : `/don-hang/${placed.id}?moi=1`;
+    target =
+      action?.type === "redirect" && action.url?.startsWith("https://") ? action.url : await localHref(`/don-hang/${placed.id}?moi=1`);
   } catch (error) {
     return failure(error);
   }
@@ -44,11 +47,12 @@ export async function submitOrder(input: CheckoutInput, idempotencyKey: string):
 
 /** Thanh toán lại từ trang đơn. Trang đơn tải lại để hiện `payment.action` mới (QR, hướng dẫn). */
 export async function retryOrderPayment(orderId: string): Promise<{ ok: true; message: string } | CheckoutFailure> {
+  const t = await getT();
   try {
     const payment = await retryPayment(orderId);
-    if (!payment) return { ok: false, code: "http.404", message: "Không tìm thấy đơn.", issues: [] };
+    if (!payment) return { ok: false, code: "http.404", message: t("Không tìm thấy đơn."), issues: [] };
     revalidatePath(`/don-hang/${orderId}`);
-    return { ok: true, message: payment.error ?? "Đã tạo lại yêu cầu thanh toán." };
+    return { ok: true, message: payment.error ?? t("Đã tạo lại yêu cầu thanh toán.") };
   } catch (error) {
     return failure(error);
   }

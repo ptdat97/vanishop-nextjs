@@ -1,8 +1,8 @@
 import { AccountButton } from "components/account/account-button";
 import { CartButton } from "components/cart/cart-button";
-import { messagesFor } from "lib/messages";
-import { getMenu, storeAnnouncement, type Store } from "lib/vanishop/store";
-import Link from "next/link";
+import { getT } from "lib/i18n/server";
+import { getMenu, storeAnnouncement, storeLanguages, type Store } from "lib/vanishop/store";
+import Link from "components/link";
 import { Suspense } from "react";
 import { AnnouncementBar } from "../announcement-bar";
 import { MenuLink } from "../menu-link";
@@ -11,9 +11,8 @@ import MobileMenu from "./mobile-menu";
 import Search, { SearchSkeleton } from "./search";
 
 export async function Navbar({ store }: { store: Store }) {
-  const locale = store.locale.current;
-  const t = messagesFor(locale);
-  const [{ items: header }, { items: mobile }] = await Promise.all([getMenu("header", locale), getMenu("mobile", locale)]);
+  const t = await getT();
+  const [{ items: header }, { items: mobile }] = await Promise.all([getMenu("header"), getMenu("mobile")]);
   const announcement = storeAnnouncement(store);
 
   return (
@@ -21,13 +20,13 @@ export async function Navbar({ store }: { store: Store }) {
       {announcement ? (
         <AnnouncementBar
           announcement={announcement}
-          labels={{ region: t.announcements, previous: t.previous_announcement, next: t.next_announcement }}
+          labels={{ region: t("Thông báo"), previous: t("Thông báo trước"), next: t("Thông báo sau") }}
         />
       ) : null}
       <nav className="relative flex items-center justify-between p-4 lg:px-6">
         <div className="block flex-none md:hidden">
           <Suspense fallback={null}>
-            <MobileMenu menu={mobile.length ? mobile : header} t={t} />
+            <MobileMenu menu={mobile.length ? mobile : header} languages={storeLanguages(store)} />
           </Suspense>
         </div>
         <div className="flex w-full items-center">
@@ -61,14 +60,14 @@ export async function Navbar({ store }: { store: Store }) {
             ) : null}
           </div>
           <div className="hidden justify-center md:flex md:w-1/3">
-            <Suspense fallback={<SearchSkeleton placeholder={t.search_placeholder} />}>
-              <Search placeholder={t.search_placeholder} />
+            <Suspense fallback={<SearchSkeleton />}>
+              <Search />
             </Suspense>
           </div>
           <div className="flex justify-end gap-2 md:w-1/3">
             {/* Tài khoản: N3 (cùng URL với Blade). */}
             <AccountButton />
-            <CartButton label={t.cart} />
+            <CartButton label={t("Giỏ hàng")} />
           </div>
         </div>
       </nav>

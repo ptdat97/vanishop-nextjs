@@ -1,6 +1,6 @@
 import type { CategoryBanner } from "lib/vanishop/content";
 import { toStorefrontHref } from "lib/vanishop/links";
-import Link from "next/link";
+import Link from "components/link";
 
 /**
  * Banner đầu trang danh mục (`vani.store-contents`, như `banner.blade.php`): ảnh desktop/mobile, tiêu đề, nội dung HTML

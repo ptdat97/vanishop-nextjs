@@ -1,10 +1,15 @@
+import { pageAlternates } from "lib/i18n/metadata";
+import { getT } from "lib/i18n/server";
 import { CampaignSection } from "components/content/campaign-section";
 import { getCampaigns, type CampaignQuery } from "lib/vanishop/content";
-import Link from "next/link";
+import Link from "components/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-export const metadata: Metadata = { title: "Ưu đãi", alternates: { canonical: "/uu-dai" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Ưu đãi"), ...(await pageAlternates("/uu-dai")) };
+}
 
 /** Ưu đãi (plugin `vani.pricing-campaign`): chiến dịch đang và sắp chạy, kèm sản phẩm. `GET /x/vani-pricing-campaign/campaigns`. */
 type Props = { searchParams: Promise<{ status?: string; sort?: string }> };
@@ -26,6 +31,7 @@ const href = (status: string, sort: string) => {
 };
 
 export default async function CampaignsPage({ searchParams }: Props) {
+  const t = await getT();
   const query = await searchParams;
   const status = STATUSES.some(([key]) => key === query.status && key !== "all") ? (query.status as CampaignQuery["status"]) : undefined;
   const sort = SORTS.some(([key]) => key === query.sort && key !== "default") ? (query.sort as CampaignQuery["sort"]) : undefined;
@@ -33,9 +39,9 @@ export default async function CampaignsPage({ searchParams }: Props) {
   if (!campaigns) notFound();
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold">Ưu đãi</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{t("Ưu đãi")}</h1>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <nav aria-label="Lọc chương trình" className="flex gap-1">
+        <nav aria-label={t("Lọc chương trình")} className="flex gap-1">
           {STATUSES.map(([key, label]) => (
             <Link
               key={key}
@@ -43,11 +49,11 @@ export default async function CampaignsPage({ searchParams }: Props) {
               aria-current={(status ?? "all") === key ? "page" : undefined}
               className="rounded px-3 py-1.5 hover:bg-neutral-100 aria-[current=page]:bg-black aria-[current=page]:text-white"
             >
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
-        <nav aria-label="Sắp xếp" className="flex gap-3">
+        <nav aria-label={t("Sắp xếp")} className="flex gap-3">
           {SORTS.map(([key, label]) => (
             <Link
               key={key}
@@ -55,12 +61,12 @@ export default async function CampaignsPage({ searchParams }: Props) {
               aria-current={(sort ?? "default") === key ? "page" : undefined}
               className="text-neutral-500 aria-[current=page]:font-medium aria-[current=page]:text-black"
             >
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
       </div>
-      {campaigns.length === 0 ? <p className="text-neutral-600">Hiện chưa có chương trình ưu đãi.</p> : null}
+      {campaigns.length === 0 ? <p className="text-neutral-600">{t("Hiện chưa có chương trình ưu đãi.")}</p> : null}
       {campaigns.map((campaign) => (
         <div key={campaign.id} className="mb-12">
           <CampaignSection campaign={campaign} />

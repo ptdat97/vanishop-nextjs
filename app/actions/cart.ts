@@ -1,5 +1,6 @@
 "use server";
 
+import { localHref } from "lib/i18n/server";
 import { addLine, addLines, removeLine, selectLines, setLineQuantity, setVouchers, type RejectedVoucher } from "lib/vanishop/cart";
 import { VaniApiError } from "lib/vanishop/errors";
 import { revalidatePath } from "next/cache";
@@ -34,7 +35,7 @@ export async function addToCart(variantId: number, quantity = 1): Promise<CartAc
 /** Mua ngay: thêm và chỉ chọn dòng vừa thêm, rồi sang thanh toán. */
 export async function buyNow(variantId: number, quantity = 1): Promise<CartActionResult> {
   const result = await run(() => addLine(variantId, quantity, true));
-  if (result.ok) redirect("/thanh-toan");
+  if (result.ok) redirect(await localHref("/thanh-toan"));
   return result;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "lib/i18n/client";
 import { applyVouchers } from "app/actions/cart";
 import { notifyCartChanged } from "lib/cart-events";
 import type { Wallet } from "lib/vanishop/coupons";
@@ -11,6 +12,7 @@ import { useState, useTransition } from "react";
  * mã của giỏ (`PUT /carts/{id}/vouchers`); số giảm và lý do không dùng được đều từ API.
  */
 export function VoucherWallet({ wallet, codes, onApplied }: { wallet: Wallet; codes: string[]; onApplied?: () => void }) {
+  const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export function VoucherWallet({ wallet, codes, onApplied }: { wallet: Wallet; co
 
   return (
     <section className="grid gap-2 text-sm" aria-busy={pending} data-plugin="vani.coupon-code">
-      <h2 className="font-semibold">Mã giảm giá cho bạn</h2>
+      <h2 className="font-semibold">{t("Mã giảm giá cho bạn")}</h2>
       <ul className="grid gap-2">
         {wallet.data.map((voucher) => (
           <li key={voucher.code} className={`grid gap-1 rounded border p-3 ${voucher.applicable ? "" : "opacity-60"}`}>
@@ -40,14 +42,14 @@ export function VoucherWallet({ wallet, codes, onApplied }: { wallet: Wallet; co
                 <p className="font-medium">
                   {voucher.title}
                   {wallet.meta.best === voucher.code ? (
-                    <span className="ml-2 rounded bg-emerald-100 px-1.5 text-xs text-emerald-800">Tốt nhất</span>
+                    <span className="ml-2 rounded bg-emerald-100 px-1.5 text-xs text-emerald-800">{t("Tốt nhất")}</span>
                   ) : null}
-                  {voucher.personal ? <span className="ml-2 rounded bg-neutral-100 px-1.5 text-xs">Của bạn</span> : null}
+                  {voucher.personal ? <span className="ml-2 rounded bg-neutral-100 px-1.5 text-xs">{t("Của bạn")}</span> : null}
                 </p>
                 <p className="text-xs text-neutral-500">{voucher.code}</p>
               </div>
               {voucher.applied ? (
-                <span className="text-xs text-emerald-700">Đang dùng</span>
+                <span className="text-xs text-emerald-700">{t("Đang dùng")}</span>
               ) : (
                 <button
                   type="button"
@@ -55,12 +57,12 @@ export function VoucherWallet({ wallet, codes, onApplied }: { wallet: Wallet; co
                   onClick={() => apply(voucher.code)}
                   className="rounded border px-2 py-1 text-xs disabled:opacity-50"
                 >
-                  Dùng
+                  {t("Dùng")}
                 </button>
               )}
             </div>
             {voucher.applicable && voucher.discount.amount > 0 ? (
-              <p className="text-emerald-700">Giảm {voucher.discount.formatted}</p>
+              <p className="text-emerald-700">{t("Giảm {amount}", { amount: voucher.discount.formatted })}</p>
             ) : null}
             {voucher.description ? <p className="text-neutral-600">{voucher.description}</p> : null}
             {voucher.conditions.length ? (
@@ -71,7 +73,7 @@ export function VoucherWallet({ wallet, codes, onApplied }: { wallet: Wallet; co
               </ul>
             ) : null}
             {voucher.message ? <p className="text-xs text-amber-700">{voucher.message}</p> : null}
-            {voucher.expires_label ? <p className="text-xs text-neutral-500">HSD: {voucher.expires_label}</p> : null}
+            {voucher.expires_label ? <p className="text-xs text-neutral-500">{t("HSD: {date}", { date: voucher.expires_label })}</p> : null}
           </li>
         ))}
       </ul>

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { LOCALES, type Locale } from "lib/i18n/paths";
 import { cache } from "react";
 import { cached, storefrontApi, unwrap } from "./client";
 import { extensionOf, type Extensions } from "./extensions";
@@ -70,6 +71,14 @@ export type Announcement = Extensions["store"]["vani.store-contents"]["announcem
 export function storeAnnouncement(store: Store): Announcement | null {
   const data = extensionOf(store, "store", "vani.store-contents");
   return data?.announcement?.lines.length ? data.announcement : null;
+}
+
+/** Ngôn ngữ đang bật mà storefront này có bản dịch giao diện; nhãn do VaniShop trả. */
+export function storeLanguages(store: Store): { code: Locale; label: string }[] {
+  return store.locale.supported.flatMap(({ code, label }) => {
+    const locale = LOCALES.find((known) => known === code);
+    return locale ? [{ code: locale, label }] : [];
+  });
 }
 
 export const getStore = cache(async (locale?: string): Promise<Store> => {

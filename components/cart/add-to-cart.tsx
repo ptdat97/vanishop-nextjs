@@ -1,9 +1,10 @@
 "use client";
 
+import { useT } from "lib/i18n/client";
 import { addToCart, buyNow, type CartActionResult } from "app/actions/cart";
 import { emitCartUpdated } from "components/tracking/track-event";
 import { notifyCartChanged } from "lib/cart-events";
-import Link from "next/link";
+import Link from "components/link";
 import { useState, useTransition } from "react";
 
 /** Thêm vào giỏ / mua ngay qua server action (BFF giữ token giỏ). Lỗi hiển thị câu của Cart API theo `code`. */
@@ -19,6 +20,7 @@ export function AddToCart({
   disabledReason: string | null;
   track?: CartTrackItem | null;
 }) {
+  const t = useT();
   const [quantity, setQuantity] = useState(1);
   const [result, setResult] = useState<CartActionResult | null>(null);
   const [pending, start] = useTransition();
@@ -48,7 +50,7 @@ export function AddToCart({
     <div className="grid gap-3">
       <div className="flex gap-3">
         <label className="sr-only" htmlFor="quantity">
-          Số lượng
+          {t("Số lượng")}
         </label>
         <input
           id="quantity"
@@ -65,7 +67,7 @@ export function AddToCart({
           onClick={() => submit(addToCart)}
           className="flex-1 rounded-full bg-black px-6 py-3 text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {disabledReason ?? (pending ? "Đang thêm…" : "Thêm vào giỏ")}
+          {disabledReason ?? (pending ? t("Đang thêm…") : t("Thêm vào giỏ"))}
         </button>
       </div>
       <button
@@ -74,13 +76,13 @@ export function AddToCart({
         onClick={() => submit(buyNow)}
         className="rounded-full border border-black px-6 py-3 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Mua ngay
+        {t("Mua ngay")}
       </button>
       {result?.ok ? (
         <p role="status" className="text-sm text-green-700">
-          Đã thêm vào giỏ.{" "}
+          {t("Đã thêm vào giỏ.")}{" "}
           <Link href="/gio-hang" className="underline">
-            Xem giỏ hàng ({result.itemCount})
+            {t("Xem giỏ hàng ({count})", { count: result.itemCount })}
           </Link>
         </p>
       ) : result ? (

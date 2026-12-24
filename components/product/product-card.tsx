@@ -1,5 +1,7 @@
+import { T } from "lib/i18n/client";
 import type { ProductCard as Card } from "lib/vanishop/catalog";
-import Link from "next/link";
+import Link from "components/link";
+import { ColorDots } from "./color-dots";
 import { HiddenCardPrice, MemberPricesProvider } from "./member-prices";
 import { PriceRange } from "./price";
 
@@ -40,7 +42,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
         ) : null}
         {!product.in_stock ? (
           <span className="absolute top-2 left-2 rounded bg-white/90 px-2 py-0.5 text-xs" data-stock-label>
-            {product.availability_status === "not_in_market" ? "Chưa bán ở nơi giao đang chọn" : "Hết hàng"}
+            <T k={product.availability_status === "not_in_market" ? "Chưa bán ở nơi giao đang chọn" : "Hết hàng"} />
           </span>
         ) : null}
       </div>
@@ -49,16 +51,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
         <h3 className="line-clamp-2 text-sm">{product.name}</h3>
         {product.price_hidden ? <HiddenCardPrice productId={product.id} /> : <PriceRange price={product.price} />}
         {product.colors.length > 1 ? (
-          <ul className="flex gap-1" aria-label="Màu">
-            {product.colors.slice(0, 6).map((color) => (
-              <li
-                key={color.code}
-                title={color.name ?? color.code}
-                className="h-3 w-3 rounded-full border border-neutral-300"
-                style={{ background: color.hex ?? undefined }}
-              />
-            ))}
-          </ul>
+          <ColorDots colors={product.colors.slice(0, 6).map(({ code, name, hex }) => ({ code, name, hex }))} />
         ) : null}
       </div>
     </Link>

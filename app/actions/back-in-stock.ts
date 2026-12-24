@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "lib/i18n/server";
 import { formFailure, type FormResult } from "lib/action-result";
 import { getMe } from "lib/vanishop/account";
 import { cancelWaiting, subscribe, unsubscribe } from "lib/vanishop/back-in-stock";
@@ -17,7 +18,11 @@ async function run(work: () => Promise<void>, message: string): Promise<FormResu
 }
 
 export async function waitForStockAction(variantId: number, form: FormData): Promise<FormResult> {
-  return run(() => subscribe(variantId, { email: text(form, "email"), phone: text(form, "phone") }), "Chúng tôi sẽ báo bạn khi có hàng.");
+  const t = await getT();
+  return run(
+    () => subscribe(variantId, { email: text(form, "email"), phone: text(form, "phone") }),
+    t("Chúng tôi sẽ báo bạn khi có hàng."),
+  );
 }
 
 /** Liên hệ của khách đăng nhập để điền sẵn (trang sản phẩm dùng chung cho mọi khách nên hỏi sau khi form hiện). */
@@ -27,11 +32,13 @@ export async function savedContactAction(): Promise<{ email: string | null; phon
 }
 
 export async function cancelWaitingAction(id: number): Promise<FormResult> {
-  const result = await run(() => cancelWaiting(id), "Đã huỷ nhận tin báo có hàng.");
+  const t = await getT();
+  const result = await run(() => cancelWaiting(id), t("Đã huỷ nhận tin báo có hàng."));
   revalidatePath("/tai-khoan/bao-co-hang");
   return result;
 }
 
 export async function unsubscribeWaitingAction(_: FormResult | null, form: FormData): Promise<FormResult> {
-  return run(() => unsubscribe(String(form.get("token") ?? "")), "Đã huỷ. Bạn sẽ không nhận tin báo có hàng của sản phẩm này nữa.");
+  const t = await getT();
+  return run(() => unsubscribe(String(form.get("token") ?? "")), t("Đã huỷ. Bạn sẽ không nhận tin báo có hàng của sản phẩm này nữa."));
 }

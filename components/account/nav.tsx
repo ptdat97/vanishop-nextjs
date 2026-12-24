@@ -1,6 +1,7 @@
+import { getT } from "lib/i18n/server";
 import { logoutAction } from "app/actions/auth";
 import { getStore } from "lib/vanishop/store";
-import Link from "next/link";
+import Link from "components/link";
 
 const LINKS = [
   ["/tai-khoan", "Tổng quan"],
@@ -27,17 +28,18 @@ export async function pluginAccountPages(): Promise<{ href: string; label: strin
 
 /** Menu tài khoản (cùng URL với Blade): mục của Core rồi mục của plugin. */
 export async function AccountNav() {
+  const t = await getT();
   const plugins = await pluginAccountPages();
   return (
     <nav className="mb-6 flex flex-wrap items-center gap-4 border-b pb-3 text-sm">
-      {[...LINKS.map(([href, label]) => ({ href, label })), ...plugins].map(({ href, label }) => (
+      {[...LINKS.map(([href, label]) => ({ href, label: t(label) })), ...plugins].map(({ href, label }) => (
         <Link key={href} href={href} className="hover:underline">
           {label}
         </Link>
       ))}
       <form action={logoutAction} className="ml-auto">
         <button type="submit" className="text-neutral-500 hover:underline">
-          Đăng xuất
+          {t("Đăng xuất")}
         </button>
       </form>
     </nav>

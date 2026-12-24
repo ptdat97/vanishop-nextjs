@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getT } from "lib/i18n/server";
 import { headers } from "next/headers";
 import { orderApi, type Order } from "./checkout";
 import { clientOf, storefrontApi, unwrap } from "./client";
@@ -18,11 +19,9 @@ export type CancelInput = NonNullable<paths["/orders/{order}/cancel"]["post"]["r
 export type ReturnLineInput = { order_line_id: number; quantity: number; exchange_variant_id?: number | null };
 export type ReturnInput = { resolution: "refund" | "exchange"; lines: ReturnLineInput[]; reason_code: string; note?: string | null };
 
-const noAccess = () => new VaniApiError(404, "http.404", "Không tìm thấy đơn.");
-
 async function api(id: string) {
   const client = await orderApi(id);
-  if (!client) throw noAccess();
+  if (!client) throw new VaniApiError(404, "http.404", (await getT())("Không tìm thấy đơn."));
   return client;
 }
 

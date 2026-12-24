@@ -1,3 +1,5 @@
+import { LocaleProvider } from "lib/i18n/client";
+import { getLocale, messagesOf } from "lib/i18n/server";
 import { Footer } from "components/layout/footer";
 import { Navbar } from "components/layout/navbar";
 import { SiteChrome } from "components/layout/site-chrome";
@@ -19,19 +21,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const store = await getStore();
+  const [store, locale] = await Promise.all([getStore(), getLocale()]);
 
   return (
-    <html lang={store.locale.current} className={GeistSans.variable}>
+    <html lang={locale} className={GeistSans.variable}>
       <body className="bg-neutral-50 text-black selection:bg-teal-300">
-        <SiteChrome>
-          <Navbar store={store} />
-        </SiteChrome>
-        <main>{children}</main>
-        <SiteChrome>
-          <Footer store={store} />
-        </SiteChrome>
-        <TrackingScripts />
+        <LocaleProvider locale={locale} messages={messagesOf(locale)}>
+          <SiteChrome>
+            <Navbar store={store} />
+          </SiteChrome>
+          <main>{children}</main>
+          <SiteChrome>
+            <Footer store={store} />
+          </SiteChrome>
+          <TrackingScripts />
+        </LocaleProvider>
       </body>
     </html>
   );

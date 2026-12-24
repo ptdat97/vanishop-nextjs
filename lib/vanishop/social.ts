@@ -1,5 +1,6 @@
 import "server-only";
 
+import { splitLocale } from "lib/i18n/paths";
 import { cookies, headers } from "next/headers";
 import { DEVICE, signedIn } from "./auth";
 import { guestCartRef } from "./cart";
@@ -42,6 +43,16 @@ export async function startSocial(provider: string, back: string): Promise<strin
   return data.url;
 }
 
+/** Trang quay về của lượt đang chạy, kèm tiền tố ngôn ngữ — URL callback cố định nên ngôn ngữ chỉ còn ở đây. */
+export async function pendingSocialBack(): Promise<string | null> {
+  const raw = (await cookies()).get(STATE_COOKIE)?.value;
+  try {
+    return raw ? (JSON.parse(raw) as { back: string }).back : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Hoàn tất ở callback: `state` trên URL phải khớp cookie của trình duyệt này (chống đăng nhập giả mạo), tham số còn lại của
  * nhà cung cấp chuyển nguyên cho VaniShop; giỏ vãng lai được gộp như đăng nhập email. Trả trang quay về.
@@ -58,13 +69,15 @@ export async function completeSocial(provider: string, query: URLSearchParams): 
   const params = Object.fromEntries([...query.entries()].filter(([key]) => key !== "state"));
   const cart = await guestCartRef();
   const result = unwrap(
-    await storefrontApi({ cartToken: cart?.token, client: clientOf(await headers()), market: await currentMarket() }).POST(
-      "/auth/social/{provider}/complete",
-      {
-        params: { path: { provider } },
-        body: { state, params, device: DEVICE, cart_id: cart?.id ?? null },
-      },
-    ),
+    await storefrontApi({
+      locale: splitLocale(pending.back).locale,
+      cartToken: cart?.token,
+      client: clientOf(await headers()),
+      market: await currentMarket(),
+    }).POST("/auth/social/{provider}/complete", {
+      params: { path: { provider } },
+      body: { state, params, device: DEVICE, cart_id: cart?.id ?? null },
+    }),
   );
   await signedIn(result.meta.token, cart !== null);
   return pending.back;

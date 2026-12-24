@@ -1,6 +1,9 @@
 import "server-only";
 import { isIP } from "node:net";
 
+import { DEFAULT_LOCALE, type Locale } from "lib/i18n/paths";
+import { getLocale } from "lib/i18n/server";
+import { unstable_rethrow } from "next/navigation";
 import createClient, { type Client, type Middleware } from "openapi-fetch";
 import { storefrontCache } from "./cache-tags";
 import { STOREFRONT_API_PREFIX, contractCheck, storefrontKey, vanishopOrigin } from "./config";
@@ -11,7 +14,7 @@ import type { paths } from "./generated/storefront";
 export type StorefrontPaths = paths;
 
 export type RequestContext = {
-  /** Ngôn ngữ nội dung (`X-Vani-Locale`). Không dùng Accept-Language của trình duyệt (api.md §1). */
+  /** Ngôn ngữ nội dung (`X-Vani-Locale`); bỏ trống → ngôn ngữ của đường dẫn đang mở. Không dùng Accept-Language của trình duyệt (api.md §1). */
   locale?: string;
   /** Mã thị trường khách chọn ở "Giao đến" (`X-Vani-Market`, ADR-061); bỏ trống → thị trường mặc định của ngôn ngữ. */
   market?: string;
@@ -42,16 +45,28 @@ function ownRequest(context: RequestContext): boolean {
   return !context.client && !context.customerToken && !context.cartToken && !context.orderToken;
 }
 
+/** Ngôn ngữ của trang đang dựng (tiền tố `/en`); mặc định thì không gửi để dùng chung bản cache. Ngoài request → mặc định. */
+async function requestLocale(): Promise<Locale | undefined> {
+  try {
+    const locale = await getLocale();
+    return locale === DEFAULT_LOCALE ? undefined : locale;
+  } catch (error) {
+    unstable_rethrow(error);
+    return undefined;
+  }
+}
+
 /** Kênh, ngôn ngữ và token khách cho mọi request. */
 function contextMiddleware(context: RequestContext): Middleware {
   const key = ownRequest(context) ? storefrontKey() : null;
   return {
-    onRequest({ request }) {
+    async onRequest({ request }) {
       request.headers.delete("X-Vani-Storefront-Key");
       request.headers.delete("X-Forwarded-For");
       request.headers.set("Accept", "application/json");
       request.headers.set("X-Vani-Source", "web");
-      if (context.locale) request.headers.set("X-Vani-Locale", context.locale);
+      const locale = context.locale ?? (await requestLocale());
+      if (locale) request.headers.set("X-Vani-Locale", locale);
       if (context.market) request.headers.set("X-Vani-Market", context.market);
       if (context.customerToken) request.headers.set("Authorization", `Bearer ${context.customerToken}`);
       if (context.cartToken) request.headers.set("X-Vani-Cart-Token", context.cartToken);

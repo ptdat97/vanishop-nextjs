@@ -1,5 +1,6 @@
 "use client";
 
+import { useHref } from "lib/i18n/client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { PriceRange } from "./price";
 
@@ -13,18 +14,19 @@ export type MemberPriceData = { group: string | null; prices: Record<string, Mon
 export function useMemberPrices(variantIds: number[], productIds: number[]): MemberPriceData | null {
   const key = `v=${variantIds.join(",")}&p=${productIds.join(",")}`;
   const empty = variantIds.length === 0 && productIds.length === 0;
+  const href = useHref();
   const [data, setData] = useState<MemberPriceData | null>(null);
   useEffect(() => {
     if (empty) return;
     let alive = true;
-    fetch(`/api/account/prices?${key}`, { cache: "no-store" })
+    fetch(href(`/api/account/prices?${key}`), { cache: "no-store" })
       .then((response) => (response.ok ? (response.json() as Promise<{ data: MemberPriceData | null }>) : { data: null }))
       .then((body) => alive && setData(body.data))
       .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [key, empty]);
+  }, [key, empty, href]);
   return data;
 }
 

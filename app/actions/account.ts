@@ -1,5 +1,6 @@
 "use server";
 
+import { getT, localHref } from "lib/i18n/server";
 import { formFailure, type FormResult } from "lib/action-result";
 import * as account from "lib/vanishop/account";
 import { endSession } from "lib/vanishop/session";
@@ -21,6 +22,7 @@ async function run(work: () => Promise<unknown>, path: string, message: string):
 }
 
 export async function updateProfileAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   return run(
     () =>
       account.updateProfile({
@@ -30,11 +32,12 @@ export async function updateProfileAction(_: FormResult | null, form: FormData):
         gender: (nullable(form, "gender") as "female" | "male" | "other" | null) ?? null,
       }),
     "/tai-khoan/ho-so",
-    "Đã lưu hồ sơ.",
+    t("Đã lưu hồ sơ."),
   );
 }
 
 export async function changePasswordAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   return run(
     () =>
       account.changePassword(
@@ -43,16 +46,18 @@ export async function changePasswordAction(_: FormResult | null, form: FormData)
         String(form.get("password_confirmation") ?? ""),
       ),
     "/tai-khoan/ho-so",
-    "Đã đổi mật khẩu.",
+    t("Đã đổi mật khẩu."),
   );
 }
 
 export async function resendVerificationAction(): Promise<FormResult> {
-  return run(() => account.resendEmailVerification(), "/tai-khoan/ho-so", "Đã gửi lại link xác minh email.");
+  const t = await getT();
+  return run(() => account.resendEmailVerification(), "/tai-khoan/ho-so", t("Đã gửi lại link xác minh email."));
 }
 
 export async function marketingAction(_: FormResult | null, form: FormData): Promise<FormResult> {
-  return run(() => account.setConsent("email", form.get("granted") === "1"), "/tai-khoan/ho-so", "Đã lưu lựa chọn nhận tin.");
+  const t = await getT();
+  return run(() => account.setConsent("email", form.get("granted") === "1"), "/tai-khoan/ho-so", t("Đã lưu lựa chọn nhận tin."));
 }
 
 function addressInput(form: FormData): account.AddressInput {
@@ -80,23 +85,29 @@ export async function saveAddressAction(_: FormResult | null, form: FormData): P
     return formFailure(error);
   }
   revalidatePath("/tai-khoan/dia-chi");
-  redirect("/tai-khoan/dia-chi");
+  redirect(await localHref("/tai-khoan/dia-chi"));
 }
 
 export async function deleteAddressAction(id: number): Promise<FormResult> {
-  return run(() => account.deleteAddress(id), "/tai-khoan/dia-chi", "Đã xoá địa chỉ.");
+  const t = await getT();
+  return run(() => account.deleteAddress(id), "/tai-khoan/dia-chi", t("Đã xoá địa chỉ."));
 }
 
 export async function defaultAddressAction(id: number): Promise<FormResult> {
-  return run(() => account.updateAddress(id, { is_default: true }), "/tai-khoan/dia-chi", "Đã đặt làm mặc định.");
+  const t = await getT();
+  return run(() => account.updateAddress(id, { is_default: true }), "/tai-khoan/dia-chi", t("Đã đặt làm mặc định."));
 }
 
 export async function sendDeletionCodeAction(): Promise<FormResult> {
+  const t = await getT();
   try {
     const sent = await account.sendDeletionCode();
     return {
       ok: true,
-      message: `Đã gửi mã qua ${sent.channel === "email" ? "email" : sent.channel}. Mã có hiệu lực ${Math.round(sent.expires_in / 60)} phút.`,
+      message: t("Đã gửi mã qua {channel}. Mã có hiệu lực {minutes} phút.", {
+        channel: sent.channel,
+        minutes: Math.round(sent.expires_in / 60),
+      }),
     };
   } catch (error) {
     return formFailure(error);
@@ -110,7 +121,7 @@ export async function deleteAccountAction(_: FormResult | null, form: FormData):
     return formFailure(error);
   }
   await endSession();
-  redirect("/?da-xoa-tai-khoan=1");
+  redirect(await localHref("/?da-xoa-tai-khoan=1"));
 }
 
 /** Nút tim / nút bỏ khỏi danh sách yêu thích (plugin `vani.wishlist`). `ids` null = chưa đăng nhập. */

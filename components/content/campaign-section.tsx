@@ -1,10 +1,12 @@
+import { getT } from "lib/i18n/server";
 import { Countdown } from "components/content/countdown";
 import { ResponsiveImage } from "components/content/responsive-image";
 import { ProductGrid } from "components/product/product-card";
 import type { Campaign } from "lib/vanishop/content";
 
 /** Một chiến dịch giá (`vani.pricing-campaign`): banner, đếm ngược, suất còn lại, nội dung, sản phẩm — trang Ưu đãi và khối trang chủ. */
-export function CampaignSection({ campaign, heading: Heading = "h2" }: { campaign: Campaign; heading?: "h2" | "h3" }) {
+export async function CampaignSection({ campaign, heading: Heading = "h2" }: { campaign: Campaign; heading?: "h2" | "h3" }) {
+  const t = await getT();
   const until = campaign.running ? campaign.ends_at : campaign.starts_at;
   return (
     <section className="grid gap-4" data-campaign={campaign.id}>
@@ -25,14 +27,14 @@ export function CampaignSection({ campaign, heading: Heading = "h2" }: { campaig
         </Heading>
         {campaign.show_countdown && until ? (
           <p className="text-sm">
-            {campaign.running ? "Kết thúc sau " : "Bắt đầu sau "}
+            {campaign.running ? t("Kết thúc sau ") : t("Bắt đầu sau ")}
             <Countdown at={until} />
           </p>
         ) : null}
       </div>
       {campaign.show_stock && campaign.limit ? (
         <p className="text-sm text-neutral-600">
-          Còn {campaign.remaining}/{campaign.limit} suất
+          {t("Còn {remaining}/{limit} suất", { remaining: campaign.remaining ?? 0, limit: campaign.limit })}
         </p>
       ) : null}
       {/* HTML an toàn do plugin dựng sẵn (G40 đóng ở vani.pricing-campaign 0.1.15) — cùng chuỗi trang Ưu đãi Blade. */}

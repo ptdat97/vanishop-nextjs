@@ -1,3 +1,7 @@
+import { PageLocales } from "components/layout/page-locales";
+import { storeNumber } from "lib/catalog/date";
+import { slugAlternates, slugPaths } from "lib/i18n/metadata";
+import { getLocale, getT } from "lib/i18n/server";
 import { Breadcrumb } from "components/catalog/breadcrumb";
 import { BundleCard } from "components/content/bundle-card";
 import { SeoJsonLd, seoCrumbs, seoMetadata } from "components/catalog/seo";
@@ -14,7 +18,7 @@ import { SUGGESTED } from "lib/catalog/screens";
 import { foundData, resolvePage } from "lib/catalog/lookup";
 import { getProduct, listProducts } from "lib/vanishop/catalog";
 import { LOYALTY_PLUGIN, estimatedPoints } from "lib/vanishop/loyalty";
-import Link from "next/link";
+import Link from "components/link";
 import { getProductBundles } from "lib/vanishop/content";
 import { contactChannels } from "lib/vanishop/back-in-stock";
 import { getShipTo } from "lib/vanishop/market";
@@ -29,8 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (result?.kind === "discontinued") return { title: result.name, robots: { index: false } };
   const product = foundData(result);
   if (!product) return {};
-  const languages = Object.fromEntries(Object.entries(product.slugs).map(([locale, slug]) => [locale, `/san-pham/${slug}`]));
-  return seoMetadata(product.seo, { alternates: { canonical: `/san-pham/${product.slug}`, languages }, openGraph: { type: "website" } });
+  return seoMetadata(product.seo, { ...(await slugAlternates("/san-pham", product)), openGraph: { type: "website" } });
 }
 
 /**
@@ -38,9 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * (Blade trả 410; trang App Router không đặt được mã 410 nên dùng noindex — giới hạn của Next, không phải gap API).
  */
 export default async function ProductPage({ params, searchParams }: Props) {
+  const [t, locale] = [await getT(), await getLocale()];
   const { slug } = await params;
   const query = await searchParams;
-  const result = resolvePage(await getProduct(slug), (current) => `/san-pham/${current}`, query);
+  const result = await resolvePage(slug, await getProduct(slug), (current) => `/san-pham/${current}`, query);
   if (result.kind === "discontinued") return <Discontinued name={result.name} categorySlug={result.categorySlug} />;
   const product = result.data;
   const sku = query.sku;
@@ -59,9 +63,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
       />
       {points ? (
         <p className="mt-4 text-sm text-emerald-700" data-plugin={LOYALTY_PLUGIN}>
-          Tích từ {points.toLocaleString("vi-VN")} điểm khi mua sản phẩm này.
+          {t("Tích từ {points} điểm khi mua sản phẩm này.", { points: storeNumber(points, locale) })}
         </p>
       ) : null}
+      <PageLocales paths={slugPaths("/san-pham", product)} />
       <ViewBeacon productId={product.id} />
       <TrackEvent name="view_item" data={trackingOf("product", product)?.view_item} />
       {pluginSettings(store, WISHLIST_PLUGIN) ? (
@@ -73,14 +78,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <div className="mt-12 grid gap-8 md:grid-cols-2">
         {product.description_html || product.description ? (
           <section>
-            <h2 className="mb-2 text-lg font-semibold">Mô tả</h2>
+            <h2 className="mb-2 text-lg font-semibold">{t("Mô tả")}</h2>
             <RichProductText html={product.description_html} text={product.description} />
           </section>
         ) : null}
         <div className="grid content-start gap-8">
           {specs.length ? (
             <section>
-              <h2 className="mb-2 text-lg font-semibold">Thông số</h2>
+              <h2 className="mb-2 text-lg font-semibold">{t("Thông số")}</h2>
               <dl className="grid grid-cols-[2fr_3fr] gap-x-4 gap-y-2 text-sm">
                 {specs.map((spec) => (
                   <Fragment key={spec.code}>
@@ -93,7 +98,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           ) : null}
           {product.care_instructions_html || product.care_instructions ? (
             <section>
-              <h2 className="mb-2 text-lg font-semibold">Hướng dẫn bảo quản</h2>
+              <h2 className="mb-2 text-lg font-semibold">{t("Hướng dẫn bảo quản")}</h2>
               <RichProductText html={product.care_instructions_html} text={product.care_instructions} />
             </section>
           ) : null}
@@ -102,7 +107,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       {product.videos?.length ? (
         <section className="mt-12">
-          <h2 className="mb-4 text-lg font-semibold">Video</h2>
+          <h2 className="mb-4 text-lg font-semibold">{t("Video")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {product.videos.map((video) => (
               <iframe
@@ -121,9 +126,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
       {bundles?.length ? (
         <section className="mt-12 grid gap-4" data-plugin="vani.bundles">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-semibold">Mua trọn bộ</h2>
+            <h2 className="text-lg font-semibold">{t("Mua trọn bộ")}</h2>
             <Link href="/combo" className="text-sm underline">
-              Xem tất cả combo
+              {t("Xem tất cả combo")}
             </Link>
           </div>
           {bundles.map((bundle) => (
@@ -134,7 +139,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       {product.links?.map((group) => (
         <section key={group.code} className="mt-12">
-          <h2 className="mb-4 text-lg font-semibold">{group.name ?? "Sản phẩm liên quan"}</h2>
+          <h2 className="mb-4 text-lg font-semibold">{group.name ?? t("Sản phẩm liên quan")}</h2>
           <ProductGrid products={group.products.slice(0, SUGGESTED)} />
         </section>
       ))}
@@ -148,19 +153,20 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
 /** Sản phẩm ngừng bán (`storefront.product_discontinued`): gợi ý cùng danh mục để khách mua tiếp, như trang Blade. */
 async function Discontinued({ name, categorySlug }: { name: string; categorySlug: string | null }) {
+  const t = await getT();
   const suggested = (await listProducts({ ...(categorySlug ? { category: categorySlug } : {}), per_page: SUGGESTED })).data;
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold">Sản phẩm đã ngừng bán</h1>
-      <p className="mt-2 text-neutral-600">{name ? `“${name}” không còn được bán.` : "Sản phẩm này không còn được bán."}</p>
+      <h1 className="text-2xl font-semibold">{t("Sản phẩm đã ngừng bán")}</h1>
+      <p className="mt-2 text-neutral-600">{name ? t("“{name}” không còn được bán.", { name }) : t("Sản phẩm này không còn được bán.")}</p>
       {categorySlug ? (
         <Link href={`/danh-muc/${categorySlug}`} className="mt-4 inline-block underline">
-          Xem các sản phẩm cùng danh mục
+          {t("Xem các sản phẩm cùng danh mục")}
         </Link>
       ) : null}
       {suggested.length ? (
         <section className="mt-10">
-          <h2 className="mb-4 text-lg font-semibold">Có thể bạn thích</h2>
+          <h2 className="mb-4 text-lg font-semibold">{t("Có thể bạn thích")}</h2>
           <ProductGrid products={suggested} />
         </section>
       ) : null}

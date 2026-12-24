@@ -1,15 +1,17 @@
+import { useT } from "lib/i18n/client";
 import type { ProductDetail } from "lib/vanishop/catalog";
-import Link from "next/link";
+import Link from "components/link";
 
 export type SetComponent = ProductDetail["variants"][number]["components"][number];
 
 /** "Set gồm": các món của SKU bán theo set (ADR-059). Chưa chọn đủ cỡ/màu thì ẩn cỡ/màu của món. */
 export function SetContents({ items, chosen }: { items: SetComponent[]; chosen: boolean }) {
+  const t = useT();
   if (!items.length) return null;
   return (
     <section aria-labelledby="set-title" data-set-contents className="border-t border-neutral-200 pt-5">
       <h2 id="set-title" className="text-sm font-medium">
-        Set gồm
+        {t("Set gồm")}
       </h2>
       <ul className="mt-3 grid gap-3">
         {items.map((item) => (

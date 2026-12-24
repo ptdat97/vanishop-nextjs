@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "lib/i18n/server";
 import { formFailure, type FormResult } from "lib/action-result";
 import type { Order } from "lib/vanishop/checkout";
 import * as orders from "lib/vanishop/orders";
@@ -22,6 +23,7 @@ async function run(id: string, work: () => Promise<unknown>, message: string): P
 }
 
 export async function cancelOrderAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   const id = text(form, "order");
   return run(
     id,
@@ -30,13 +32,14 @@ export async function cancelOrderAction(_: FormResult | null, form: FormData): P
         reason_code: nullable(form, "reason_code"),
         reason: nullable(form, "reason"),
       }),
-    "Đã huỷ đơn.",
+    t("Đã huỷ đơn."),
   );
 }
 
 export async function confirmReceivedAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   const id = text(form, "order");
-  return run(id, () => orders.confirmReceived(id, form.get("waive_returns") === "1"), "Cảm ơn bạn đã xác nhận.");
+  return run(id, () => orders.confirmReceived(id, form.get("waive_returns") === "1"), t("Cảm ơn bạn đã xác nhận."));
 }
 
 /**
@@ -44,6 +47,7 @@ export async function confirmReceivedAction(_: FormResult | null, form: FormData
  * mọi dòng chọn phải có biến thể đổi — VaniShop kiểm và trả lỗi theo ô `lines`.
  */
 export async function requestReturnAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   const id = text(form, "order");
   const resolution = text(form, "resolution") === "exchange" ? "exchange" : "refund";
   const lines: orders.ReturnLineInput[] = [];
@@ -59,7 +63,7 @@ export async function requestReturnAction(_: FormResult | null, form: FormData):
     });
   }
   if (lines.length === 0) {
-    return { ok: false, code: "validation.failed", message: "Chọn số lượng cho ít nhất một sản phẩm.", fields: {} };
+    return { ok: false, code: "validation.failed", message: t("Chọn số lượng cho ít nhất một sản phẩm."), fields: {} };
   }
   return run(
     id,
@@ -70,38 +74,42 @@ export async function requestReturnAction(_: FormResult | null, form: FormData):
         photos(form, "photos"),
         text(form, "idempotency_key"),
       ),
-    "Đã gửi yêu cầu. Cửa hàng sẽ duyệt và liên hệ bạn.",
+    t("Đã gửi yêu cầu. Cửa hàng sẽ duyệt và liên hệ bạn."),
   );
 }
 
 export async function cancelReturnAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   const id = text(form, "order");
-  return run(id, () => orders.cancelReturn(id, text(form, "return")), "Đã huỷ yêu cầu.");
+  return run(id, () => orders.cancelReturn(id, text(form, "return")), t("Đã huỷ yêu cầu."));
 }
 
 export async function returnShippedAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   const id = text(form, "order");
   return run(
     id,
     () => orders.markReturnShipped(id, text(form, "return"), nullable(form, "tracking_number")),
-    "Đã ghi nhận bạn gửi hàng về.",
+    t("Đã ghi nhận bạn gửi hàng về."),
   );
 }
 
 export async function addReturnPhotosAction(_: FormResult | null, form: FormData): Promise<FormResult> {
+  const t = await getT();
   const id = text(form, "order");
   const files = photos(form, "photos");
-  if (files.length === 0) return { ok: false, code: "validation.failed", message: "Chọn ít nhất một ảnh.", fields: {} };
-  return run(id, () => orders.addReturnPhotos(id, text(form, "return"), files), "Đã gửi ảnh.");
+  if (files.length === 0) return { ok: false, code: "validation.failed", message: t("Chọn ít nhất một ảnh."), fields: {} };
+  return run(id, () => orders.addReturnPhotos(id, text(form, "return"), files), t("Đã gửi ảnh."));
 }
 
 export type TrackResult = { ok: true; order: Order } | Extract<FormResult, { ok: false }>;
 
 /** Tra cứu đơn (số đơn + SĐT): thông tin bị che, chỉ xem. */
 export async function trackOrderAction(_: TrackResult | null, form: FormData): Promise<TrackResult> {
+  const t = await getT();
   try {
     const order = await orders.trackOrder(text(form, "number"), text(form, "phone"));
-    if (!order) return { ok: false, code: "http.404", message: "Không tìm thấy đơn với số đơn và số điện thoại này.", fields: {} };
+    if (!order) return { ok: false, code: "http.404", message: t("Không tìm thấy đơn với số đơn và số điện thoại này."), fields: {} };
     return { ok: true, order };
   } catch (error) {
     return formFailure(error);

@@ -1,3 +1,4 @@
+import { getT, localHref } from "lib/i18n/server";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
 import { CheckoutForm } from "components/checkout/checkout-form";
 import { TrackEvent } from "components/tracking/track-event";
@@ -8,19 +9,23 @@ import { COUPON_CODE_PLUGIN, getWallet } from "lib/vanishop/coupons";
 import { getMe } from "lib/vanishop/account";
 import { getShipTo } from "lib/vanishop/market";
 import { getStore, pluginSettings } from "lib/vanishop/store";
-import Link from "next/link";
+import Link from "components/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 /** Theo cookie của khách: không bao giờ dựng sẵn hay cache. */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Thanh toán", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Thanh toán|mua"), robots: { index: false } };
+}
 
 /** Thanh toán (cùng URL với Blade). Tổng tiền, phí giao, phương thức đều do Checkout API tính; trang chỉ thu thập đầu vào. */
 export default async function CheckoutPage() {
+  const t = await getT();
   const cart = await getCart();
-  if (!cart || !cart.checkout_ready) redirect("/gio-hang");
+  if (!cart || !cart.checkout_ready) redirect(await localHref("/gio-hang"));
   const shipTo = await getShipTo();
   const country = shipTo.current?.country ?? null;
   const [provinces, initial, store] = await Promise.all([
@@ -28,7 +33,7 @@ export default async function CheckoutPage() {
     quote({ shipping_address: { country_code: country } }),
     getStore(),
   ]);
-  if (!initial) redirect("/gio-hang");
+  if (!initial) redirect(await localHref("/gio-hang"));
   const wallet = pluginSettings(store, COUPON_CODE_PLUGIN) ? await getWallet() : null;
   const me = await getMe();
   return (
@@ -38,12 +43,12 @@ export default async function CheckoutPage() {
           <Link href="/" className="text-xl font-semibold tracking-tight">
             {store.name}
           </Link>
-          <Link href="/gio-hang" aria-label="Quay lại giỏ hàng" title="Quay lại giỏ hàng" className="p-2">
+          <Link href="/gio-hang" aria-label={t("Quay lại giỏ hàng")} title={t("Quay lại giỏ hàng")} className="p-2">
             <ShoppingBagIcon className="size-5" aria-hidden />
           </Link>
         </div>
       </header>
-      <h1 className="sr-only">Thanh toán</h1>
+      <h1 className="sr-only">{t("Thanh toán|mua")}</h1>
       <TrackEvent name="begin_checkout" data={trackingOf("cart", cart)?.begin_checkout} />
       {store.guest_checkout || me ? (
         <CheckoutForm
@@ -57,9 +62,9 @@ export default async function CheckoutPage() {
         />
       ) : (
         <p className="mx-auto max-w-xl px-4 py-16 text-center">
-          Cửa hàng yêu cầu đăng nhập để đặt hàng.{" "}
+          {t("Cửa hàng yêu cầu đăng nhập để đặt hàng.")}{" "}
           <Link href="/tai-khoan/dang-nhap?quay-lai=/thanh-toan" className="underline">
-            Đăng nhập
+            {t("Đăng nhập")}
           </Link>
         </p>
       )}
