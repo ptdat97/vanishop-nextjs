@@ -1,4 +1,4 @@
-import { ownCanonical } from "lib/i18n/metadata";
+import { slugAlternates } from "lib/i18n/metadata";
 import { getT } from "lib/i18n/server";
 import { ResponsiveImage } from "components/content/responsive-image";
 import { getLookbook } from "lib/vanishop/content";
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: lookbook.meta_title,
     description: lookbook.meta_description ?? undefined,
-    ...(await ownCanonical(`/lookbook/${slug}`)),
+    ...(await slugAlternates("/lookbook", lookbook)),
     openGraph: { images: lookbook.cover_url ? [lookbook.cover_url] : undefined },
   };
 }

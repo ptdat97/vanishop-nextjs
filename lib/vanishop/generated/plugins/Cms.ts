@@ -226,6 +226,12 @@ export interface components {
         page: {
             data: {
                 slug: string;
+                /** @description Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang); chưa dịch thì là slug gốc. */
+                slugs: {
+                    [key: string]: string;
+                };
+                /** @description Ngôn ngữ đã có nội dung. Ngôn ngữ đang xem không nằm trong danh sách → response đang trả bản mặc định. */
+                locales: string[];
                 title: string;
                 html: string;
                 meta_title: string | null;
@@ -256,6 +262,12 @@ export interface components {
         categories: {
             data: {
                 slug: string;
+                /** @description Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang); chưa dịch thì là slug gốc. */
+                slugs: {
+                    [key: string]: string;
+                };
+                /** @description Ngôn ngữ đã có nội dung. Ngôn ngữ đang xem không nằm trong danh sách → response đang trả bản mặc định. */
+                locales: string[];
                 name: string;
                 description?: string | null;
                 url: string;
@@ -378,6 +390,12 @@ export interface components {
         post: {
             data: {
                 slug: string;
+                /** @description Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang); chưa dịch thì là slug gốc. */
+                slugs: {
+                    [key: string]: string;
+                };
+                /** @description Ngôn ngữ đã có nội dung. Ngôn ngữ đang xem không nằm trong danh sách → response đang trả bản mặc định. */
+                locales: string[];
                 title: string;
                 excerpt?: string | null;
                 cover_url?: string | null;

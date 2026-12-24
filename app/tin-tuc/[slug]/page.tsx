@@ -1,8 +1,8 @@
 import { redirectToSlug } from "lib/catalog/lookup";
-import { DEFAULT_LOCALE, LOCALES } from "lib/i18n/paths";
 import { PageLocales } from "components/layout/page-locales";
-import { ownCanonical } from "lib/i18n/metadata";
-import { getLocale, getT } from "lib/i18n/server";
+import { DEFAULT_LOCALE } from "lib/i18n/paths";
+import { slugAlternates, slugPaths } from "lib/i18n/metadata";
+import { getT } from "lib/i18n/server";
 import { PostListView } from "components/content/post-list";
 import { ResponsiveImage } from "components/content/responsive-image";
 import { ProductGrid } from "components/product/product-card";
@@ -15,9 +15,10 @@ import { notFound } from "next/navigation";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string | string[] }> };
 
-/** `/tin-tuc/{slug}`: danh mục bài viết nếu có slug đó (như Blade), không thì bài viết. */
+/** `/tin-tuc/{slug}`: danh mục bài viết nếu có slug đó (như Blade; slug gốc cũng mở được), không thì bài viết. */
 async function resolve(slug: string) {
-  const category = (await getPostCategories())?.find((c) => c.slug === slug);
+  const categories = await getPostCategories();
+  const category = categories?.find((c) => c.slug === slug) ?? categories?.find((c) => c.slugs[DEFAULT_LOCALE] === slug);
   return category ? ({ kind: "category", category } as const) : ({ kind: "post", post: await getPost(slug) } as const);
 }
 
@@ -28,30 +29,31 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     return {
       title: found.category.meta_title ?? found.category.name,
       description: found.category.meta_description ?? found.category.description ?? undefined,
-      ...(await ownCanonical(`/tin-tuc/${found.category.slug}`, pageParam((await searchParams).page))),
+      ...(await slugAlternates("/tin-tuc", found.category, pageParam((await searchParams).page))),
     };
   }
   if (!found.post) return {};
   return {
     title: found.post.meta_title,
     description: found.post.meta_description ?? undefined,
-    ...(await ownCanonical(`/tin-tuc/${found.post.slug}`)),
+    ...(await slugAlternates("/tin-tuc", found.post)),
     openGraph: { type: "article", images: found.post.cover_url ? [found.post.cover_url] : undefined },
   };
 }
 
 export default async function BlogSlugPage({ params, searchParams }: Props) {
-  const [t, locale] = [await getT(), await getLocale()];
+  const t = await getT();
   const { slug } = await params;
   const found = await resolve(slug);
   if (found.kind === "category") {
-    const page = pageParam((await searchParams).page);
+    const query = await searchParams;
+    await redirectToSlug(slug, found.category.slug, (current) => `/tin-tuc/${current}`, query);
+    const page = pageParam(query.page);
     const [posts, categories] = await Promise.all([getPosts(page, slug), getPostCategories()]);
     if (!posts) notFound();
     return (
       <>
-        {/* Slug chuyên mục ở ngôn ngữ kia chưa biết (G53): nút đổi ngôn ngữ về trang tin tức. */}
-        <PageLocales paths={Object.fromEntries(LOCALES.map((code) => [code, code === locale ? `/tin-tuc/${slug}` : "/tin-tuc"]))} />
+        <PageLocales paths={slugPaths("/tin-tuc", found.category)} />
         <PostListView
           title={found.category.name}
           description={found.category.description}
@@ -69,7 +71,7 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
   await redirectToSlug(slug, post.slug, (current) => `/tin-tuc/${current}`);
   return (
     <article className="mx-auto max-w-3xl px-4 py-8">
-      <PageLocales paths={{ [locale]: `/tin-tuc/${post.slug}`, ...(locale === DEFAULT_LOCALE ? {} : { [DEFAULT_LOCALE]: "/tin-tuc" }) }} />
+      <PageLocales paths={slugPaths("/tin-tuc", post)} />
       <p className="text-sm text-neutral-500">
         {post.category ? (
           <>

@@ -523,13 +523,12 @@ Quy trình: [PLAN.md §6](PLAN.md#6-quy-trình-phản-hồi-gap-cho-vanishop). M
 
 ### G53 — Nội dung của `vani.cms` và `vani.lookbook` không cho biết ngôn ngữ đã dịch và slug từng ngôn ngữ
 
-- Mức / Trạng thái / Giai đoạn: minor / **Open** / N6
+- Mức / Trạng thái / Giai đoạn: minor / **Closed ("Chưa phát hành", 2026-12-24)** / N6
 - Endpoint: `GET /x/vani-cms/posts/{slug}`, `/categories`, `/pages/{slug}`, `GET /x/vani-lookbook/lookbooks/{slug}`
 - Kỳ vọng: có `slugs` và `locales` như sản phẩm, danh mục, bộ sưu tập. Blade khai báo hreflang và `noindex` từ `slugIn()` và `translatedLocales()`.
 - Thực tế: response chỉ có `slug`, `url` của ngôn ngữ đang xem. Next không biết bản tiếng Anh đã dịch hay đang hiện bản tiếng Việt, cũng không biết slug ở ngôn ngữ kia. Mở slug tiếng Anh với `X-Vani-Locale: vi` trả 404.
-- Tạm thời trong Next: các trang này chỉ có canonical tự trỏ, không hreflang, không `noindex` khi chưa dịch. Đổi từ tiếng Anh sang tiếng Việt thì bài viết và chuyên mục về `/tin-tuc`, trang nội dung về trang chủ; chuyên mục đổi sang tiếng Anh về `/en/news`.
 - Đề xuất: thêm `slugs` (ngôn ngữ → slug) và `locales` vào bài viết, chuyên mục, trang nội dung và chi tiết lookbook, lấy từ hai hàm trên. Chỉ thêm trường, không phá hợp đồng v1.
-- Test: `it.fails("GAP-G53…")` trong `tests/contract/locale.test.ts`.
+- Đã sửa: bài viết, chuyên mục, trang nội dung và chi tiết lookbook có `slugs`, `locales`. Lookbook có một slug cho mọi ngôn ngữ nên `slugs` lặp lại slug đó. Next: bốn loại trang dùng chung `slugAlternates()` với sản phẩm; nút đổi ngôn ngữ về đúng trang; slug gốc của chuyên mục mở ở `/en` thì chuyển hướng về slug tiếng Anh. Bằng chứng: `CmsTranslationsTest`, `LookbookTest` (G53), `tests/contract/locale.test.ts` (G53), `tests/e2e/locale.spec.ts` (G53, chạy với nội dung chưa dịch và đã dịch).
 
 ## Đợt đồng bộ 2026-12-18 (Core 0.5.199 → 0.5.248 + "Chưa phát hành", vanishop `4423d302`)
 
@@ -556,4 +555,4 @@ Mọi trang đọc cookie "Giao đến" nên render theo request; cache dữ li�
 
 - Kiểm trên bản sao của vanishop bật `vi,en`, thêm bản dịch thử cho hai sản phẩm, một danh mục, một bộ sưu tập, một bài viết: 79 đường dẫn `/en` không có link hỏng, không có link rời `/en`, không còn chữ giao diện tiếng Việt.
 - Nội dung chưa dịch hiện bản tiếng Việt kèm `noindex` như Blade. Mục menu nhập tay (`/lookbook`) API trả nguyên, Next tự thêm `/en`.
-- Gap mới: G53.
+- Gap mới: G53 (đã sửa ở Core cùng ngày, đã đồng bộ lại).

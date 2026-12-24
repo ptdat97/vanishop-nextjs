@@ -111,6 +111,33 @@ test("canonical và hreflang: đã dịch thì đủ cặp, chưa dịch thì no
   expect(translated ?? untranslated).toBeTruthy();
 });
 
+test("bài viết, chuyên mục, trang nội dung, lookbook: hreflang và đổi ngôn ngữ về đúng trang (G53)", async ({ page }) => {
+  type Item = { slug: string; slugs: Record<string, string>; locales: string[] };
+  const one = async (path: string) => (await get<{ data: Item }>(path, "en")).data;
+  const [post] = (await get<{ data: Item[] }>("/x/vani-cms/posts", "en")).data;
+  const [category] = (await get<{ data: Item[] }>("/x/vani-cms/categories", "en")).data;
+  const [book] = (await get<{ data: Item[] }>("/x/vani-lookbook/lookbooks", "en")).data;
+  const items: [string, string, Item][] = [
+    ["/tin-tuc", "/en/news", await one(`/x/vani-cms/posts/${post!.slug}`)],
+    ["/tin-tuc", "/en/news", category!],
+    ["/trang", "/en/pages", await one("/x/vani-cms/pages/gioi-thieu")],
+    ["/lookbook", "/en/lookbook", await one(`/x/vani-lookbook/lookbooks/${book!.slug}`)],
+  ];
+  const canonical = page.locator('link[rel="canonical"]');
+  const alternates = page.locator('link[rel="alternate"][hreflang]');
+  for (const [vi, en, { slugs, locales }] of items) {
+    const translated = locales.includes("en");
+    await page.goto(`${en}/${slugs.vi}`);
+    await expect(page).toHaveURL(new RegExp(`${en}/${slugs.en}$`));
+    await expect(canonical).toHaveAttribute("href", new RegExp(translated ? `${en}/${slugs.en}$` : `${vi}/${slugs.vi}$`));
+    await expect(alternates).toHaveCount(translated ? 3 : 0);
+    if (!translated) await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('footer [data-language-switcher] a[lang="vi"]')).toHaveAttribute("href", new RegExp(`${vi}/${slugs.vi}$`));
+    await page.goto(`${vi}/${slugs.vi}`);
+    await expect(page.locator('footer [data-language-switcher] a[lang="en"]')).toHaveAttribute("href", new RegExp(`${en}/${slugs.en}$`));
+  }
+});
+
 test("mua hàng: giỏ → thanh toán giữ tiếng Anh", async ({ page }) => {
   await addToCart(page);
   await page.goto("/en/cart");

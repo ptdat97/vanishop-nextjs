@@ -64,17 +64,23 @@ describe("trang /en", () => {
     }
   });
 
-  it.fails("GAP-G53: bài viết, chuyên mục, trang nội dung và lookbook có `slugs` và `locales`", async () => {
-    const cms = pluginApi<Cms>("/x/vani-cms", { locale: "en" });
-    const lookbook = pluginApi<Lookbook>("/x/vani-lookbook", { locale: "en" });
-    const [post] = unwrap(await cms.GET("/posts")).data;
-    const [book] = unwrap(await lookbook.GET("/lookbooks")).data;
-    for (const item of [
-      unwrap(await cms.GET("/posts/{slug}", { params: { path: { slug: post!.slug } } })).data,
-      unwrap(await cms.GET("/categories")).data[0],
-      unwrap(await lookbook.GET("/lookbooks/{slug}", { params: { path: { slug: book!.slug } } })).data,
-    ]) {
-      expect(item).toMatchObject({ locales: expect.any(Array), slugs: expect.any(Object) });
-    }
+  it("bài viết, chuyên mục, trang nội dung, lookbook có slug từng ngôn ngữ; slug gốc mở được ở en (G53)", async (context) => {
+    if (!enabled()) return context.skip();
+    const cms = (locale: "vi" | "en") => pluginApi<Cms>("/x/vani-cms", { locale });
+    const lookbook = (locale: "vi" | "en") => pluginApi<Lookbook>("/x/vani-lookbook", { locale });
+    const same = (base: { slug: string }, item: { slug: string; slugs: Record<string, string>; locales: string[] }) => {
+      expect(item.slugs).toMatchObject({ vi: base.slug, en: item.slug });
+      expect(item.locales).toContain("vi");
+    };
+    const [post] = unwrap(await cms("vi").GET("/posts")).data;
+    same(post!, unwrap(await cms("en").GET("/posts/{slug}", { params: { path: { slug: post!.slug } } })).data);
+    const page = { slug: "gioi-thieu" };
+    same(page, unwrap(await cms("en").GET("/pages/{slug}", { params: { path: page } })).data);
+    const [book] = unwrap(await lookbook("vi").GET("/lookbooks")).data;
+    same(book!, unwrap(await lookbook("en").GET("/lookbooks/{slug}", { params: { path: { slug: book!.slug } } })).data);
+    const base = unwrap(await cms("vi").GET("/categories")).data;
+    const translated = unwrap(await cms("en").GET("/categories")).data;
+    expect(base.length).toBeGreaterThan(0);
+    base.forEach((category, index) => same(category, translated[index]!));
   });
 });
